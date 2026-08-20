@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
-import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
+import { useFx } from "@/lib/fx";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 const QUICK = [50, 100, 250, 500];
