@@ -65,6 +65,8 @@ function LivePage() {
         ))}
       </div>
 
+      <ApiBanner show={!isLoading && events.length === 0} />
+
       <section className="surface-card mx-3 overflow-hidden rounded-xl">
         <div className="flex items-center gap-2 border-b border-border px-3 py-3">
           <span className="live-dot size-2 rounded-full bg-live" />
