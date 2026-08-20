@@ -118,23 +118,31 @@ function AdminPage() {
       </div>
 
       <div className="mt-3 flex gap-2">
-        {(["deposits", "users", "picks"] as const).map((t) => (
+        {(["deposits", "withdrawals", "users", "picks"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={cn(
-              "flex-1 rounded-lg border border-border py-2 text-xs font-bold",
+              "flex-1 rounded-lg border border-border py-2 text-[10px] font-bold",
               tab === t ? "gold-gradient text-primary-foreground" : "text-muted-foreground",
             )}
           >
-            {t === "deposits" ? "DEPÓSITOS" : t === "users" ? "USUARIOS" : "PRONÓSTICOS"}
+            {t === "deposits"
+              ? "DEPÓSITOS"
+              : t === "withdrawals"
+                ? "RETIROS"
+                : t === "users"
+                  ? "USUARIOS"
+                  : "PRONÓSTICOS"}
           </button>
         ))}
       </div>
 
       {tab === "deposits" && <Deposits />}
+      {tab === "withdrawals" && <Withdrawals />}
       {tab === "users" && <Users onOpen={setOpenUser} />}
       {tab === "picks" && <Picks />}
+
 
       <UserDialog userId={openUser} onClose={() => setOpenUser(null)} />
     </div>
