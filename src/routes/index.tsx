@@ -1,7 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Calendar, ChevronRight, Crown, FileText, Gift } from "lucide-react";
+import {
+  AlertTriangle,
+  Calendar,
+  ChevronRight,
+  Crown,
+  FileText,
+  Gift,
+  Send,
+  Shield,
+} from "lucide-react";
 import heroImage from "@/assets/hero-sports.jpg";
 import { SPORTS, type Sport } from "@/lib/sports";
 import { PROMOS } from "@/lib/demo-data";
@@ -9,8 +18,17 @@ import { getLiveScoresMulti, getOddsMulti } from "@/lib/odds.functions";
 import { EventCard } from "@/components/vip/event-card";
 import { Section } from "@/components/vip/section";
 import { ApiBanner } from "@/components/vip/api-banner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { TELEGRAM_VIP_URL } from "@/lib/vip";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,6 +50,10 @@ export const Route = createFileRoute("/")({
 });
 
 function MembershipCard({ name }: { name: string }) {
+  const { membershipActive, membershipExpiresAt } = useApp();
+  const start = new Date();
+  const fmt = (d: Date) =>
+    d.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
   return (
     <div className="mx-3 mt-3 flex overflow-hidden rounded-xl border border-gold/70">
       <div className="flex-1 p-3">
@@ -44,24 +66,42 @@ function MembershipCard({ name }: { name: string }) {
           <Field label="PLAN" value="Estándar" />
           <div>
             <p className="text-[9px] tracking-wider text-muted-foreground">ESTADO</p>
-            <span className="mt-1 inline-block rounded bg-success px-2 py-0.5 text-[10px] font-bold text-success-foreground">
-              ACTIVA
+            <span
+              className={cn(
+                "mt-1 inline-block rounded px-2 py-0.5 text-[10px] font-bold",
+                membershipActive
+                  ? "bg-success text-success-foreground"
+                  : "bg-live/20 text-live ring-1 ring-live/50",
+              )}
+            >
+              {membershipActive ? "ACTIVA" : "PENDIENTE"}
             </span>
           </div>
         </div>
         <div className="grid grid-cols-3 gap-2 border-t border-border py-3">
           <DateField label="DURACIÓN" value="30 DÍAS" />
-          <DateField label="INICIO" value="19 May 2025" />
-          <DateField label="VENCIMIENTO" value="18 Jun 2025" />
+          <DateField label="INICIO" value={membershipActive ? fmt(start) : "—"} />
+          <DateField
+            label="VENCIMIENTO"
+            value={membershipExpiresAt ? fmt(new Date(membershipExpiresAt)) : "—"}
+          />
         </div>
         <Link
-          to="/profile"
+          to="/membership"
           className="flex items-center gap-2 border-t border-border pt-2 text-xs text-gold"
         >
           <FileText className="size-4" />
           Ver beneficios de mi membresía
           <ChevronRight className="ml-auto size-4" />
         </Link>
+        <a
+          href={TELEGRAM_VIP_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-gold/60 bg-gold/10 py-2 font-display text-[11px] font-bold tracking-wide text-gold"
+        >
+          <Send className="size-4" /> UNIRME AL GRUPO VIP DE TELEGRAM
+        </a>
       </div>
       <div className="gold-gradient flex w-[26%] shrink-0 flex-col items-center justify-center gap-1 text-primary-foreground">
         <Crown className="size-9" />
@@ -69,6 +109,93 @@ function MembershipCard({ name }: { name: string }) {
         <span className="text-[10px] font-semibold tracking-widest">ESTÁNDAR</span>
       </div>
     </div>
+  );
+}
+
+function InsuranceBanner() {
+  const { insuranceActive } = useApp();
+  return (
+    <Link
+      to="/insurance"
+      className="surface-card mx-3 mt-3 flex items-center gap-3 rounded-xl border border-gold/40 p-3"
+    >
+      <span className="gold-gradient flex size-12 shrink-0 items-center justify-center rounded-lg text-primary-foreground">
+        <Shield className="size-6" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-sm font-bold">SEGURO DE APUESTAS</p>
+        <p className="truncate text-xs text-muted-foreground">
+          Recupera tu stake si pierdes · <span className="text-gold">$250 / año</span>
+        </p>
+      </div>
+      <span
+        className={cn(
+          "shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold",
+          insuranceActive
+            ? "bg-success text-success-foreground"
+            : "bg-elevated text-muted-foreground",
+        )}
+      >
+        {insuranceActive ? "ACTIVO" : "INACTIVO"}
+      </span>
+      <ChevronRight className="size-4 shrink-0 text-gold" />
+    </Link>
+  );
+}
+
+function ActivateMembershipNotice() {
+  return (
+    <div className="mx-3 mt-3 rounded-xl border border-live/50 bg-live/10 p-3">
+      <p className="flex items-center gap-2 font-display text-xs font-bold text-live">
+        <AlertTriangle className="size-4" /> MEMBRESÍA PENDIENTE
+      </p>
+      <p className="mt-1 text-[11px] text-muted-foreground">
+        Activa tu membresía para recibir los pronósticos VIP y entrar al grupo privado.
+      </p>
+      <Link
+        to="/membership"
+        className="gold-gradient mt-2 flex h-9 items-center justify-center rounded-lg font-display text-[11px] font-bold tracking-wide text-primary-foreground"
+      >
+        ACTIVAR MEMBRESÍA · $100
+      </Link>
+    </div>
+  );
+}
+
+function MembershipDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60 text-center">
+        <DialogHeader className="items-center">
+          <span className="gold-gradient mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground">
+            <Crown className="size-8" />
+          </span>
+          <DialogTitle className="font-display tracking-wide">
+            ACTIVA TU MEMBRESÍA VIP
+          </DialogTitle>
+          <DialogDescription>
+            Tu cuenta está creada, pero la membresía sigue <b className="text-live">pendiente</b>.
+            Sin activarla no recibirás los pronósticos VIP ni el acceso al grupo privado de Telegram.
+          </DialogDescription>
+        </DialogHeader>
+        <p className="font-display text-3xl font-bold text-gold">
+          $100 <span className="font-sans text-xs font-normal text-muted-foreground">/ 30 días</span>
+        </p>
+        <Link
+          to="/membership"
+          onClick={() => onOpenChange(false)}
+          className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
+        >
+          ACTIVAR MEMBRESÍA
+        </Link>
+        <button
+          onClick={() => onOpenChange(false)}
+          className="text-[11px] text-muted-foreground underline"
+        >
+          Ahora no
+        </button>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -92,6 +219,7 @@ function DateField({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
 
 function PromoCarousel() {
   const [i, setI] = useState(0);
@@ -183,8 +311,22 @@ function SportChips({
 
 function Index() {
   const [sport, setSport] = useState<Sport>(SPORTS[0]!);
-  const { user } = useApp();
+  const { user, membershipActive } = useApp();
+  const [promptOpen, setPromptOpen] = useState(false);
+  const [prompted, setPrompted] = useState(true);
   const keys = sport.leagues.map((l) => l.key);
+
+  useEffect(() => {
+    if (!user || membershipActive) return;
+    const key = `vipbet.memberPrompt.${user.id}`;
+    if (localStorage.getItem(key) === "1") {
+      setPrompted(true);
+      return;
+    }
+    localStorage.setItem(key, "1");
+    setPrompted(true);
+    setPromptOpen(true);
+  }, [user, membershipActive]);
 
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["odds", keys],
@@ -204,10 +346,14 @@ function Index() {
 
   return (
     <div className="pb-4">
+      <MembershipDialog open={promptOpen} onOpenChange={setPromptOpen} />
+      {user && !membershipActive && prompted && !promptOpen && <ActivateMembershipNotice />}
       {user && <MembershipCard name={user.email?.split("@")[0] ?? "VIP"} />}
+      {user && <InsuranceBanner />}
       <PromoCarousel />
       <SportChips active={sport} setActive={setSport} />
       <ApiBanner show={!isLoading && events.length === 0} />
+
 
       <Section title="EN VIVO AHORA" live to="/live">
         {isLoading && (
