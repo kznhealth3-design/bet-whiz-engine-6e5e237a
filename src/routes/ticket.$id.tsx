@@ -4,6 +4,7 @@ import { CheckCircle2, Clock, Share2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { getBet, settleMyBets } from "@/lib/betting.functions";
 import { money } from "@/lib/sports";
+import { isVipMarket } from "@/lib/markets";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
