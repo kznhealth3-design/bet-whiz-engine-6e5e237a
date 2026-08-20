@@ -57,7 +57,8 @@ type DepositRow = Awaited<ReturnType<typeof getMyDeposits>>[number];
 function WalletPage() {
   const { balance, bonus, user, country, refresh } = useApp();
   const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
-  const [amount, setAmount] = useState(100);
+  const [amountStr, setAmountStr] = useState("");
+  const amount = Number(amountStr.replace(/[^0-9.]/g, "")) || 0;
   const [method, setMethod] = useState(METHODS[0]!);
   const [busy, setBusy] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -180,7 +181,10 @@ function WalletPage() {
       await Promise.all([refetchWithdrawals(), refetch()]);
       toast.success(`Retiro de ${money(amount)} en proceso vía ${bank}`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "No se pudo procesar el retiro");
+      const msg = e instanceof Error ? e.message : "";
+      if (/vat|c\u00f3digo/i.test(msg))
+        toast.error("Código VAT incorrecto. Verifica el código asignado a tu cuenta o contacta a soporte.");
+      else toast.error(msg || "No se pudo procesar el retiro");
     } finally {
       setBusy(false);
     }
@@ -275,11 +279,12 @@ function WalletPage() {
         <div className="flex items-center gap-2 rounded-lg border border-border bg-elevated px-3 py-2.5">
           <span className="text-xs text-muted-foreground">{currency}</span>
           <input
-            type="number"
-            value={amount}
-            min={mode === "deposit" ? minDeposit : minWithdraw}
-            onChange={(e) => setAmount(Number(e.target.value))}
-            className="w-full bg-transparent text-right text-lg font-bold outline-none"
+            type="text"
+            inputMode="decimal"
+            value={amountStr}
+            placeholder="Ej. 1,000.00"
+            onChange={(e) => setAmountStr(e.target.value.replace(/[^0-9.,]/g, ""))}
+            className="w-full bg-transparent text-right text-lg font-bold outline-none placeholder:text-sm placeholder:font-normal placeholder:text-muted-foreground"
           />
         </div>
         <p className="text-[11px] text-muted-foreground">
@@ -324,11 +329,15 @@ function WalletPage() {
                         minute: "2-digit",
                       })}
                     </p>
-                    {status === "pendiente" && (
+                    {status === "pendiente" ? (
                       <p className="mt-0.5 flex items-center gap-1 text-[11px] text-gold">
                         <Clock className="size-3" /> Toca para ver los datos de pago
                       </p>
-                    )}
+                    ) : status === "aprobada" ? (
+                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-success">
+                        <BadgeCheck className="size-3" /> Saldo acreditado
+                      </p>
+                    ) : null}
                   </div>
                   <span
                     className={cn(
@@ -341,7 +350,7 @@ function WalletPage() {
                     {status === "pendiente"
                       ? "PENDIENTE"
                       : status === "aprobada"
-                        ? "APROBADO"
+                        ? "COMPLETADO"
                         : "CANCELADO"}
                   </span>
                 </button>
