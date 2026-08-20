@@ -66,6 +66,24 @@ export function seasonFor(sport: string): string {
   return String(y);
 }
 
+/**
+ * The free API-Football plan allows ~10 requests per minute, so every call goes
+ * through a serial queue that spaces requests out. Long caches do the rest.
+ */
+const MIN_GAP = 6500;
+let queue: Promise<unknown> = Promise.resolve();
+let lastAt = 0;
+function schedule<T>(fn: () => Promise<T>): Promise<T> {
+  const run = queue.then(async () => {
+    const wait = MIN_GAP - (Date.now() - lastAt);
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    lastAt = Date.now();
+    return fn();
+  });
+  queue = run.catch(() => undefined);
+  return run as Promise<T>;
+}
+
 async function apiGet<T>(sport: string, path: string): Promise<T[]> {
   const apiKey = key();
   if (!apiKey) {
@@ -75,9 +93,9 @@ async function apiGet<T>(sport: string, path: string): Promise<T[]> {
   const host = HOSTS[sport];
   if (!host) return [];
   try {
-    const res = await fetch(`https://${host}/${path}`, {
-      headers: { "x-apisports-key": apiKey },
-    });
+    const res = await schedule(() =>
+      fetch(`https://${host}/${path}`, { headers: { "x-apisports-key": apiKey } }),
+    );
     const remaining = res.headers.get("x-ratelimit-requests-remaining");
     if (!res.ok) {
       apiState = {
@@ -90,7 +108,16 @@ async function apiGet<T>(sport: string, path: string): Promise<T[]> {
       };
       return [];
     }
-    const json = (await res.json()) as { response?: T[]; errors?: unknown };
+    const json = (await res.json()) as { response?: T[] | unknown; errors?: unknown };
+    if (!Array.isArray(json.response)) {
+      apiState = {
+        ok: false,
+        remaining: 0,
+        message:
+          "El proveedor de datos limitó las peticiones (plan gratuito). Los datos se actualizan cada pocos minutos.",
+      };
+      return [];
+    }
     const errors = json.errors;
     const hasErrors = Array.isArray(errors)
       ? errors.length > 0
@@ -107,7 +134,7 @@ async function apiGet<T>(sport: string, path: string): Promise<T[]> {
       return [];
     }
     apiState = { ok: true, message: "", remaining: remaining ? Number(remaining) : null };
-    return json.response ?? [];
+    return json.response as T[];
   } catch {
     apiState = { ok: false, remaining: null, message: "No se pudo contactar al proveedor de datos." };
     return [];
@@ -283,7 +310,7 @@ function dayList(days: number) {
 async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
   return cached(`fx:${sport}:${new Date().toISOString().slice(0, 13)}`, async () => {
     const path = sport === "football" ? "fixtures" : "games";
-    const days = dayList(3);
+    const days = dayList(2);
     const lists = await Promise.all(
       days.map((d) => apiGet<RawFixture>(sport, `${path}?date=${d}`)),
     );
@@ -305,18 +332,18 @@ async function oddsForFixtures(sport: string, ids: string[]): Promise<Map<string
   const map = new Map<string, RawOdds>();
   if (sport !== "football" || ids.length === 0) return map;
   const rows = await Promise.all(
-    ids.slice(0, 14).map((id) =>
+    ids.slice(0, 8).map((id) =>
       cached(
         `odds:fx:${id}`,
         async () => {
           const res = await apiGet<RawOdds>(sport, `odds?fixture=${id}`);
           return res[0] ?? null;
         },
-        6 * 3600_000,
+        12 * 3600_000,
       ),
     ),
   );
-  ids.slice(0, 14).forEach((id, i) => {
+  ids.slice(0, 8).forEach((id, i) => {
     const row = rows[i];
     if (row) map.set(`${sport}:${id}`, row);
   });
@@ -339,7 +366,7 @@ function toNormalized(f: ScoreEvent, row: RawOdds | undefined): NormalizedEvent 
 }
 
 /** Attach odds to the events that will actually be shown (keeps request use low). */
-async function enrich(list: ScoreEvent[], cap = 12): Promise<NormalizedEvent[]> {
+async function enrich(list: ScoreEvent[], cap = 8): Promise<NormalizedEvent[]> {
   const bySport = new Map<string, string[]>();
   for (const f of list.slice(0, cap)) {
     const [sport, id] = f.id.split(":");
@@ -351,7 +378,6 @@ async function enrich(list: ScoreEvent[], cap = 12): Promise<NormalizedEvent[]> 
   );
   const odds = new Map<string, RawOdds>();
   for (const m of maps) for (const [k, v] of m) odds.set(k, v);
-  console.log('[enrich]', list.length, 'events,', odds.size, 'with odds');
   return list.map((f) => toNormalized(f, odds.get(f.id)));
 }
 
