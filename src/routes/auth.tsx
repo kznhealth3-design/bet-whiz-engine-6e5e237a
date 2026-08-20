@@ -37,8 +37,16 @@ function AuthPage() {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [middleName, setMiddleName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [dob, setDob] = useState("");
+  const [phone, setPhone] = useState("");
+  const [country, setCountry] = useState("");
+  const [plan, setPlan] = useState<PlanKey>("estandar");
   const [busy, setBusy] = useState(false);
+
+  const selectedCountry = countryOf(country);
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
@@ -51,12 +59,26 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signup") {
+        if (!selectedCountry) throw new Error("Selecciona tu país");
+        const age =
+          (Date.now() - new Date(dob).getTime()) / (365.25 * 24 * 60 * 60 * 1000);
+        if (!(age >= 18)) throw new Error("Debes ser mayor de 18 años");
         const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             emailRedirectTo: `${window.location.origin}${safePath(redirect)}`,
-            data: { display_name: name || email.split("@")[0] },
+            data: {
+              display_name: `${firstName} ${lastName}`.trim(),
+              first_name: firstName,
+              middle_name: middleName || null,
+              last_name: lastName,
+              date_of_birth: dob,
+              phone,
+              country: selectedCountry.code,
+              currency: selectedCountry.currency,
+              membership_plan: plan,
+            },
           },
         });
         if (error) throw error;
@@ -117,7 +139,83 @@ function AuthPage() {
 
       <form onSubmit={submit} className="surface-card mt-3 space-y-3 rounded-xl p-4">
         {mode === "signup" && (
-          <Input label="Nombre" value={name} onChange={setName} placeholder="Carlos Juan" />
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <Input label="Nombre" value={firstName} onChange={setFirstName} placeholder="Carlos" />
+              <Input
+                label="Segundo nombre (opcional)"
+                value={middleName}
+                onChange={setMiddleName}
+                placeholder="Juan"
+                required={false}
+              />
+            </div>
+            <Input label="Apellido" value={lastName} onChange={setLastName} placeholder="Pérez" />
+            <Input label="Fecha de nacimiento" value={dob} onChange={setDob} type="date" />
+
+            <label className="block">
+              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">País</span>
+              <select
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                required
+                className="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2.5 text-sm outline-none focus:border-gold"
+              >
+                <option value="">Selecciona tu país</option>
+                {COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name} · {c.currency}
+                  </option>
+                ))}
+              </select>
+              {selectedCountry && (
+                <span className="mt-1 block text-[10px] text-muted-foreground">
+                  Tu cuenta operará en {selectedCountry.currency}.
+                </span>
+              )}
+            </label>
+
+            <Input
+              label="Teléfono"
+              value={phone}
+              onChange={setPhone}
+              type="tel"
+              placeholder={`${selectedCountry?.dial ?? "+34"} 600 000 000`}
+            />
+
+            <div>
+              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                Tipo de membresía
+              </span>
+              <div className="mt-1 space-y-2">
+                {MEMBERSHIP_PLANS.map((p) => (
+                  <button
+                    type="button"
+                    key={p.key}
+                    onClick={() => setPlan(p.key)}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-lg border p-3 text-left",
+                      plan === p.key ? "border-gold bg-gold/10" : "border-border bg-elevated",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "size-4 shrink-0 rounded-full border",
+                        plan === p.key ? "border-gold bg-gold" : "border-muted-foreground",
+                      )}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-display text-sm font-bold">
+                        {p.label} · {p.days} días
+                      </span>
+                      <span className="block text-[11px] text-muted-foreground">{p.tagline}</span>
+                    </span>
+                    <span className="font-display text-sm font-bold text-gold">${p.price}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
         )}
         <Input
           label="Correo"
@@ -162,12 +260,14 @@ function Input({
   onChange,
   type = "text",
   placeholder,
+  required = true,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   type?: string;
   placeholder?: string;
+  required?: boolean;
 }) {
   return (
     <label className="block">
@@ -177,9 +277,10 @@ function Input({
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        required
+        required={required}
         className="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2.5 text-sm outline-none focus:border-gold"
       />
     </label>
   );
 }
+
