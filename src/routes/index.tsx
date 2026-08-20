@@ -208,6 +208,18 @@ function Field({ label, value }: { label: string; value: string }) {
   );
 }
 
+function DateField({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-start gap-1.5">
+      <Calendar className="mt-0.5 size-4 shrink-0 text-gold" />
+      <div className="min-w-0">
+        <p className="text-[9px] tracking-wider text-muted-foreground">{label}</p>
+        <p className="truncate text-xs">{value}</p>
+      </div>
+    </div>
+  );
+}
+
 
 function PromoCarousel() {
   const [i, setI] = useState(0);
