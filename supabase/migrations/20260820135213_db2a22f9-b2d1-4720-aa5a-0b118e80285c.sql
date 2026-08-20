@@ -1,0 +1,24 @@
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) FROM anon, public;
+REVOKE EXECUTE ON FUNCTION public.expire_deposits() FROM anon, authenticated, public;
+REVOKE EXECUTE ON FUNCTION public.request_deposit(numeric, text) FROM anon, public;
+REVOKE EXECUTE ON FUNCTION public.admin_decide_deposit(uuid, boolean, numeric) FROM anon, public;
+REVOKE EXECUTE ON FUNCTION public.admin_set_vip_maintenance(uuid, boolean) FROM anon, public;
+REVOKE EXECUTE ON FUNCTION public.grant_admin_for_known_email() FROM anon, authenticated, public;
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM anon, authenticated, public;
+REVOKE EXECUTE ON FUNCTION public.settle_bet(uuid) FROM anon, public;
+REVOKE EXECUTE ON FUNCTION public.place_bet(numeric, jsonb) FROM anon, public;
+REVOKE EXECUTE ON FUNCTION public.wallet_move(numeric, text) FROM anon, public;
+REVOKE EXECUTE ON FUNCTION public.activate_membership(text) FROM anon, public;
+REVOKE EXECUTE ON FUNCTION public.activate_insurance() FROM anon, public;
+REVOKE EXECUTE ON FUNCTION public.update_updated_at_column() FROM anon, authenticated, public;
+
+GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.request_deposit(numeric, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_decide_deposit(uuid, boolean, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_set_vip_maintenance(uuid, boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.expire_deposits() TO service_role;
+GRANT EXECUTE ON FUNCTION public.settle_bet(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.place_bet(numeric, jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.wallet_move(numeric, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.activate_membership(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.activate_insurance() TO authenticated;
