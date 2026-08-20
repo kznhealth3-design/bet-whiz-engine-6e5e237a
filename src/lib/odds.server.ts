@@ -141,13 +141,66 @@ async function apiGet<T>(sport: string, path: string): Promise<T[]> {
   }
 }
 
+/**
+ * Persistent cache. Memory first, then the database, so fixtures and odds that
+ * were fetched once stay available across restarts and while the provider's
+ * daily quota is exhausted. Fresh data is only fetched when the entry expired,
+ * and if that fetch fails we keep serving the stored copy.
+ */
+async function dbRead(k: string): Promise<{ at: number; data: unknown } | null> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin
+      .from("feed_cache")
+      .select("payload, updated_at")
+      .eq("key", k)
+      .maybeSingle();
+    if (!data) return null;
+    return { at: new Date(data.updated_at as string).getTime(), data: (data.payload as { v: unknown }).v };
+  } catch {
+    return null;
+  }
+}
+
+async function dbWrite(k: string, data: unknown) {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin
+      .from("feed_cache")
+      .upsert({ key: k, payload: { v: data } as never, updated_at: new Date().toISOString() });
+  } catch {
+    /* cache write is best-effort */
+  }
+}
+
+function hasData(d: unknown) {
+  return Array.isArray(d) ? d.length > 0 : Boolean(d);
+}
+
 async function cached<T>(k: string, fn: () => Promise<T>, ttl = TTL): Promise<T> {
   const hit = cache.get(k);
   if (hit && Date.now() - hit.at < ttl) return hit.data as T;
+
+  let stale: { at: number; data: unknown } | null = hit ?? null;
+  if (!stale) {
+    stale = await dbRead(k);
+    if (stale && hasData(stale.data)) {
+      cache.set(k, stale);
+      if (Date.now() - stale.at < ttl) return stale.data as T;
+    }
+  }
+
   const data = await fn();
-  if (Array.isArray(data) ? data.length > 0 : data) cache.set(k, { at: Date.now(), data });
+  if (hasData(data)) {
+    cache.set(k, { at: Date.now(), data });
+    void dbWrite(k, data);
+    return data;
+  }
+  // Fetch failed or quota exhausted: keep showing the last known good data.
+  if (stale && hasData(stale.data)) return stale.data as T;
   return data;
 }
+
 
 /* ---------------------------------- odds ---------------------------------- */
 
@@ -308,7 +361,7 @@ function dayList(days: number) {
 }
 
 async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
-  return cached(`fx:${sport}:${new Date().toISOString().slice(0, 13)}`, async () => {
+  return cached(`fx:${sport}:${new Date().toISOString().slice(0, 10)}`, async () => {
     const path = sport === "football" ? "fixtures" : "games";
     const days = dayList(2);
     const lists = await Promise.all(
