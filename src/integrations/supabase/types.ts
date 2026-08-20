@@ -137,41 +137,65 @@ export type Database = {
         Row: {
           balance: number
           bonus: number
+          country: string | null
           created_at: string
+          currency: string
+          date_of_birth: string | null
           display_name: string | null
+          first_name: string | null
           id: string
           insurance_activated_at: string | null
           insurance_expires_at: string | null
           insurance_status: string
+          last_name: string | null
           membership_activated_at: string | null
           membership_expires_at: string | null
+          membership_plan: string
           membership_status: string
+          middle_name: string | null
+          phone: string | null
         }
         Insert: {
           balance?: number
           bonus?: number
+          country?: string | null
           created_at?: string
+          currency?: string
+          date_of_birth?: string | null
           display_name?: string | null
+          first_name?: string | null
           id: string
           insurance_activated_at?: string | null
           insurance_expires_at?: string | null
           insurance_status?: string
+          last_name?: string | null
           membership_activated_at?: string | null
           membership_expires_at?: string | null
+          membership_plan?: string
           membership_status?: string
+          middle_name?: string | null
+          phone?: string | null
         }
         Update: {
           balance?: number
           bonus?: number
+          country?: string | null
           created_at?: string
+          currency?: string
+          date_of_birth?: string | null
           display_name?: string | null
+          first_name?: string | null
           id?: string
           insurance_activated_at?: string | null
           insurance_expires_at?: string | null
           insurance_status?: string
+          last_name?: string | null
           membership_activated_at?: string | null
           membership_expires_at?: string | null
+          membership_plan?: string
           membership_status?: string
+          middle_name?: string | null
+          phone?: string | null
         }
         Relationships: []
       }
@@ -209,15 +233,23 @@ export type Database = {
         Returns: {
           balance: number
           bonus: number
+          country: string | null
           created_at: string
+          currency: string
+          date_of_birth: string | null
           display_name: string | null
+          first_name: string | null
           id: string
           insurance_activated_at: string | null
           insurance_expires_at: string | null
           insurance_status: string
+          last_name: string | null
           membership_activated_at: string | null
           membership_expires_at: string | null
+          membership_plan: string
           membership_status: string
+          middle_name: string | null
+          phone: string | null
         }
         SetofOptions: {
           from: "*"
@@ -227,19 +259,27 @@ export type Database = {
         }
       }
       activate_membership: {
-        Args: never
+        Args: { _plan?: string }
         Returns: {
           balance: number
           bonus: number
+          country: string | null
           created_at: string
+          currency: string
+          date_of_birth: string | null
           display_name: string | null
+          first_name: string | null
           id: string
           insurance_activated_at: string | null
           insurance_expires_at: string | null
           insurance_status: string
+          last_name: string | null
           membership_activated_at: string | null
           membership_expires_at: string | null
+          membership_plan: string
           membership_status: string
+          middle_name: string | null
+          phone: string | null
         }
         SetofOptions: {
           from: "*"
