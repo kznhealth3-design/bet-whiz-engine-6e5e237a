@@ -371,7 +371,7 @@ function Picks() {
         data: {
           legs: legs.map(({ key: _k, ...l }) => l),
           minStakeUsd: Number(minStakeUsd),
-          note: note || undefined,
+          note: note,
         },
       });
       toast.success("Pronóstico enviado a las cuentas en mantenimiento");
