@@ -1,14 +1,25 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDownLeft, ArrowUpRight, Clock, CreditCard, Headphones } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  BadgeCheck,
+  Building2,
+  Clock,
+  CreditCard,
+  Headphones,
+  Lock,
+  ShieldCheck,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "@/lib/store";
 import {
   getMyDeposits,
+  getMyWithdrawals,
   getTransactions,
   requestDeposit,
-  walletMove,
+  requestWithdrawal,
 } from "@/lib/betting.functions";
 import {
   Dialog,
@@ -19,6 +30,7 @@ import {
 } from "@/components/ui/dialog";
 import { money } from "@/lib/sports";
 import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
+import { banksOf, MIN_WITHDRAW_USD, SUPPORT_WHATSAPP } from "@/lib/banks";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/wallet")({
@@ -40,21 +52,39 @@ export const Route = createFileRoute("/wallet")({
 
 const METHODS = ["Pago Móvil", "Transferencia", "Tarjeta", "Cripto (USDT)"];
 
+type DepositRow = Awaited<ReturnType<typeof getMyDeposits>>[number];
+
 function WalletPage() {
-  const { balance, bonus, user, refresh } = useApp();
+  const { balance, bonus, user, country, refresh } = useApp();
   const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
   const [amount, setAmount] = useState(100);
   const [method, setMethod] = useState(METHODS[0]!);
   const [busy, setBusy] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
+  const [depositDetail, setDepositDetail] = useState<DepositRow | null>(null);
   const { currency, rate, toLocal } = useFx();
   const minDeposit = toLocal(MIN_DEPOSIT_USD);
+  const minWithdraw = toLocal(MIN_WITHDRAW_USD);
+
+  const banks = banksOf(country);
+  const [bank, setBank] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [accountHolder, setAccountHolder] = useState("");
+  const [docId, setDocId] = useState("");
+  const [vatOpen, setVatOpen] = useState(false);
+  const [vat, setVat] = useState("");
 
   const { data: deposits = [], refetch: refetchDeposits } = useQuery({
     queryKey: ["deposits", user?.id],
     enabled: !!user,
     queryFn: () => getMyDeposits(),
     refetchInterval: 60_000,
+  });
+
+  const { data: withdrawals = [], refetch: refetchWithdrawals } = useQuery({
+    queryKey: ["withdrawals", user?.id],
+    enabled: !!user,
+    queryFn: () => getMyWithdrawals(),
   });
 
   const { data: txs = [], refetch } = useQuery({
@@ -82,24 +112,75 @@ function WalletPage() {
       toast.error("Ingresa un monto válido");
       return;
     }
-    if (mode === "deposit" && amount < minDeposit) {
-      toast.error(`El depósito mínimo es ${money(minDeposit)} (${MIN_DEPOSIT_USD} USD)`);
+    if (mode === "deposit") {
+      if (amount < minDeposit) {
+        toast.error(`El depósito mínimo es ${money(minDeposit)} (${MIN_DEPOSIT_USD} USD)`);
+        return;
+      }
+      setBusy(true);
+      try {
+        await requestDeposit({ data: { amount, method } });
+        await refetchDeposits();
+        setSupportOpen(true);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Operación no permitida");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    // Retiro: validaciones antes de pedir el código VAT
+    if (amount < minWithdraw) {
+      toast.error(`El retiro mínimo es ${money(minWithdraw)} (${MIN_WITHDRAW_USD} USD)`);
+      return;
+    }
+    if (amount > balance) {
+      toast.error("Saldo insuficiente");
+      return;
+    }
+    if (!bank) {
+      toast.error("Selecciona el banco donde recibirás el pago");
+      return;
+    }
+    if (accountNumber.trim().length < 6) {
+      toast.error("Ingresa un número de cuenta válido");
+      return;
+    }
+    if (accountHolder.trim().length < 3) {
+      toast.error("Ingresa el nombre del titular de la cuenta");
+      return;
+    }
+    setVat("");
+    setVatOpen(true);
+  }
+
+  async function confirmWithdraw() {
+    if (!vat.trim()) {
+      toast.error("Ingresa tu código VAT personal");
       return;
     }
     setBusy(true);
     try {
-      if (mode === "deposit") {
-        await requestDeposit({ data: { amount, method } });
-        await refetchDeposits();
-        setSupportOpen(true);
-      } else {
-        await walletMove({ data: { amount, kind: "retiro" } });
-        refresh();
-        await refetch();
-        toast.success(`Retiro de ${money(amount)} solicitado vía ${method}`);
-      }
+      await requestWithdrawal({
+        data: {
+          amount,
+          amountUsd: Math.round((amount / (rate || 1)) * 100) / 100,
+          bank,
+          accountNumber: accountNumber.trim(),
+          accountHolder: accountHolder.trim(),
+          docId: docId.trim(),
+          vat: vat.trim(),
+        },
+      });
+      setVatOpen(false);
+      setAccountNumber("");
+      setDocId("");
+      refresh();
+      await Promise.all([refetchWithdrawals(), refetch()]);
+      toast.success(`Retiro de ${money(amount)} en proceso vía ${bank}`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Operación no permitida");
+      toast.error(e instanceof Error ? e.message : "No se pudo procesar el retiro");
     } finally {
       setBusy(false);
     }
@@ -135,37 +216,79 @@ function WalletPage() {
       </div>
 
       <div className="surface-card mt-3 space-y-3 rounded-xl p-3">
-        <div className="grid grid-cols-2 gap-2">
-          {METHODS.map((m) => (
-            <button
-              key={m}
-              onClick={() => setMethod(m)}
-              className={cn(
-                "flex items-center gap-2 rounded-lg border border-border bg-elevated px-3 py-2.5 text-xs",
-                method === m && "border-gold text-gold",
-              )}
-            >
-              <CreditCard className="size-4" /> {m}
-            </button>
-          ))}
-        </div>
+        {mode === "deposit" ? (
+          <div className="grid grid-cols-2 gap-2">
+            {METHODS.map((m) => (
+              <button
+                key={m}
+                onClick={() => setMethod(m)}
+                className={cn(
+                  "flex items-center gap-2 rounded-lg border border-border bg-elevated px-3 py-2.5 text-xs",
+                  method === m && "border-gold text-gold",
+                )}
+              >
+                <CreditCard className="size-4" /> {m}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <Building2 className="size-3.5" /> Banco receptor
+            </p>
+            <div className="grid grid-cols-1 gap-2">
+              {banks.map((b) => (
+                <button
+                  key={b}
+                  onClick={() => setBank(b)}
+                  className={cn(
+                    "flex items-center justify-between rounded-lg border border-border bg-elevated px-3 py-2.5 text-xs",
+                    bank === b && "border-gold text-gold",
+                  )}
+                >
+                  {b}
+                  {bank === b && <BadgeCheck className="size-4" />}
+                </button>
+              ))}
+            </div>
+            <input
+              value={accountNumber}
+              onChange={(e) => setAccountNumber(e.target.value)}
+              placeholder="Número de cuenta / IBAN"
+              className="w-full rounded-lg border border-border bg-elevated px-3 py-2.5 text-sm outline-none"
+            />
+            <input
+              value={accountHolder}
+              onChange={(e) => setAccountHolder(e.target.value)}
+              placeholder="Nombre completo del titular"
+              className="w-full rounded-lg border border-border bg-elevated px-3 py-2.5 text-sm outline-none"
+            />
+            <input
+              value={docId}
+              onChange={(e) => setDocId(e.target.value)}
+              placeholder="Documento de identidad (opcional)"
+              className="w-full rounded-lg border border-border bg-elevated px-3 py-2.5 text-sm outline-none"
+            />
+          </div>
+        )}
+
         <div className="flex items-center gap-2 rounded-lg border border-border bg-elevated px-3 py-2.5">
           <span className="text-xs text-muted-foreground">{currency}</span>
           <input
             type="number"
             value={amount}
-            min={mode === "deposit" ? minDeposit : 1}
+            min={mode === "deposit" ? minDeposit : minWithdraw}
             onChange={(e) => setAmount(Number(e.target.value))}
             className="w-full bg-transparent text-right text-lg font-bold outline-none"
           />
         </div>
-        {mode === "deposit" && (
-          <p className="text-[11px] text-muted-foreground">
-            Depósito mínimo: {money(minDeposit)} (≈ {MIN_DEPOSIT_USD} USD
-            {currency !== "USD" ? `, tasa 1 USD = ${rate.toLocaleString("es-ES")} ${currency}` : ""}
-            ).
-          </p>
-        )}
+        <p className="text-[11px] text-muted-foreground">
+          {mode === "deposit"
+            ? `Depósito mínimo: ${money(minDeposit)} (≈ ${MIN_DEPOSIT_USD} USD`
+            : `Retiro mínimo: ${money(minWithdraw)} (≈ ${MIN_WITHDRAW_USD} USD`}
+          {currency !== "USD" ? `, tasa 1 USD = ${rate.toLocaleString("es-ES")} ${currency}` : ""}
+          ).
+        </p>
 
         <button
           disabled={busy}
@@ -185,7 +308,11 @@ function WalletPage() {
                 d.status === "pendiente" && new Date(d.expires_at).getTime() < Date.now();
               const status = expired ? "cancelada" : d.status;
               return (
-                <div key={d.id} className="flex items-center justify-between px-3 py-3">
+                <button
+                  key={d.id}
+                  onClick={() => setDepositDetail(d)}
+                  className="flex w-full items-center justify-between px-3 py-3 text-left"
+                >
                   <div>
                     <p className="text-sm font-semibold">{money(Number(d.amount))}</p>
                     <p className="text-[11px] text-muted-foreground">
@@ -199,11 +326,7 @@ function WalletPage() {
                     </p>
                     {status === "pendiente" && (
                       <p className="mt-0.5 flex items-center gap-1 text-[11px] text-gold">
-                        <Clock className="size-3" /> Se cancela automáticamente a las{" "}
-                        {new Date(d.expires_at).toLocaleTimeString("es", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        <Clock className="size-3" /> Toca para ver los datos de pago
                       </p>
                     )}
                   </div>
@@ -221,9 +344,37 @@ function WalletPage() {
                         ? "APROBADO"
                         : "CANCELADO"}
                   </span>
-                </div>
+                </button>
               );
             })}
+          </div>
+        </>
+      )}
+
+      {mode === "withdraw" && withdrawals.length > 0 && (
+        <>
+          <h2 className="mt-5 font-display text-sm font-bold">MIS RETIROS</h2>
+          <div className="surface-card mt-2 divide-y divide-border rounded-xl">
+            {withdrawals.map((w) => (
+              <div key={w.id} className="flex items-center justify-between px-3 py-3">
+                <div>
+                  <p className="text-sm font-semibold">{money(Number(w.amount))}</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {w.bank} · ****{String(w.account_number).slice(-4)}
+                  </p>
+                </div>
+                <span
+                  className={cn(
+                    "rounded-full px-2 py-0.5 text-[10px] font-bold",
+                    w.status === "pendiente" && "bg-gold/20 text-gold",
+                    w.status === "pagada" && "bg-success text-success-foreground",
+                    w.status === "cancelada" && "bg-live/20 text-live",
+                  )}
+                >
+                  {w.status.toUpperCase()}
+                </span>
+              </div>
+            ))}
           </div>
         </>
       )}
@@ -259,6 +410,7 @@ function WalletPage() {
         ))}
       </div>
 
+      {/* Depósito creado */}
       <Dialog open={supportOpen} onOpenChange={setSupportOpen}>
         <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60 text-center">
           <DialogHeader className="items-center">
@@ -274,7 +426,7 @@ function WalletPage() {
             </DialogDescription>
           </DialogHeader>
           <a
-            href="https://wa.me/584120000000"
+            href={SUPPORT_WHATSAPP}
             target="_blank"
             rel="noreferrer"
             className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
@@ -286,6 +438,122 @@ function WalletPage() {
             className="text-[11px] text-muted-foreground underline"
           >
             Cerrar
+          </button>
+        </DialogContent>
+      </Dialog>
+
+      {/* Detalle del depósito pendiente */}
+      <Dialog open={!!depositDetail} onOpenChange={(v) => !v && setDepositDetail(null)}>
+        <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60 text-center">
+          <DialogHeader className="items-center">
+            <span className="gold-gradient mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground">
+              <Headphones className="size-7" />
+            </span>
+            <DialogTitle className="font-display tracking-wide">
+              DATOS DE PAGO DEL DEPÓSITO
+            </DialogTitle>
+            <DialogDescription>
+              Solicitud de <b className="text-gold">{money(Number(depositDetail?.amount ?? 0))}</b>{" "}
+              por {depositDetail?.method}. Los datos de la cuenta receptora se entregan de forma
+              privada por soporte y cambian por seguridad en cada operación. Escríbenos, recibe la
+              cuenta, realiza el pago y envía tu comprobante para que el equipo acredite tu saldo.
+              {depositDetail?.status === "pendiente" && (
+                <>
+                  {" "}
+                  Esta solicitud vence el{" "}
+                  <b>
+                    {depositDetail?.expires_at
+                      ? new Date(depositDetail.expires_at).toLocaleString("es", {
+                          day: "2-digit",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })
+                      : "—"}
+                  </b>{" "}
+                  y se cancela automáticamente si no se confirma el pago.
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <a
+            href={SUPPORT_WHATSAPP}
+            target="_blank"
+            rel="noreferrer"
+            className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
+          >
+            CONTACTAR A SOPORTE
+          </a>
+          <button
+            onClick={() => setDepositDetail(null)}
+            className="text-[11px] text-muted-foreground underline"
+          >
+            Cerrar
+          </button>
+        </DialogContent>
+      </Dialog>
+
+      {/* Código VAT del retiro */}
+      <Dialog open={vatOpen} onOpenChange={(v) => !v && setVatOpen(false)}>
+        <DialogContent className="max-h-[88vh] max-w-[92vw] overflow-y-auto rounded-2xl border-gold/60">
+          <DialogHeader className="items-center text-center">
+            <span className="gold-gradient mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground">
+              <ShieldCheck className="size-7" />
+            </span>
+            <DialogTitle className="font-display tracking-wide">
+              CÓDIGO VAT REQUERIDO
+            </DialogTitle>
+            <DialogDescription className="text-left">
+              Por normativa fiscal y de prevención de fraude, todo retiro desde VIPBET debe
+              validarse con el <b className="text-gold">código VAT personal</b> asignado a tu
+              cuenta. Este código es único e intransferible: confirma que el titular de la cuenta
+              bancaria y el titular de la cuenta VIPBET son la misma persona, y libera el pago para
+              su procesamiento inmediato.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-2 rounded-xl border border-border bg-elevated p-3 text-[11px] text-muted-foreground">
+            <p>
+              <b className="text-foreground">Retiro:</b> {money(amount)} · {bank}
+            </p>
+            <p>
+              <b className="text-foreground">Cuenta:</b> {accountNumber} — {accountHolder}
+            </p>
+            <p>• El código VAT no se comparte por chat público ni redes sociales.</p>
+            <p>• Un código incorrecto bloquea temporalmente la solicitud por seguridad.</p>
+            <p>• Si aún no tienes tu VAT, soporte te lo genera y entrega en minutos.</p>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-lg border border-gold/50 bg-elevated px-3 py-2.5">
+            <Lock className="size-4 text-gold" />
+            <input
+              value={vat}
+              onChange={(e) => setVat(e.target.value.toUpperCase())}
+              placeholder="INGRESA TU CÓDIGO VAT"
+              className="w-full bg-transparent text-sm font-bold tracking-widest outline-none"
+            />
+          </div>
+
+          <button
+            disabled={busy}
+            onClick={confirmWithdraw}
+            className="gold-gradient h-11 w-full rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground disabled:opacity-60"
+          >
+            VALIDAR Y RETIRAR
+          </button>
+          <a
+            href={SUPPORT_WHATSAPP}
+            target="_blank"
+            rel="noreferrer"
+            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 font-display text-sm font-bold tracking-wide text-gold"
+          >
+            <Headphones className="size-4" /> NO TENGO MI CÓDIGO VAT
+          </a>
+          <button
+            onClick={() => setVatOpen(false)}
+            className="text-[11px] text-muted-foreground underline"
+          >
+            Cancelar
           </button>
         </DialogContent>
       </Dialog>
