@@ -580,21 +580,15 @@ function Picks() {
         const groupId = (head as { group_id?: string }).group_id ?? head.id;
         const odds = g.reduce((a, r) => a * Number(r.odds), 1);
         return (
-          <div key={groupId} className="surface-card rounded-xl p-3">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0 space-y-1">
-                <p className="text-[11px] text-muted-foreground">
-                  {g.length > 1 ? `Combinada de ${g.length}` : "Simple"} · cuota{" "}
-                  {odds.toFixed(2)} · mínimo {Number(head.min_stake_usd)} USD
+          <div key={groupId} className="surface-card overflow-hidden rounded-xl border border-gold/40">
+            <div className="flex items-start justify-between gap-2 border-b border-border px-3 py-2">
+              <div className="min-w-0">
+                <p className="font-display text-sm font-bold text-gold">
+                  {g.length > 1 ? `COMBINADA DE ${g.length}` : "BOLETO SIMPLE"}
                 </p>
-                {g.map((r) => (
-                  <div key={r.id}>
-                    <p className="truncate text-sm font-semibold">{r.match_name}</p>
-                    <p className="text-xs text-gold">
-                      {r.market}: {r.pick} · {Number(r.odds).toFixed(2)}
-                    </p>
-                  </div>
-                ))}
+                <p className="text-[11px] text-muted-foreground">
+                  Cuota total {odds.toFixed(2)} · mínimo {Number(head.min_stake_usd)} USD
+                </p>
               </div>
               <div className="flex shrink-0 flex-col gap-1">
                 <button
@@ -622,6 +616,28 @@ function Picks() {
                 </button>
               </div>
             </div>
+            <div className="divide-y divide-border">
+              {g.map((r) => (
+                <div key={r.id} className="flex items-start justify-between gap-2 px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground">{r.league || "VIP"}</p>
+                    <p className="truncate text-sm font-medium">{r.match_name}</p>
+                    <p className="text-xs text-gold">
+                      {r.market}: {r.pick}
+                      {r.point !== null && r.point !== undefined ? ` ${r.point}` : ""}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-sm font-bold text-gold">
+                    {Number(r.odds).toFixed(2)}
+                  </span>
+                </div>
+              ))}
+            </div>
+            {head.note && (
+              <p className="border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
+                {head.note}
+              </p>
+            )}
           </div>
         );
       })}
