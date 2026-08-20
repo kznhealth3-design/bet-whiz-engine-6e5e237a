@@ -11,6 +11,8 @@ import type { Session, User } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getProfile, placeBet as placeBetFn } from "@/lib/betting.functions";
+import { setActiveCurrency } from "@/lib/sports";
+import { planOf, type Plan } from "@/lib/vip";
 
 export type Selection = {
   id: string;
@@ -31,6 +33,10 @@ type Ctx = {
   authReady: boolean;
   balance: number;
   bonus: number;
+  currency: string;
+  country: string | null;
+  fullName: string;
+  plan: Plan;
   membershipActive: boolean;
   membershipExpiresAt: string | null;
   insuranceActive: boolean;
@@ -94,6 +100,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     staleTime: 10_000,
   });
 
+  useEffect(() => {
+    setActiveCurrency(profile?.currency ?? "USD");
+  }, [profile?.currency]);
+
   const toggle = useCallback((s: Selection) => {
     setSlip((p) => {
       const exists = p.some((x) => x.id === s.id);
@@ -121,6 +131,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     authReady,
     balance: Number(profile?.balance ?? 0),
     bonus: Number(profile?.bonus ?? 0),
+    currency: profile?.currency ?? "USD",
+    country: profile?.country ?? null,
+    fullName:
+      [profile?.first_name, profile?.middle_name, profile?.last_name].filter(Boolean).join(" ") ||
+      profile?.display_name ||
+      (user?.email?.split("@")[0] ?? "VIP"),
+    plan: planOf(profile?.membership_plan),
     membershipActive: profile?.membership_status === "activa",
     membershipExpiresAt: profile?.membership_expires_at ?? null,
     insuranceActive: profile?.insurance_status === "activa",
