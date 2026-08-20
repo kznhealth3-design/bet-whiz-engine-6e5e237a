@@ -140,6 +140,12 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          insurance_activated_at: string | null
+          insurance_expires_at: string | null
+          insurance_status: string
+          membership_activated_at: string | null
+          membership_expires_at: string | null
+          membership_status: string
         }
         Insert: {
           balance?: number
@@ -147,6 +153,12 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id: string
+          insurance_activated_at?: string | null
+          insurance_expires_at?: string | null
+          insurance_status?: string
+          membership_activated_at?: string | null
+          membership_expires_at?: string | null
+          membership_status?: string
         }
         Update: {
           balance?: number
@@ -154,6 +166,12 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          insurance_activated_at?: string | null
+          insurance_expires_at?: string | null
+          insurance_status?: string
+          membership_activated_at?: string | null
+          membership_expires_at?: string | null
+          membership_status?: string
         }
         Relationships: []
       }
@@ -186,6 +204,50 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_insurance: {
+        Args: never
+        Returns: {
+          balance: number
+          bonus: number
+          created_at: string
+          display_name: string | null
+          id: string
+          insurance_activated_at: string | null
+          insurance_expires_at: string | null
+          insurance_status: string
+          membership_activated_at: string | null
+          membership_expires_at: string | null
+          membership_status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      activate_membership: {
+        Args: never
+        Returns: {
+          balance: number
+          bonus: number
+          created_at: string
+          display_name: string | null
+          id: string
+          insurance_activated_at: string | null
+          insurance_expires_at: string | null
+          insurance_status: string
+          membership_activated_at: string | null
+          membership_expires_at: string | null
+          membership_status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       place_bet: {
         Args: { _selections: Json; _stake: number }
         Returns: string
