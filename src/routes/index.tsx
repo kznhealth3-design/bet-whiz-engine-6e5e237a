@@ -251,6 +251,11 @@ function DateField({ label, value }: { label: string; value: string }) {
 function PromoCarousel() {
   const [i, setI] = useState(0);
   const promo = PROMOS[i]!;
+
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => (n + 1) % PROMOS.length), 5000);
+    return () => clearInterval(t);
+  }, []);
   return (
     <div className="mx-3 mt-3">
       <div className="surface-card relative overflow-hidden rounded-xl">
