@@ -71,7 +71,36 @@ export const FEATURED_KEYS = [
   "baseball:1",
 ];
 
-export const money = (n: number) =>
-  `Bs. ${Number(n).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** Moneda activa de la cuenta (se define según el país elegido al registrarse). */
+let activeCurrency = "USD";
+const listeners = new Set<() => void>();
+
+export const setActiveCurrency = (code?: string | null) => {
+  const next = code || "USD";
+  if (next === activeCurrency) return;
+  activeCurrency = next;
+  listeners.forEach((l) => l());
+};
+
+export const getActiveCurrency = () => activeCurrency;
+
+export const subscribeCurrency = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+
+export const money = (n: number, currency: string = activeCurrency) => {
+  try {
+    return new Intl.NumberFormat("es-ES", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(n));
+  } catch {
+    return `${currency} ${Number(n).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+};
+
 
 export const shortTeam = (name: string) => name.replace(/\s+FC$|^FC\s+/i, "");
