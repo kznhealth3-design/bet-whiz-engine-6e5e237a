@@ -40,14 +40,14 @@ async function apiFetch(url: string): Promise<Response | null> {
     return res;
   }
   if (res.status === 401 || res.status === 429) {
-    const body = (await res.json().catch(() => ({}))) as { error_code?: string };
+    const text = await res.text().catch(() => "");
+    const quota = text.includes("OUT_OF_USAGE_CREDITS") || res.status === 429;
     apiState = {
       ok: false,
       remaining: 0,
-      message:
-        body.error_code === "OUT_OF_USAGE_CREDITS"
-          ? "La cuota mensual de la API de cuotas se agotó. Actualiza el plan o usa otra clave para volver a ver eventos."
-          : "La clave de la API de cuotas no es válida o fue rechazada.",
+      message: quota
+        ? "La cuota mensual de la API de cuotas (The Odds API) se agotó, por eso no aparecen partidos ni cuotas."
+        : "La API de cuotas rechazó la clave (sin créditos o clave inválida), por eso no aparecen partidos.",
     };
   }
   return null;
