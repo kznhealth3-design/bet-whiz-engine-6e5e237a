@@ -13,7 +13,8 @@ export type NormalizedEvent = {
 };
 
 const BASE = "https://api.the-odds-api.com/v4";
-const MARKETS = "h2h,spreads,totals,btts,draw_no_bet";
+const MARKETS = "h2h,spreads,totals";
+const FALLBACK_MARKETS = "h2h";
 
 type RawEvent = {
   id: string;
