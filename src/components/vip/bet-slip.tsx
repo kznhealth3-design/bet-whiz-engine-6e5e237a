@@ -145,11 +145,15 @@ export function BetSlip() {
               </div>
               <div className="flex justify-between text-xs text-muted-foreground">
                 <span>Cuota total</span>
-                <span className="font-bold text-foreground">{totalOdds.toFixed(2)}</span>
+                <span className="font-bold text-foreground">
+                  {hasHidden ? "Oculta" : totalOdds.toFixed(2)}
+                </span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Ganancia potencial</span>
-                <span className="font-bold text-gold">{money(stake * totalOdds)}</span>
+                <span className="font-bold text-gold">
+                  {hasHidden ? "Se revela al finalizar" : money(stake * totalOdds)}
+                </span>
               </div>
               {minStake > 0 && (
                 <p className="rounded-md border border-gold/40 bg-gold/10 px-2 py-1.5 text-[11px] text-gold">
