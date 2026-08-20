@@ -306,36 +306,74 @@ function StatusPill({ ok, label }: { ok: boolean; label: string }) {
   );
 }
 
+type Leg = PickLegInput & { key: string };
+
 function Picks() {
   const { data: rows = [], refetch, isLoading } = useQuery({
     queryKey: ["admin-picks"],
     queryFn: () => adminListPicks(),
   });
-  const [form, setForm] = useState({
-    league: "",
-    match: "",
-    market: "1X2",
-    pick: "",
-    odds: 1.9,
-    minStakeUsd: 30,
-    note: "",
-    commenceTime: "",
+  const { data: events = [], isFetching: loadingEvents } = useQuery({
+    queryKey: ["admin-events"],
+    queryFn: () => getOddsMulti({ data: { sportKeys: ALL_LEAGUE_KEYS, limit: 200 } }),
+    staleTime: 5 * 60_000,
   });
+
+  const [q, setQ] = useState("");
+  const [openEvent, setOpenEvent] = useState<string | null>(null);
+  const [legs, setLegs] = useState<Leg[]>([]);
+  const [minStakeUsd, setMinStakeUsd] = useState(30);
+  const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const term = q.trim().toLowerCase();
+  const results = term
+    ? events
+        .filter((e) =>
+          `${e.home} ${e.away} ${e.league}`.toLowerCase().includes(term),
+        )
+        .slice(0, 12)
+    : [];
+
+  const addLeg = (e: NormalizedEvent, marketKey: string, o: Outcome) => {
+    const key = `${e.id}-${marketKey}-${o.name}-${o.point ?? ""}`;
+    setLegs((p) =>
+      p.some((l) => l.key === key)
+        ? p.filter((l) => l.key !== key)
+        : [
+            ...p.filter((l) => !(l.eventId === e.id && l.marketKey === marketKey)),
+            {
+              key,
+              eventId: e.id,
+              sportKey: e.sportKey,
+              league: e.league,
+              match: `${e.home} vs ${e.away}`,
+              market: marketName(marketKey),
+              marketKey,
+              pick: o.name,
+              point: o.point ?? null,
+              odds: o.price,
+              commenceTime: e.commenceTime,
+            },
+          ],
+    );
+  };
 
   async function create() {
     setBusy(true);
     try {
       await adminCreatePick({
         data: {
-          ...form,
-          odds: Number(form.odds),
-          minStakeUsd: Number(form.minStakeUsd),
-          commenceTime: form.commenceTime ? new Date(form.commenceTime).toISOString() : null,
+          legs: legs.map(({ key: _k, ...l }) => l),
+          minStakeUsd: Number(minStakeUsd),
+          note: note || undefined,
         },
       });
       toast.success("Pronóstico enviado a las cuentas en mantenimiento");
-      setForm({ ...form, match: "", pick: "", note: "" });
+      setLegs([]);
+      setNote("");
+      setQ("");
+      setOpenEvent(null);
       await refetch();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "No se pudo publicar");
@@ -344,40 +382,160 @@ function Picks() {
     }
   }
 
-  const field = (k: keyof typeof form, label: string, type = "text") => (
-    <label className="block">
-      <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</span>
-      <input
-        type={type}
-        value={form[k] as string | number}
-        onChange={(e) => setForm((p) => ({ ...p, [k]: e.target.value }))}
-        className="mt-0.5 w-full rounded-md border border-border bg-elevated px-2 py-2 text-sm outline-none focus:border-gold"
-      />
-    </label>
+  const groups = Object.values(
+    rows.reduce<Record<string, typeof rows>>((acc, r) => {
+      const g = (r as { group_id?: string }).group_id ?? r.id;
+      (acc[g] ??= []).push(r);
+      return acc;
+    }, {}),
   );
+
+  const comboOdds = legs.reduce((a, l) => a * l.odds, 1);
 
   return (
     <div className="mt-3 space-y-3">
-      <div className="surface-card space-y-2 rounded-xl p-3">
+      <div className="surface-card space-y-3 rounded-xl p-3">
         <p className="font-display text-sm font-bold">NUEVO PRONÓSTICO VIP</p>
         <p className="text-[11px] text-muted-foreground">
-          Solo lo reciben las cuentas con VIP en mantenimiento. El monto mínimo se define en USD y
-          se convierte a la moneda de cada usuario.
+          Busca los partidos de la app, elige el mercado y la selección. El usuario solo verá el
+          tipo de apuesta; el pronóstico y la cuota permanecen ocultos hasta que se juegue.
         </p>
-        {field("league", "Liga")}
-        {field("match", "Partido (Equipo A vs Equipo B)")}
-        <div className="grid grid-cols-2 gap-2">
-          {field("market", "Mercado")}
-          {field("pick", "Pronóstico")}
+
+        <label className="block">
+          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            Buscar equipo o liga
+          </span>
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Ej. Real Madrid"
+            className="mt-0.5 w-full rounded-md border border-border bg-elevated px-2 py-2 text-sm outline-none focus:border-gold"
+          />
+        </label>
+        {loadingEvents && !events.length && (
+          <p className="text-[11px] text-muted-foreground">Cargando partidos…</p>
+        )}
+        {term && results.length === 0 && !loadingEvents && (
+          <p className="text-[11px] text-muted-foreground">Sin partidos para “{q}”.</p>
+        )}
+
+        <div className="space-y-2">
+          {results.map((e) => {
+            const open = openEvent === e.id;
+            const entries = Object.entries(e.markets) as [string, Outcome[]][];
+            return (
+              <div key={e.id} className="rounded-lg border border-border">
+                <button
+                  onClick={() => setOpenEvent(open ? null : e.id)}
+                  className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-[10px] text-muted-foreground">
+                      {e.league}
+                    </span>
+                    <span className="block truncate text-sm font-semibold">
+                      {e.home} vs {e.away}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-[10px] text-gold">
+                    {entries.length} mercados
+                  </span>
+                </button>
+                {open && (
+                  <div className="space-y-2 border-t border-border px-3 py-2">
+                    {entries.length === 0 && (
+                      <p className="text-[11px] text-muted-foreground">
+                        Cuotas aún no disponibles para este partido.
+                      </p>
+                    )}
+                    {entries.map(([mk, outs]) => (
+                      <div key={mk}>
+                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                          {marketName(mk)}
+                        </p>
+                        <div className="mt-1 flex flex-wrap gap-1.5">
+                          {orderOutcomes(outs, e).map((o) => {
+                            const key = `${e.id}-${mk}-${o.name}-${o.point ?? ""}`;
+                            const on = legs.some((l) => l.key === key);
+                            return (
+                              <button
+                                key={key}
+                                onClick={() => addLeg(e, mk, o)}
+                                className={cn(
+                                  "rounded-md border px-2 py-1 text-[11px] font-semibold",
+                                  on
+                                    ? "border-gold bg-gold/15 text-gold"
+                                    : "border-border text-foreground",
+                                )}
+                              >
+                                {outcomeLabel(mk, o, e)} · {o.price.toFixed(2)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
+
+        {legs.length > 0 && (
+          <div className="space-y-2 rounded-lg border border-gold/40 bg-gold/5 p-2">
+            <p className="text-[11px] font-bold text-gold">
+              {legs.length > 1 ? `Combinada de ${legs.length}` : "Apuesta simple"} · cuota{" "}
+              {comboOdds.toFixed(2)}
+            </p>
+            {legs.map((l) => (
+              <div key={l.key} className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold">{l.match}</p>
+                  <p className="truncate text-[11px] text-muted-foreground">
+                    {l.market}: {l.pick}
+                    {l.point !== null && l.point !== undefined ? ` ${l.point}` : ""} ·{" "}
+                    {l.odds.toFixed(2)}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setLegs((p) => p.filter((x) => x.key !== l.key))}
+                  className="shrink-0 text-muted-foreground"
+                  aria-label="Quitar"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
         <div className="grid grid-cols-2 gap-2">
-          {field("odds", "Cuota", "number")}
-          {field("minStakeUsd", "Monto mínimo (USD)", "number")}
+          <label className="block">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              Monto mínimo (USD)
+            </span>
+            <input
+              type="number"
+              value={minStakeUsd}
+              onChange={(e) => setMinStakeUsd(Number(e.target.value))}
+              className="mt-0.5 w-full rounded-md border border-border bg-elevated px-2 py-2 text-sm outline-none focus:border-gold"
+            />
+          </label>
+          <label className="block">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              Nota
+            </span>
+            <input
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              className="mt-0.5 w-full rounded-md border border-border bg-elevated px-2 py-2 text-sm outline-none focus:border-gold"
+            />
+          </label>
         </div>
-        {field("commenceTime", "Inicio", "datetime-local")}
-        {field("note", "Nota para el usuario")}
+
         <button
-          disabled={busy}
+          disabled={busy || legs.length === 0}
           onClick={create}
           className="gold-gradient flex w-full items-center justify-center gap-2 rounded-lg py-2.5 font-display text-sm font-bold text-primary-foreground disabled:opacity-60"
         >
@@ -386,48 +544,60 @@ function Picks() {
       </div>
 
       {isLoading && <Loader2 className="mx-auto size-5 animate-spin text-gold" />}
-      {rows.map((p) => (
-        <div key={p.id} className="surface-card rounded-xl p-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="truncate text-[11px] text-muted-foreground">{p.league || "VIP"}</p>
-              <p className="truncate text-sm font-semibold">{p.match_name}</p>
-              <p className="text-xs text-gold">
-                {p.market}: {p.pick} · {Number(p.odds).toFixed(2)}
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                Mínimo {Number(p.min_stake_usd)} USD
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-col gap-1">
-              <button
-                onClick={async () => {
-                  await adminSetPickActive({ data: { id: p.id, active: !p.active } });
-                  await refetch();
-                }}
-                className={cn(
-                  "rounded-md px-2 py-1 text-[10px] font-bold",
-                  p.active ? "bg-success text-success-foreground" : "border border-border text-muted-foreground",
-                )}
-              >
-                {p.active ? "ACTIVO" : "OCULTO"}
-              </button>
-              <button
-                onClick={async () => {
-                  await adminDeletePick({ data: { id: p.id } });
-                  await refetch();
-                }}
-                className="rounded-md border border-live/60 px-2 py-1 text-[10px] font-bold text-live"
-              >
-                BORRAR
-              </button>
+      {groups.map((g) => {
+        const head = g[0]!;
+        const groupId = (head as { group_id?: string }).group_id ?? head.id;
+        const odds = g.reduce((a, r) => a * Number(r.odds), 1);
+        return (
+          <div key={groupId} className="surface-card rounded-xl p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 space-y-1">
+                <p className="text-[11px] text-muted-foreground">
+                  {g.length > 1 ? `Combinada de ${g.length}` : "Simple"} · cuota{" "}
+                  {odds.toFixed(2)} · mínimo {Number(head.min_stake_usd)} USD
+                </p>
+                {g.map((r) => (
+                  <div key={r.id}>
+                    <p className="truncate text-sm font-semibold">{r.match_name}</p>
+                    <p className="text-xs text-gold">
+                      {r.market}: {r.pick} · {Number(r.odds).toFixed(2)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="flex shrink-0 flex-col gap-1">
+                <button
+                  onClick={async () => {
+                    await adminSetPickActive({ data: { groupId, active: !head.active } });
+                    await refetch();
+                  }}
+                  className={cn(
+                    "rounded-md px-2 py-1 text-[10px] font-bold",
+                    head.active
+                      ? "bg-success text-success-foreground"
+                      : "border border-border text-muted-foreground",
+                  )}
+                >
+                  {head.active ? "ACTIVO" : "OCULTO"}
+                </button>
+                <button
+                  onClick={async () => {
+                    await adminDeletePick({ data: { groupId } });
+                    await refetch();
+                  }}
+                  className="rounded-md border border-live/60 px-2 py-1 text-[10px] font-bold text-live"
+                >
+                  BORRAR
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
+
 
 function UserDialog({ userId, onClose }: { userId: string | null; onClose: () => void }) {
   const queryClient = useQueryClient();
