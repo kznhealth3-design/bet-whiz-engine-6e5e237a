@@ -31,6 +31,10 @@ type Ctx = {
   authReady: boolean;
   balance: number;
   bonus: number;
+  membershipActive: boolean;
+  membershipExpiresAt: string | null;
+  insuranceActive: boolean;
+  insuranceExpiresAt: string | null;
   slip: Selection[];
   slipOpen: boolean;
   totalOdds: number;
@@ -43,6 +47,7 @@ type Ctx = {
   refresh: () => void;
   signOut: () => Promise<void>;
 };
+
 
 const KEY = "vipbet-slip-v2";
 const AppCtx = createContext<Ctx | null>(null);
