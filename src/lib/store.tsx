@@ -143,6 +143,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     membershipExpiresAt: profile?.membership_expires_at ?? null,
     insuranceActive: profile?.insurance_status === "activa",
     insuranceExpiresAt: profile?.insurance_expires_at ?? null,
+    vipMaintenance: profile?.vip_maintenance === true,
 
     slip,
     slipOpen,

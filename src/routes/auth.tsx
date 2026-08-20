@@ -211,7 +211,7 @@ function AuthPage() {
                       </span>
                       <span className="block text-[11px] text-muted-foreground">{p.tagline}</span>
                     </span>
-                    <span className="font-display text-sm font-bold text-gold">${p.price}</span>
+                    
                   </button>
                 ))}
               </div>
