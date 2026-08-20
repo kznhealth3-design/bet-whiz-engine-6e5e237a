@@ -85,7 +85,10 @@ function WalletPage() {
         </div>
         <button
           onClick={() => {
-            if (amount <= 0) return toast.error("Ingresa un monto válido");
+            if (amount <= 0) {
+              toast.error("Ingresa un monto válido");
+              return;
+            }
             if (mode === "deposit") {
               deposit(amount);
               toast.success(`Depósito de ${money(amount)} acreditado`);
