@@ -82,6 +82,12 @@ function writeLS(key: string, value: unknown) {
 function ProfilePage() {
   const { balance, user, signOut } = useApp();
   const navigate = useNavigate();
+  const { data: adminInfo } = useQuery({
+    queryKey: ["is-admin", user?.id],
+    enabled: !!user,
+    queryFn: () => amIAdmin(),
+  });
+  const isAdmin = adminInfo?.isAdmin === true;
   const [panel, setPanel] = useState<PanelKey | null>(null);
   const { data: bets = [] } = useQuery({
     queryKey: ["bets", user?.id],
