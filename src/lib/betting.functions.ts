@@ -30,8 +30,11 @@ export const getProfile = createServerFn({ method: "GET" })
 
 export const activateMembership = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { error } = await context.supabase.rpc("activate_membership");
+  .inputValidator((d: { plan?: string } | undefined) => d ?? {})
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("activate_membership", {
+      _plan: data.plan ?? null,
+    });
     if (error) throw new Error(error.message);
     return { ok: true };
   });
