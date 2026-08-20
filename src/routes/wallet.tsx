@@ -451,54 +451,96 @@ function WalletPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Detalle del depósito pendiente */}
+      {/* Detalle del depósito */}
       <Dialog open={!!depositDetail} onOpenChange={(v) => !v && setDepositDetail(null)}>
         <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60 text-center">
-          <DialogHeader className="items-center">
-            <span className="gold-gradient mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground">
-              <Headphones className="size-7" />
-            </span>
-            <DialogTitle className="font-display tracking-wide">
-              DATOS DE PAGO DEL DEPÓSITO
-            </DialogTitle>
-            <DialogDescription>
-              Solicitud de <b className="text-gold">{money(Number(depositDetail?.amount ?? 0))}</b>{" "}
-              por {depositDetail?.method}. Los datos de la cuenta receptora se entregan de forma
-              privada por soporte y cambian por seguridad en cada operación. Escríbenos, recibe la
-              cuenta, realiza el pago y envía tu comprobante para que el equipo acredite tu saldo.
-              {depositDetail?.status === "pendiente" && (
-                <>
-                  {" "}
-                  Esta solicitud vence el{" "}
-                  <b>
-                    {depositDetail?.expires_at
-                      ? new Date(depositDetail.expires_at).toLocaleString("es", {
-                          day: "2-digit",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })
-                      : "—"}
-                  </b>{" "}
-                  y se cancela automáticamente si no se confirma el pago.
-                </>
-              )}
-            </DialogDescription>
-          </DialogHeader>
-          <a
-            href={SUPPORT_WHATSAPP}
-            target="_blank"
-            rel="noreferrer"
-            className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
-          >
-            CONTACTAR A SOPORTE
-          </a>
-          <button
-            onClick={() => setDepositDetail(null)}
-            className="text-[11px] text-muted-foreground underline"
-          >
-            Cerrar
-          </button>
+          {(() => {
+            const st =
+              depositDetail?.status === "pendiente" &&
+              new Date(depositDetail.expires_at).getTime() < Date.now()
+                ? "cancelada"
+                : depositDetail?.status;
+            const done = st === "aprobada";
+            const cancelled = st === "cancelada";
+            return (
+              <>
+                <DialogHeader className="items-center">
+                  <span
+                    className={cn(
+                      "mb-2 flex size-14 items-center justify-center rounded-full",
+                      done
+                        ? "bg-success text-success-foreground"
+                        : cancelled
+                          ? "bg-live/20 text-live"
+                          : "gold-gradient text-primary-foreground",
+                    )}
+                  >
+                    {done ? <BadgeCheck className="size-7" /> : <Headphones className="size-7" />}
+                  </span>
+                  <DialogTitle className="font-display tracking-wide">
+                    {done
+                      ? "DEPÓSITO COMPLETADO"
+                      : cancelled
+                        ? "DEPÓSITO CANCELADO"
+                        : "DATOS DE PAGO DEL DEPÓSITO"}
+                  </DialogTitle>
+                  <DialogDescription>
+                    {done ? (
+                      <>
+                        Tu depósito de{" "}
+                        <b className="text-gold">{money(Number(depositDetail?.amount ?? 0))}</b> por{" "}
+                        {depositDetail?.method} fue aprobado por el equipo y el saldo ya está
+                        acreditado en tu cuenta. No necesitas hacer nada más.
+                      </>
+                    ) : cancelled ? (
+                      <>
+                        La solicitud de{" "}
+                        <b className="text-gold">{money(Number(depositDetail?.amount ?? 0))}</b> fue
+                        cancelada porque no se confirmó el pago dentro del plazo de 3 horas. Puedes
+                        crear una nueva solicitud cuando quieras.
+                      </>
+                    ) : (
+                      <>
+                        Solicitud de{" "}
+                        <b className="text-gold">{money(Number(depositDetail?.amount ?? 0))}</b> por{" "}
+                        {depositDetail?.method}. Los datos de la cuenta receptora se entregan de
+                        forma privada por soporte y cambian por seguridad en cada operación.
+                        Escríbenos, recibe la cuenta, realiza el pago y envía tu comprobante para
+                        que el equipo acredite tu saldo. Esta solicitud vence el{" "}
+                        <b>
+                          {depositDetail?.expires_at
+                            ? new Date(depositDetail.expires_at).toLocaleString("es", {
+                                day: "2-digit",
+                                month: "short",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })
+                            : "—"}
+                        </b>{" "}
+                        y se cancela automáticamente si no se confirma el pago.
+                      </>
+                    )}
+                  </DialogDescription>
+                </DialogHeader>
+                {!done && (
+                  <a
+                    href={SUPPORT_WHATSAPP}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
+                  >
+                    CONTACTAR A SOPORTE
+                  </a>
+                )}
+                <button
+                  onClick={() => setDepositDetail(null)}
+                  className="text-[11px] text-muted-foreground underline"
+                >
+                  Cerrar
+                </button>
+              </>
+            );
+          })()}
         </DialogContent>
       </Dialog>
 
