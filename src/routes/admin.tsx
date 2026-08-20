@@ -149,7 +149,101 @@ function AdminPage() {
   );
 }
 
+function Withdrawals() {
+  const {
+    data: rows = [],
+    refetch,
+    isLoading,
+  } = useQuery({
+    queryKey: ["admin-withdrawals"],
+    queryFn: () => adminListWithdrawals(),
+    refetchInterval: 30_000,
+  });
+  const [busy, setBusy] = useState<string | null>(null);
+
+  async function decide(id: string, approve: boolean) {
+    setBusy(id);
+    try {
+      await adminDecideWithdrawal({ data: { id, approve } });
+      toast.success(approve ? "Retiro marcado como pagado" : "Retiro rechazado y reembolsado");
+      await refetch();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo procesar");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (isLoading)
+    return (
+      <div className="flex justify-center py-10">
+        <Loader2 className="size-5 animate-spin text-gold" />
+      </div>
+    );
+
+  return (
+    <div className="mt-3 space-y-2">
+      {rows.length === 0 && (
+        <p className="surface-card rounded-xl px-3 py-8 text-center text-sm text-muted-foreground">
+          Sin solicitudes de retiro.
+        </p>
+      )}
+      {rows.map((r) => (
+        <div key={r.id} className="surface-card rounded-xl p-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="flex items-center gap-1 font-display text-base font-bold text-gold">
+                <Banknote className="size-4" /> {Number(r.amount).toFixed(2)}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                ≈ {Number(r.amount_usd).toFixed(2)} USD · {fmtDate(r.created_at)}
+              </p>
+              <p className="truncate text-[11px] text-muted-foreground">
+                {r.bank} · {r.account_number}
+              </p>
+              <p className="truncate text-[11px] text-muted-foreground">
+                Titular: {r.account_holder}
+                {r.doc_id ? ` · ${r.doc_id}` : ""}
+              </p>
+              <p className="truncate text-[11px] text-muted-foreground">ID usuario: {r.user_id}</p>
+            </div>
+            <span
+              className={cn(
+                "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold",
+                r.status === "pendiente" && "bg-gold/20 text-gold",
+                r.status === "pagada" && "bg-success text-success-foreground",
+                r.status === "cancelada" && "bg-live/20 text-live",
+              )}
+            >
+              {r.status.toUpperCase()}
+            </span>
+          </div>
+          {r.status === "pendiente" && (
+            <div className="mt-2 flex gap-2">
+              <button
+                disabled={busy === r.id}
+                onClick={() => decide(r.id, true)}
+                className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-success py-2 text-xs font-bold text-success-foreground disabled:opacity-60"
+              >
+                <Check className="size-4" /> PAGADO
+              </button>
+              <button
+                disabled={busy === r.id}
+                onClick={() => decide(r.id, false)}
+                className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-live/60 py-2 text-xs font-bold text-live disabled:opacity-60"
+              >
+                <X className="size-4" /> RECHAZAR
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Deposits() {
+
   const { data: rows = [], refetch, isLoading } = useQuery({
     queryKey: ["admin-deposits"],
     queryFn: () => adminListDeposits(),
