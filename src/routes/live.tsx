@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getOddsMulti, getLiveScoresMulti } from "@/lib/odds.functions";
 import { SPORTS } from "@/lib/sports";
 import { EventCard } from "@/components/vip/event-card";
+import { ApiBanner } from "@/components/vip/api-banner";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/live")({
@@ -38,7 +39,7 @@ function LivePage() {
   const { data: scores = [] } = useQuery({
     queryKey: ["scores", keys],
     queryFn: () => getLiveScoresMulti({ data: { sportKeys: keys } }),
-    refetchInterval: 45_000,
+    refetchInterval: 90_000,
   });
 
   const scoreMap = new Map(scores.map((s) => [s.id, s]));
