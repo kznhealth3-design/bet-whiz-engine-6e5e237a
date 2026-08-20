@@ -127,7 +127,8 @@ function TicketPage() {
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="mt-4 flex gap-2">
