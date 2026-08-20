@@ -15,6 +15,51 @@ export type NormalizedEvent = {
 const BASE = "https://api.the-odds-api.com/v4";
 const MARKETS = "h2h,spreads,totals";
 const FALLBACK_MARKETS = "h2h";
+/** Single region keeps credit cost at 1 per market instead of 3. */
+const REGIONS = "eu";
+
+/** Simple in-memory cache so repeated page views don't burn API credits. */
+const cache = new Map<string, { at: number; data: unknown }>();
+const TTL = 5 * 60_000;
+
+let apiState: { ok: boolean; message: string; remaining: number | null } = {
+  ok: true,
+  message: "",
+  remaining: null,
+};
+
+export function getApiState() {
+  return apiState;
+}
+
+async function apiFetch(url: string): Promise<Response | null> {
+  const res = await fetch(url);
+  const remaining = res.headers.get("x-requests-remaining");
+  if (res.ok) {
+    apiState = { ok: true, message: "", remaining: remaining ? Number(remaining) : null };
+    return res;
+  }
+  if (res.status === 401 || res.status === 429) {
+    const text = await res.text().catch(() => "");
+    const quota = text.includes("OUT_OF_USAGE_CREDITS") || res.status === 429;
+    apiState = {
+      ok: false,
+      remaining: 0,
+      message: quota
+        ? "La cuota mensual de la API de cuotas (The Odds API) se agotó, por eso no aparecen partidos ni cuotas."
+        : "La API de cuotas rechazó la clave (sin créditos o clave inválida), por eso no aparecen partidos.",
+    };
+  }
+  return null;
+}
+
+async function cached<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < TTL) return hit.data as T;
+  const data = await fn();
+  if (Array.isArray(data) ? data.length > 0 : data) cache.set(key, { at: Date.now(), data });
+  return data;
+}
 
 type RawEvent = {
   id: string;
@@ -67,17 +112,19 @@ function key() {
 export async function fetchOdds(sportKey: string, limit = 40): Promise<NormalizedEvent[]> {
   const apiKey = key();
   if (!apiKey) return [];
-  const build = (markets: string) =>
-    `${BASE}/sports/${sportKey}/odds/?apiKey=${apiKey}&regions=eu,uk,us&markets=${markets}&oddsFormat=decimal&dateFormat=iso`;
-  let res = await fetch(build(MARKETS));
-  // Some sports (tennis, boxing, esports) only support head-to-head markets.
-  if (!res.ok) res = await fetch(build(FALLBACK_MARKETS));
-  if (!res.ok) return [];
-  const data = (await res.json()) as RawEvent[];
-  return data
-    .slice(0, limit)
-    .map(normalize)
-    .filter((e) => Object.keys(e.markets).length > 0);
+  return cached(`odds:${sportKey}`, async () => {
+    const build = (markets: string) =>
+      `${BASE}/sports/${sportKey}/odds/?apiKey=${apiKey}&regions=${REGIONS}&markets=${markets}&oddsFormat=decimal&dateFormat=iso`;
+    let res = await apiFetch(build(MARKETS));
+    // Some sports (tennis, boxing, esports) only support head-to-head markets.
+    if (!res) {
+      if (!apiState.ok) return [];
+      res = await apiFetch(build(FALLBACK_MARKETS));
+    }
+    if (!res) return [];
+    const data = (await res.json()) as RawEvent[];
+    return data.map(normalize).filter((e) => Object.keys(e.markets).length > 0);
+  }).then((list) => list.slice(0, limit));
 }
 
 /** Fetch several leagues at once so the feed is never nearly empty. */
@@ -133,12 +180,14 @@ function toScore(e: RawScore): ScoreEvent {
 export async function fetchScoresRaw(sportKey: string, daysFrom = 3): Promise<ScoreEvent[]> {
   const apiKey = key();
   if (!apiKey) return [];
-  const res = await fetch(
-    `${BASE}/sports/${sportKey}/scores/?apiKey=${apiKey}&daysFrom=${daysFrom}&dateFormat=iso`,
-  );
-  if (!res.ok) return [];
-  const data = (await res.json()) as RawScore[];
-  return data.map(toScore);
+  return cached(`scores:${sportKey}:${daysFrom}`, async () => {
+    const res = await apiFetch(
+      `${BASE}/sports/${sportKey}/scores/?apiKey=${apiKey}&daysFrom=${daysFrom}&dateFormat=iso`,
+    );
+    if (!res) return [];
+    const data = (await res.json()) as RawScore[];
+    return data.map(toScore);
+  });
 }
 
 /** Live (in-play) games only: started, not completed, with a score. */
@@ -167,8 +216,8 @@ export async function fetchScoresMulti(sportKeys: string[]) {
 export async function fetchSportsCatalog() {
   const apiKey = key();
   if (!apiKey) return [];
-  const res = await fetch(`${BASE}/sports/?apiKey=${apiKey}&all=false`);
-  if (!res.ok) return [];
+  const res = await apiFetch(`${BASE}/sports/?apiKey=${apiKey}&all=false`);
+  if (!res) return [];
   return (await res.json()) as Array<{
     key: string;
     group: string;

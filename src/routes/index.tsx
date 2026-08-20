@@ -8,6 +8,7 @@ import { PROMOS } from "@/lib/demo-data";
 import { getLiveScoresMulti, getOddsMulti } from "@/lib/odds.functions";
 import { EventCard } from "@/components/vip/event-card";
 import { Section } from "@/components/vip/section";
+import { ApiBanner } from "@/components/vip/api-banner";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function MembershipCard() {
+function MembershipCard({ name }: { name: string }) {
   return (
     <div className="mx-3 mt-3 flex overflow-hidden rounded-xl border border-gold/70">
       <div className="flex-1 p-3">
@@ -39,7 +40,7 @@ function MembershipCard() {
           <h2 className="font-display text-sm font-bold tracking-wide text-gold">MI MEMBRESÍA</h2>
         </div>
         <div className="grid grid-cols-3 gap-2 py-3">
-          <Field label="NOMBRE" value="Carlos Juan" />
+          <Field label="NOMBRE" value={name} />
           <Field label="PLAN" value="Estándar" />
           <div>
             <p className="text-[9px] tracking-wider text-muted-foreground">ESTADO</p>
@@ -202,9 +203,10 @@ function Index() {
 
   return (
     <div className="pb-4">
-      {user && <MembershipCard />}
+      <MembershipCard name={user?.email?.split("@")[0] ?? "Invitado VIP"} />
       <PromoCarousel />
       <SportChips active={sport} setActive={setSport} />
+      <ApiBanner show={!isLoading && events.length === 0} />
 
       <Section title="EN VIVO AHORA" live to="/live">
         {isLoading && (
