@@ -16,6 +16,7 @@ export const PROMOS = [
     to: "/insurance" as const,
   },
   {
+    image: promoConfidence,
     id: "p1",
     title: "APUESTA CON",
     highlight: "CONFIANZA",
@@ -24,6 +25,7 @@ export const PROMOS = [
     to: "/sports" as const,
   },
   {
+    image: promoParlay,
     id: "p2",
     title: "COMBINADA",
     highlight: "+50% EXTRA",
@@ -32,6 +34,7 @@ export const PROMOS = [
     to: "/promotions" as const,
   },
   {
+    image: promoCashout,
     id: "p3",
     title: "CASHOUT",
     highlight: "AL INSTANTE",
@@ -40,6 +43,7 @@ export const PROMOS = [
     to: "/promotions" as const,
   },
   {
+    image: promoLive,
     id: "p4",
     title: "EN VIVO",
     highlight: "SIN LÍMITES",
@@ -48,6 +52,7 @@ export const PROMOS = [
     to: "/live" as const,
   },
   {
+    image: promoVip,
     id: "p5",
     title: "MEMBRESÍA",
     highlight: "VIP GOLD",
