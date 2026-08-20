@@ -67,8 +67,11 @@ function key() {
 export async function fetchOdds(sportKey: string, limit = 40): Promise<NormalizedEvent[]> {
   const apiKey = key();
   if (!apiKey) return [];
-  const url = `${BASE}/sports/${sportKey}/odds/?apiKey=${apiKey}&regions=eu,uk,us&markets=${MARKETS}&oddsFormat=decimal&dateFormat=iso`;
-  const res = await fetch(url);
+  const build = (markets: string) =>
+    `${BASE}/sports/${sportKey}/odds/?apiKey=${apiKey}&regions=eu,uk,us&markets=${markets}&oddsFormat=decimal&dateFormat=iso`;
+  let res = await fetch(build(MARKETS));
+  // Some sports (tennis, boxing, esports) only support head-to-head markets.
+  if (!res.ok) res = await fetch(build(FALLBACK_MARKETS));
   if (!res.ok) return [];
   const data = (await res.json()) as RawEvent[];
   return data
