@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BetsRouteImport } from './routes/bets'
+import { Route as InsuranceRouteImport } from './routes/insurance'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as NotificationsRouteImport } from './routes/notifications'
@@ -34,6 +35,11 @@ const AuthRoute = AuthRouteImport.update({
 const BetsRoute = BetsRouteImport.update({
   id: '/bets',
   path: '/bets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InsuranceRoute = InsuranceRouteImport.update({
+  id: '/insurance',
+  path: '/insurance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LiveRoute = LiveRouteImport.update({
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
+  '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
+  '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
+  '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/bets'
+    | '/insurance'
     | '/live'
     | '/membership'
     | '/notifications'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/bets'
+    | '/insurance'
     | '/live'
     | '/membership'
     | '/notifications'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/bets'
+    | '/insurance'
     | '/live'
     | '/membership'
     | '/notifications'
@@ -163,6 +175,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   BetsRoute: typeof BetsRoute
+  InsuranceRoute: typeof InsuranceRoute
   LiveRoute: typeof LiveRoute
   MembershipRoute: typeof MembershipRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -194,6 +207,13 @@ declare module '@tanstack/react-router' {
       path: '/bets'
       fullPath: '/bets'
       preLoaderRoute: typeof BetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/insurance': {
+      id: '/insurance'
+      path: '/insurance'
+      fullPath: '/insurance'
+      preLoaderRoute: typeof InsuranceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/live': {
@@ -259,6 +279,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   BetsRoute: BetsRoute,
+  InsuranceRoute: InsuranceRoute,
   LiveRoute: LiveRoute,
   MembershipRoute: MembershipRoute,
   NotificationsRoute: NotificationsRoute,
