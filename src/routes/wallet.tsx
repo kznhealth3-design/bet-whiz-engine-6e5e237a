@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { money } from "@/lib/sports";
+import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/wallet")({
@@ -46,6 +47,8 @@ function WalletPage() {
   const [method, setMethod] = useState(METHODS[0]!);
   const [busy, setBusy] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
+  const { currency, rate, toLocal } = useFx();
+  const minDeposit = toLocal(MIN_DEPOSIT_USD);
 
   const { data: deposits = [], refetch: refetchDeposits } = useQuery({
     queryKey: ["deposits", user?.id],
@@ -77,6 +80,10 @@ function WalletPage() {
   async function submit() {
     if (amount <= 0) {
       toast.error("Ingresa un monto válido");
+      return;
+    }
+    if (mode === "deposit" && amount < minDeposit) {
+      toast.error(`El depósito mínimo es ${money(minDeposit)} (${MIN_DEPOSIT_USD} USD)`);
       return;
     }
     setBusy(true);
@@ -143,14 +150,23 @@ function WalletPage() {
           ))}
         </div>
         <div className="flex items-center gap-2 rounded-lg border border-border bg-elevated px-3 py-2.5">
-          <span className="text-xs text-muted-foreground">Bs.</span>
+          <span className="text-xs text-muted-foreground">{currency}</span>
           <input
             type="number"
             value={amount}
+            min={mode === "deposit" ? minDeposit : 1}
             onChange={(e) => setAmount(Number(e.target.value))}
             className="w-full bg-transparent text-right text-lg font-bold outline-none"
           />
         </div>
+        {mode === "deposit" && (
+          <p className="text-[11px] text-muted-foreground">
+            Depósito mínimo: {money(minDeposit)} (≈ {MIN_DEPOSIT_USD} USD
+            {currency !== "USD" ? `, tasa 1 USD = ${rate.toLocaleString("es-ES")} ${currency}` : ""}
+            ).
+          </p>
+        )}
+
         <button
           disabled={busy}
           onClick={submit}

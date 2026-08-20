@@ -26,6 +26,8 @@ export type Selection = {
   point?: number | null;
   odds: number;
   commenceTime?: string | null;
+  /** Monto mínimo en USD fijado por el equipo VIP (solo pronósticos VIP). */
+  minStakeUsd?: number | null;
 };
 
 type Ctx = {

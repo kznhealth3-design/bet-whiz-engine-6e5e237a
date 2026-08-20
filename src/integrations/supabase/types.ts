@@ -268,6 +268,66 @@ export type Database = {
         }
         Relationships: []
       }
+      vip_picks: {
+        Row: {
+          active: boolean
+          commence_time: string | null
+          created_at: string
+          created_by: string | null
+          event_id: string | null
+          id: string
+          league: string
+          market: string
+          market_key: string
+          match_name: string
+          min_stake_usd: number
+          note: string | null
+          odds: number
+          pick: string
+          point: number | null
+          sport_key: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          commence_time?: string | null
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          id?: string
+          league?: string
+          market?: string
+          market_key?: string
+          match_name: string
+          min_stake_usd?: number
+          note?: string | null
+          odds?: number
+          pick: string
+          point?: number | null
+          sport_key?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          commence_time?: string | null
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          id?: string
+          league?: string
+          market?: string
+          market_key?: string
+          match_name?: string
+          min_stake_usd?: number
+          note?: string | null
+          odds?: number
+          pick?: string
+          point?: number | null
+          sport_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       wallet_transactions: {
         Row: {
           amount: number
@@ -331,6 +391,38 @@ export type Database = {
       }
       activate_membership: {
         Args: { _plan?: string }
+        Returns: {
+          balance: number
+          bonus: number
+          country: string | null
+          created_at: string
+          currency: string
+          date_of_birth: string | null
+          display_name: string | null
+          email: string | null
+          first_name: string | null
+          id: string
+          insurance_activated_at: string | null
+          insurance_expires_at: string | null
+          insurance_status: string
+          last_name: string | null
+          membership_activated_at: string | null
+          membership_expires_at: string | null
+          membership_plan: string
+          membership_status: string
+          middle_name: string | null
+          phone: string | null
+          vip_maintenance: boolean
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_activate_membership: {
+        Args: { _plan?: string; _user_id: string }
         Returns: {
           balance: number
           bonus: number

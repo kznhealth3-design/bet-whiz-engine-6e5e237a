@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
+import { useFx } from "@/lib/fx";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 const QUICK = [50, 100, 250, 500];
@@ -24,13 +25,20 @@ export function BetSlip() {
   const [stake, setStake] = useState(100);
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+  const { toLocal } = useFx();
 
   const isParlay = slip.length > 1;
+  const minUsd = Math.max(0, ...slip.map((s) => Number(s.minStakeUsd ?? 0)));
+  const minStake = minUsd > 0 ? toLocal(minUsd) : 0;
 
   async function submit() {
     if (!user) {
       setSlipOpen(false);
       void navigate({ to: "/auth", search: { redirect: "/bets" } });
+      return;
+    }
+    if (minStake > 0 && stake < minStake) {
+      toast.error(`El monto mínimo para este pronóstico VIP es ${money(minStake)} (${minUsd} USD)`);
       return;
     }
     setBusy(true);
@@ -133,6 +141,11 @@ export function BetSlip() {
                 <span className="text-muted-foreground">Ganancia potencial</span>
                 <span className="font-bold text-gold">{money(stake * totalOdds)}</span>
               </div>
+              {minStake > 0 && (
+                <p className="rounded-md border border-gold/40 bg-gold/10 px-2 py-1.5 text-[11px] text-gold">
+                  Pronóstico VIP: monto mínimo {money(minStake)} ({minUsd} USD).
+                </p>
+              )}
               <p className="text-[10px] text-muted-foreground">
                 {user ? `Saldo disponible: ${money(balance)}` : "Inicia sesión para apostar"}
               </p>
