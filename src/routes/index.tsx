@@ -267,7 +267,7 @@ function PromoCarousel() {
           className="absolute inset-y-0 right-0 h-full w-[62%] object-cover object-center opacity-90"
         />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--card)_28%,transparent_75%)]" />
-        <div className="relative w-[62%] p-4">
+        <div key={promo.id} className="relative w-[62%] animate-fade-in p-4">
           <h3 className="font-display text-xl font-bold leading-tight">{promo.title}</h3>
           <h3 className="font-display text-2xl font-bold leading-tight text-gold">
             {promo.highlight}
@@ -276,7 +276,7 @@ function PromoCarousel() {
             {promo.subtitle}
           </p>
           <Link
-            to="/promotions"
+            to={promo.to}
             className="gold-gradient mt-4 inline-block rounded-lg px-4 py-2.5 font-display text-xs font-bold tracking-wide text-primary-foreground"
           >
             {promo.cta}
