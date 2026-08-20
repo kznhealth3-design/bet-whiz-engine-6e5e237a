@@ -488,30 +488,56 @@ function Picks() {
         </div>
 
         {legs.length > 0 && (
-          <div className="space-y-2 rounded-lg border border-gold/40 bg-gold/5 p-2">
-            <p className="text-[11px] font-bold text-gold">
-              {legs.length > 1 ? `Combinada de ${legs.length}` : "Apuesta simple"} · cuota{" "}
-              {comboOdds.toFixed(2)}
-            </p>
-            {legs.map((l) => (
-              <div key={l.key} className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold">{l.match}</p>
-                  <p className="truncate text-[11px] text-muted-foreground">
-                    {l.market}: {l.pick}
-                    {l.point !== null && l.point !== undefined ? ` ${l.point}` : ""} ·{" "}
-                    {l.odds.toFixed(2)}
+          <div className="rounded-xl border border-gold/50 bg-elevated/40">
+            <div className="border-b border-border px-3 py-3 text-center">
+              <Ticket className="mx-auto size-8 text-gold" />
+              <p className="mt-1 font-display text-base font-bold text-gold">BOLETO VIP</p>
+              <p className="text-[11px] text-muted-foreground">Vista previa como la verá el boleto del usuario</p>
+              <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                <div>
+                  <p className="text-[10px] uppercase text-muted-foreground">Tipo</p>
+                  <p className="text-sm font-bold">
+                    {legs.length > 1 ? `Combi ${legs.length}` : "Simple"}
                   </p>
                 </div>
-                <button
-                  onClick={() => setLegs((p) => p.filter((x) => x.key !== l.key))}
-                  className="shrink-0 text-muted-foreground"
-                  aria-label="Quitar"
-                >
-                  <X className="size-4" />
-                </button>
+                <div>
+                  <p className="text-[10px] uppercase text-muted-foreground">Cuota</p>
+                  <p className="text-sm font-bold">{comboOdds.toFixed(2)}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase text-muted-foreground">Mínimo</p>
+                  <p className="text-sm font-bold text-gold">{Number(minStakeUsd) || 0} USD</p>
+                </div>
               </div>
-            ))}
+            </div>
+            <div className="divide-y divide-border">
+              {legs.map((l) => (
+                <div key={l.key} className="flex items-start justify-between gap-2 px-3 py-3">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground">{l.league}</p>
+                    <p className="truncate text-sm font-medium">{l.match}</p>
+                    <p className="text-xs text-gold">
+                      {l.market}: {l.pick}
+                      {l.point !== null && l.point !== undefined ? ` ${l.point}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="text-sm font-bold text-gold">{l.odds.toFixed(2)}</span>
+                    <button
+                      onClick={() => setLegs((p) => p.filter((x) => x.key !== l.key))}
+                      className="text-muted-foreground"
+                      aria-label="Quitar"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="border-t border-border px-3 py-2 text-[10px] text-muted-foreground">
+              El usuario en mantenimiento verá solo el tipo de mercado; pronóstico y cuotas se
+              revelan al liquidarse el partido.
+            </p>
           </div>
         )}
 
