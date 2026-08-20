@@ -317,7 +317,7 @@ function SportChips({
 
 function Index() {
   const [sport, setSport] = useState<Sport>(SPORTS[0]!);
-  const { user, membershipActive } = useApp();
+  const { user, membershipActive, vipMaintenance } = useApp();
   const [promptOpen, setPromptOpen] = useState(false);
   const [prompted, setPrompted] = useState(true);
   const keys = sport.leagues.map((l) => l.key);
@@ -354,6 +354,7 @@ function Index() {
     <div className="pb-4">
       <MembershipDialog open={promptOpen} onOpenChange={setPromptOpen} />
       {user && !membershipActive && prompted && !promptOpen && <ActivateMembershipNotice />}
+      {user && vipMaintenance && <VipMaintenanceNotice />}
       {user && <MembershipCard />}
       {user && <InsuranceBanner />}
       <PromoCarousel />
