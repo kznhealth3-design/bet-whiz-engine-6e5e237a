@@ -1,7 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Calendar, ChevronRight, Crown, FileText, Gift } from "lucide-react";
+import {
+  AlertTriangle,
+  Calendar,
+  ChevronRight,
+  Crown,
+  FileText,
+  Gift,
+  Send,
+  Shield,
+} from "lucide-react";
 import heroImage from "@/assets/hero-sports.jpg";
 import { SPORTS, type Sport } from "@/lib/sports";
 import { PROMOS } from "@/lib/demo-data";
@@ -9,8 +18,17 @@ import { getLiveScoresMulti, getOddsMulti } from "@/lib/odds.functions";
 import { EventCard } from "@/components/vip/event-card";
 import { Section } from "@/components/vip/section";
 import { ApiBanner } from "@/components/vip/api-banner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { TELEGRAM_VIP_URL } from "@/lib/vip";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
