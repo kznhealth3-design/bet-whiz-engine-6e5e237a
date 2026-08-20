@@ -144,6 +144,26 @@ function InsuranceBanner() {
   );
 }
 
+function VipMaintenanceNotice() {
+  return (
+    <Link
+      to="/vip-maintenance"
+      className="mx-3 mt-3 flex items-center gap-3 rounded-xl border border-live/60 bg-live/10 p-3"
+    >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-live/20 text-live">
+        <AlertTriangle className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-xs font-bold text-live">VIP EN MANTENIMIENTO</p>
+        <p className="text-[11px] text-muted-foreground">
+          Toca para ver por qué tu acceso VIP está en mantenimiento y cómo seguir apostando.
+        </p>
+      </div>
+      <ChevronRight className="size-4 shrink-0 text-live" />
+    </Link>
+  );
+}
+
 function ActivateMembershipNotice() {
   const { plan } = useApp();
   return (
