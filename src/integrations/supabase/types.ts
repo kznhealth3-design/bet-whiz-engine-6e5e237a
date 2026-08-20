@@ -115,6 +115,48 @@ export type Database = {
         }
         Relationships: []
       }
+      deposit_requests: {
+        Row: {
+          admin_note: string | null
+          amount: number
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          expires_at: string
+          id: string
+          method: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          amount: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          expires_at?: string
+          id?: string
+          method?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          amount?: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          expires_at?: string
+          id?: string
+          method?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       feed_cache: {
         Row: {
           key: string
@@ -142,6 +184,7 @@ export type Database = {
           currency: string
           date_of_birth: string | null
           display_name: string | null
+          email: string | null
           first_name: string | null
           id: string
           insurance_activated_at: string | null
@@ -154,6 +197,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          vip_maintenance: boolean
         }
         Insert: {
           balance?: number
@@ -163,6 +207,7 @@ export type Database = {
           currency?: string
           date_of_birth?: string | null
           display_name?: string | null
+          email?: string | null
           first_name?: string | null
           id: string
           insurance_activated_at?: string | null
@@ -175,6 +220,7 @@ export type Database = {
           membership_status?: string
           middle_name?: string | null
           phone?: string | null
+          vip_maintenance?: boolean
         }
         Update: {
           balance?: number
@@ -184,6 +230,7 @@ export type Database = {
           currency?: string
           date_of_birth?: string | null
           display_name?: string | null
+          email?: string | null
           first_name?: string | null
           id?: string
           insurance_activated_at?: string | null
@@ -196,6 +243,28 @@ export type Database = {
           membership_status?: string
           middle_name?: string | null
           phone?: string | null
+          vip_maintenance?: boolean
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -238,6 +307,7 @@ export type Database = {
           currency: string
           date_of_birth: string | null
           display_name: string | null
+          email: string | null
           first_name: string | null
           id: string
           insurance_activated_at: string | null
@@ -250,6 +320,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          vip_maintenance: boolean
         }
         SetofOptions: {
           from: "*"
@@ -268,6 +339,7 @@ export type Database = {
           currency: string
           date_of_birth: string | null
           display_name: string | null
+          email: string | null
           first_name: string | null
           id: string
           insurance_activated_at: string | null
@@ -280,6 +352,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          vip_maintenance: boolean
         }
         SetofOptions: {
           from: "*"
@@ -288,14 +361,71 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_decide_deposit: {
+        Args: { _amount?: number; _approve: boolean; _id: string }
+        Returns: {
+          admin_note: string | null
+          amount: number
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          expires_at: string
+          id: string
+          method: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "deposit_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_set_vip_maintenance: {
+        Args: { _on: boolean; _user_id: string }
+        Returns: boolean
+      }
+      expire_deposits: { Args: never; Returns: undefined }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       place_bet: {
         Args: { _selections: Json; _stake: number }
         Returns: string
+      }
+      request_deposit: {
+        Args: { _amount: number; _method: string }
+        Returns: {
+          admin_note: string | null
+          amount: number
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          expires_at: string
+          id: string
+          method: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "deposit_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       settle_bet: { Args: { _bet_id: string }; Returns: string }
       wallet_move: { Args: { _amount: number; _kind: string }; Returns: number }
     }
     Enums: {
+      app_role: "admin" | "user"
       bet_status: "abierta" | "ganada" | "perdida" | "anulada"
     }
     CompositeTypes: {
@@ -424,6 +554,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin", "user"],
       bet_status: ["abierta", "ganada", "perdida", "anulada"],
     },
   },
