@@ -1,24 +1,211 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Calendar, ChevronRight, Crown, FileText, Gift } from "lucide-react";
+import heroImage from "@/assets/hero-sports.jpg";
+import { SPORTS } from "@/lib/sports";
+import { DEMO_LIVE, DEMO_UPCOMING, PROMOS } from "@/lib/demo-data";
+import { LiveRow, UpcomingRow } from "@/components/vip/match-rows";
+import { Section } from "@/components/vip/section";
+import { cn } from "@/lib/utils";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "VIPBET — Apuestas deportivas en vivo con las mejores cuotas" },
+      {
+        name: "description",
+        content:
+          "Apuesta en vivo en fútbol, baloncesto, tenis, eSports y boxeo con cuotas premium, cashout instantáneo y membresía VIP.",
+      },
+      { property: "og:title", content: "VIPBET — Apuestas de élite" },
+      {
+        property: "og:description",
+        content: "Cuotas premium en vivo, cashout instantáneo y bono de bienvenida del 100%.",
+      },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+function MembershipCard() {
+  return (
+    <div className="mx-3 mt-3 flex overflow-hidden rounded-xl border border-gold/70">
+      <div className="flex-1 p-3">
+        <div className="flex items-center gap-2 border-b border-border pb-2">
+          <Crown className="size-5 text-gold" />
+          <h2 className="font-display text-sm font-bold tracking-wide text-gold">MI MEMBRESÍA</h2>
+        </div>
+        <div className="grid grid-cols-3 gap-2 py-3">
+          <Field label="NOMBRE" value="Carlos Juan" />
+          <Field label="PLAN" value="Estándar" />
+          <div>
+            <p className="text-[9px] tracking-wider text-muted-foreground">ESTADO</p>
+            <span className="mt-1 inline-block rounded bg-success px-2 py-0.5 text-[10px] font-bold text-success-foreground">
+              ACTIVA
+            </span>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-2 border-t border-border py-3">
+          <DateField label="DURACIÓN" value="30 DÍAS" />
+          <DateField label="INICIO" value="19 May 2025" />
+          <DateField label="VENCIMIENTO" value="18 Jun 2025" />
+        </div>
+        <Link
+          to="/profile"
+          className="flex items-center gap-2 border-t border-border pt-2 text-xs text-gold"
+        >
+          <FileText className="size-4" />
+          Ver beneficios de mi membresía
+          <ChevronRight className="ml-auto size-4" />
+        </Link>
+      </div>
+      <div className="gold-gradient flex w-[26%] shrink-0 flex-col items-center justify-center gap-1 text-primary-foreground">
+        <Crown className="size-9" />
+        <span className="font-display text-lg font-bold">VIP</span>
+        <span className="text-[10px] font-semibold tracking-widest">ESTÁNDAR</span>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-[9px] tracking-wider text-muted-foreground">{label}</p>
+      <p className="mt-1 truncate text-sm">{value}</p>
+    </div>
+  );
+}
+
+function DateField({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-start gap-1.5">
+      <Calendar className="mt-0.5 size-4 shrink-0 text-gold" />
+      <div className="min-w-0">
+        <p className="text-[9px] tracking-wider text-muted-foreground">{label}</p>
+        <p className="truncate text-xs">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+function PromoCarousel() {
+  const [i, setI] = useState(0);
+  const promo = PROMOS[i]!;
+  return (
+    <div className="mx-3 mt-3">
+      <div className="surface-card relative overflow-hidden rounded-xl">
+        <img
+          src={heroImage}
+          alt="Atletas de fútbol, fútbol americano y baloncesto"
+          width={1200}
+          height={704}
+          className="absolute inset-y-0 right-0 h-full w-[62%] object-cover object-center opacity-90"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--card)_28%,transparent_75%)]" />
+        <div className="relative w-[62%] p-4">
+          <h3 className="font-display text-xl font-bold leading-tight">{promo.title}</h3>
+          <h3 className="font-display text-2xl font-bold leading-tight text-gold">
+            {promo.highlight}
+          </h3>
+          <p className="mt-2 whitespace-pre-line text-[11px] font-semibold leading-tight">
+            {promo.subtitle}
+          </p>
+          <Link
+            to="/promotions"
+            className="gold-gradient mt-4 inline-block rounded-lg px-4 py-2.5 font-display text-xs font-bold tracking-wide text-primary-foreground"
+          >
+            {promo.cta}
+          </Link>
+        </div>
+      </div>
+      <div className="mt-2 flex justify-center gap-1.5">
+        {PROMOS.map((p, idx) => (
+          <button
+            key={p.id}
+            aria-label={`Promoción ${idx + 1}`}
+            onClick={() => setI(idx)}
+            className={cn(
+              "size-1.5 rounded-full transition-all",
+              idx === i ? "w-4 bg-gold" : "bg-muted-foreground/50",
+            )}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SportChips() {
+  const [active, setActive] = useState("futbol");
+  return (
+    <div className="hide-scrollbar mt-3 flex gap-2 overflow-x-auto px-3">
+      {SPORTS.map((s) => (
+        <button
+          key={s.key}
+          onClick={() => setActive(s.key)}
+          className={cn(
+            "surface-card flex w-[86px] shrink-0 flex-col items-center gap-2 rounded-xl px-2 py-3",
+            active === s.key && "border-gold/70",
+          )}
+        >
+          <span className="flex size-11 items-center justify-center rounded-full bg-elevated text-2xl">
+            {s.icon}
+          </span>
+          <span
+            className={cn(
+              "text-xs font-medium",
+              active === s.key ? "text-gold" : "text-muted-foreground",
+            )}
+          >
+            {s.label}
+          </span>
+          <span
+            className={cn("h-0.5 w-8 rounded-full", active === s.key ? "bg-gold" : "bg-transparent")}
+          />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="pb-4">
+      <MembershipCard />
+      <PromoCarousel />
+      <SportChips />
+
+      <Section title="EN VIVO AHORA" live to="/live">
+        {DEMO_LIVE.slice(0, 3).map((m) => (
+          <LiveRow key={m.id} m={m} />
+        ))}
+      </Section>
+
+      <Section title="PRÓXIMOS DESTACADOS" to="/sports">
+        {DEMO_UPCOMING.map((m) => (
+          <UpcomingRow key={m.id} m={m} />
+        ))}
+      </Section>
+
+      <Link
+        to="/promotions"
+        className="surface-card mx-3 mt-3 flex items-center gap-3 rounded-xl p-3"
+      >
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-elevated">
+          <Gift className="size-6 text-gold" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-sm font-bold">BONO DE BIENVENIDA</p>
+          <p className="text-xs text-muted-foreground">
+            Recibe hasta <span className="font-bold text-gold">100%</span> en tu primer{" "}
+            <span className="text-gold">depósito</span>
+          </p>
+        </div>
+        <span className="gold-gradient shrink-0 rounded-lg px-3 py-2.5 font-display text-[11px] font-bold text-primary-foreground">
+          RECLAMAR AHORA
+        </span>
+      </Link>
     </div>
   );
 }
