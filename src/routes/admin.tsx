@@ -950,7 +950,62 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
   );
 }
 
+function VatSetter({
+  userId,
+  current,
+  onSaved,
+}: {
+  userId: string;
+  current: string;
+  onSaved: () => void;
+}) {
+  const [code, setCode] = useState(current);
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    if (!code.trim()) {
+      toast.error("Ingresa un código VAT");
+      return;
+    }
+    setBusy(true);
+    try {
+      await adminSetVat({ data: { userId, code } });
+      toast.success("Código VAT actualizado");
+      onSaved();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo guardar");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div>
+      <p className="font-display text-xs font-bold">CÓDIGO VAT DEL USUARIO</p>
+      <div className="mt-1 flex gap-2">
+        <input
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          placeholder="EJ. VAT-4821-CO"
+          className="flex-1 rounded-lg border border-border bg-elevated px-3 py-2 text-xs font-bold tracking-widest outline-none"
+        />
+        <button
+          disabled={busy}
+          onClick={save}
+          className="gold-gradient rounded-lg px-4 text-xs font-bold text-primary-foreground disabled:opacity-60"
+        >
+          GUARDAR
+        </button>
+      </div>
+      <p className="mt-1 text-[10px] text-muted-foreground">
+        Solo este código validará los retiros de esta cuenta.
+      </p>
+    </div>
+  );
+}
+
 function Row({ label, value }: { label: string; value: string }) {
+
   return (
     <div className="rounded-lg border border-border bg-elevated px-2 py-1.5">
       <p className="text-[9px] uppercase tracking-wider text-muted-foreground">{label}</p>
