@@ -275,6 +275,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           event_id: string | null
+          group_id: string
           id: string
           league: string
           market: string
@@ -294,6 +295,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           event_id?: string | null
+          group_id?: string
           id?: string
           league?: string
           market?: string
@@ -313,6 +315,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           event_id?: string | null
+          group_id?: string
           id?: string
           league?: string
           market?: string
