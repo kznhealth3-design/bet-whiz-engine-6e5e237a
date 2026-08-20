@@ -197,23 +197,23 @@ export const adminCreatePick = createServerFn({ method: "POST" })
 
 export const adminSetPickActive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string; active: boolean }) => d)
+  .inputValidator((d: { groupId: string; active: boolean }) => d)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { error } = await context.supabase
       .from("vip_picks")
       .update({ active: data.active })
-      .eq("id", data.id);
+      .eq("group_id", data.groupId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
 
 export const adminDeletePick = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => d)
+  .inputValidator((d: { groupId: string }) => d)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { error } = await context.supabase.from("vip_picks").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("vip_picks").delete().eq("group_id", data.groupId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
