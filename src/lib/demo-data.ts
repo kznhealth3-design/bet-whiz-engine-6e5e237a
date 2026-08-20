@@ -1,10 +1,19 @@
 export const PROMOS = [
   {
+    id: "p0",
+    title: "SEGURO DE",
+    highlight: "APUESTAS",
+    subtitle: "TE DEVOLVEMOS TUS PÉRDIDAS\nHASTA 5.000 USD AL AÑO",
+    cta: "ACTIVAR SEGURO",
+    to: "/insurance" as const,
+  },
+  {
     id: "p1",
     title: "APUESTA CON",
     highlight: "CONFIANZA",
     subtitle: "LOS MEJORES EVENTOS,\nLAS MEJORES CUOTAS",
     cta: "APUESTA AHORA",
+    to: "/sports" as const,
   },
   {
     id: "p2",
