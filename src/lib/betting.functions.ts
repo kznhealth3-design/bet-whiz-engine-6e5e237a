@@ -33,7 +33,7 @@ export const activateMembership = createServerFn({ method: "POST" })
   .inputValidator((d: { plan?: string } | undefined) => d ?? {})
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("activate_membership", {
-      _plan: data.plan ?? null,
+      ...(data.plan ? { _plan: data.plan } : {}),
     });
     if (error) throw new Error(error.message);
     return { ok: true };
