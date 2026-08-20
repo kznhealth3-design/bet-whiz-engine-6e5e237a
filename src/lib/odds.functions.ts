@@ -5,6 +5,7 @@ import {
   fetchScores,
   fetchScoresMulti,
   fetchSportsCatalog,
+  getApiState,
 } from "./odds.server";
 
 export const getOdds = createServerFn({ method: "GET" })
@@ -26,3 +27,11 @@ export const getLiveScoresMulti = createServerFn({ method: "GET" })
 export const getSportsCatalog = createServerFn({ method: "GET" }).handler(async () =>
   fetchSportsCatalog(),
 );
+
+export const getOddsApiStatus = createServerFn({ method: "GET" }).handler(async () => {
+  const hasKey = Boolean(process.env["ODDS_API_KEY"]);
+  const state = getApiState();
+  if (!hasKey)
+    return { ok: false, remaining: 0, message: "Falta la clave de la API de cuotas." };
+  return state;
+});

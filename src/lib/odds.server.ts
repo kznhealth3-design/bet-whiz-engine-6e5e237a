@@ -180,12 +180,14 @@ function toScore(e: RawScore): ScoreEvent {
 export async function fetchScoresRaw(sportKey: string, daysFrom = 3): Promise<ScoreEvent[]> {
   const apiKey = key();
   if (!apiKey) return [];
-  const res = await apiFetch(
-    `${BASE}/sports/${sportKey}/scores/?apiKey=${apiKey}&daysFrom=${daysFrom}&dateFormat=iso`,
-  );
-  if (!res) return [];
-  const data = (await res.json()) as RawScore[];
-  return data.map(toScore);
+  return cached(`scores:${sportKey}:${daysFrom}`, async () => {
+    const res = await apiFetch(
+      `${BASE}/sports/${sportKey}/scores/?apiKey=${apiKey}&daysFrom=${daysFrom}&dateFormat=iso`,
+    );
+    if (!res) return [];
+    const data = (await res.json()) as RawScore[];
+    return data.map(toScore);
+  });
 }
 
 /** Live (in-play) games only: started, not completed, with a score. */
