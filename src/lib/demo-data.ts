@@ -21,6 +21,7 @@ export const PROMOS = [
     highlight: "+50% EXTRA",
     subtitle: "EN TUS COMBINADAS DE\n5 O MÁS SELECCIONES",
     cta: "VER PROMOCIÓN",
+    to: "/promotions" as const,
   },
   {
     id: "p3",
@@ -28,6 +29,7 @@ export const PROMOS = [
     highlight: "AL INSTANTE",
     subtitle: "RETIRA TU GANANCIA\nANTES DEL FINAL",
     cta: "CONOCER MÁS",
+    to: "/promotions" as const,
   },
   {
     id: "p4",
@@ -35,6 +37,7 @@ export const PROMOS = [
     highlight: "SIN LÍMITES",
     subtitle: "MÁS DE 2.000 EVENTOS\nCADA SEMANA",
     cta: "IR A EN VIVO",
+    to: "/live" as const,
   },
   {
     id: "p5",
@@ -42,5 +45,6 @@ export const PROMOS = [
     highlight: "VIP GOLD",
     subtitle: "CUOTAS MEJORADAS Y\nRETIROS PRIORITARIOS",
     cta: "SUBIR DE PLAN",
+    to: "/membership" as const,
   },
 ];
