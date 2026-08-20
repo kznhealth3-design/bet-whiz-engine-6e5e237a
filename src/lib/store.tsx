@@ -41,6 +41,7 @@ type Ctx = {
   membershipExpiresAt: string | null;
   insuranceActive: boolean;
   insuranceExpiresAt: string | null;
+  vipMaintenance: boolean;
   slip: Selection[];
   slipOpen: boolean;
   totalOdds: number;
