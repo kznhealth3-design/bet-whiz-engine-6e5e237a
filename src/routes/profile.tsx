@@ -223,12 +223,21 @@ function SecurityPanel({ onDone }: { onDone: () => void }) {
           className="w-full"
           disabled={busy}
           onClick={async () => {
-            if (pw.length < 6) return toast.error("Mínimo 6 caracteres");
-            if (pw !== pw2) return toast.error("Las contraseñas no coinciden");
+            if (pw.length < 6) {
+              toast.error("Mínimo 6 caracteres");
+              return;
+            }
+            if (pw !== pw2) {
+              toast.error("Las contraseñas no coinciden");
+              return;
+            }
             setBusy(true);
             const { error } = await supabase.auth.updateUser({ password: pw });
             setBusy(false);
-            if (error) return toast.error(error.message);
+            if (error) {
+              toast.error(error.message);
+              return;
+            }
             toast.success("Contraseña actualizada");
             onDone();
           }}
@@ -264,7 +273,10 @@ function ResponsiblePanel({ onDone }: { onDone: () => void }) {
           className="w-full"
           onClick={() => {
             const n = Number(limit);
-            if (!Number.isFinite(n) || n < 0) return toast.error("Monto inválido");
+            if (!Number.isFinite(n) || n < 0) {
+              toast.error("Monto inválido");
+              return;
+            }
             writeLS(LS.limit, n);
             toast.success(n > 0 ? `Límite diario: ${money(n)}` : "Límite desactivado");
             onDone();
