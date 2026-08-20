@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Check, Crown, Loader2, ShieldCheck, Trash2, Wrench, X } from "lucide-react";
 import {
@@ -430,6 +430,7 @@ function Picks() {
 }
 
 function UserDialog({ userId, onClose }: { userId: string | null; onClose: () => void }) {
+  const queryClient = useQueryClient();
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["admin-user", userId],
     enabled: !!userId,
@@ -437,6 +438,44 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
   });
   const [busy, setBusy] = useState(false);
   const p = data?.profile;
+
+  const membershipActive =
+    p?.membership_status === "activa" &&
+    (!p?.membership_expires_at || new Date(p.membership_expires_at).getTime() > Date.now());
+  const insuranceActive =
+    p?.insurance_status === "activa" &&
+    (!p?.insurance_expires_at || new Date(p.insurance_expires_at).getTime() > Date.now());
+
+  async function activate(plan: string) {
+    if (!p) return;
+    setBusy(true);
+    try {
+      await adminActivateMembership({ data: { userId: p.id, plan } });
+      toast.success("Membresía activada");
+      await refetch();
+      await queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo activar");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeUser() {
+    if (!p) return;
+    if (!confirm("¿Eliminar esta cuenta de forma permanente? No se puede deshacer.")) return;
+    setBusy(true);
+    try {
+      await adminDeleteUser({ data: { userId: p.id } });
+      toast.success("Cuenta eliminada permanentemente");
+      await queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      onClose();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo eliminar");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function toggleMaintenance() {
     if (!p) return;
@@ -478,6 +517,36 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
               <Row label="Registro" value={fmtDate(p.created_at)} />
             </div>
 
+            <div className="flex flex-wrap gap-1">
+              <StatusPill
+                ok={membershipActive}
+                label={membershipActive ? "MEMBRESÍA ACTIVA" : "MEMBRESÍA PENDIENTE"}
+              />
+              <StatusPill
+                ok={insuranceActive}
+                label={insuranceActive ? "SEGURO ACTIVO" : "SIN SEGURO"}
+              />
+              {p.vip_maintenance && <StatusPill ok={false} label="VIP EN MANTENIMIENTO" />}
+            </div>
+
+            {!membershipActive && (
+              <div>
+                <p className="font-display text-xs font-bold">ACTIVAR MEMBRESÍA</p>
+                <div className="mt-1 flex gap-1">
+                  {MEMBERSHIP_PLANS.map((pl) => (
+                    <button
+                      key={pl.key}
+                      disabled={busy}
+                      onClick={() => activate(pl.key)}
+                      className="flex-1 rounded-md border border-gold/60 py-2 text-[11px] font-bold text-gold disabled:opacity-60"
+                    >
+                      {pl.label.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <button
               disabled={busy}
               onClick={toggleMaintenance}
@@ -490,6 +559,14 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
             >
               <Wrench className="size-4" />
               {p.vip_maintenance ? "QUITAR MANTENIMIENTO VIP" : "VIP EN MANTENIMIENTO"}
+            </button>
+
+            <button
+              disabled={busy}
+              onClick={removeUser}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-live font-display text-sm font-bold text-primary-foreground disabled:opacity-60"
+            >
+              <Trash2 className="size-4" /> ELIMINAR CUENTA PERMANENTEMENTE
             </button>
 
             <div>
