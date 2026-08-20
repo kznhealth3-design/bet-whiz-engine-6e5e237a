@@ -125,6 +125,47 @@ export const adminActivateMembership = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const adminSetVat = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string; code: string }) => {
+    if (!d.code?.trim()) throw new Error("Código VAT inválido");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("admin_set_vat", {
+      _user_id: data.userId,
+      _code: data.code.trim().toUpperCase(),
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminListWithdrawals = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await context.supabase
+      .from("withdrawal_requests")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+
+export const adminDecideWithdrawal = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string; approve: boolean }) => d)
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("admin_decide_withdrawal", {
+      _id: data.id,
+      _approve: data.approve,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+
 export type PickLegInput = {
   eventId: string;
   sportKey: string;

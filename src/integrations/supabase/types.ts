@@ -197,6 +197,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          vat_code: string | null
           vip_maintenance: boolean
         }
         Insert: {
@@ -220,6 +221,7 @@ export type Database = {
           membership_status?: string
           middle_name?: string | null
           phone?: string | null
+          vat_code?: string | null
           vip_maintenance?: boolean
         }
         Update: {
@@ -243,6 +245,7 @@ export type Database = {
           membership_status?: string
           middle_name?: string | null
           phone?: string | null
+          vat_code?: string | null
           vip_maintenance?: boolean
         }
         Relationships: []
@@ -355,6 +358,57 @@ export type Database = {
         }
         Relationships: []
       }
+      withdrawal_requests: {
+        Row: {
+          account_holder: string
+          account_number: string
+          admin_note: string | null
+          amount: number
+          amount_usd: number
+          bank: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          doc_id: string | null
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_holder: string
+          account_number: string
+          admin_note?: string | null
+          amount: number
+          amount_usd?: number
+          bank: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          doc_id?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_holder?: string
+          account_number?: string
+          admin_note?: string | null
+          amount?: number
+          amount_usd?: number
+          bank?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          doc_id?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -383,6 +437,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          vat_code: string | null
           vip_maintenance: boolean
         }
         SetofOptions: {
@@ -415,6 +470,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          vat_code: string | null
           vip_maintenance: boolean
         }
         SetofOptions: {
@@ -447,6 +503,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          vat_code: string | null
           vip_maintenance: boolean
         }
         SetofOptions: {
@@ -477,6 +534,35 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      admin_decide_withdrawal: {
+        Args: { _approve: boolean; _id: string }
+        Returns: {
+          account_holder: string
+          account_number: string
+          admin_note: string | null
+          amount: number
+          amount_usd: number
+          bank: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          doc_id: string | null
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "withdrawal_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_set_vat: {
+        Args: { _code: string; _user_id: string }
+        Returns: string
       }
       admin_set_vip_maintenance: {
         Args: { _on: boolean; _user_id: string }
@@ -512,6 +598,39 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "deposit_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      request_withdrawal: {
+        Args: {
+          _account: string
+          _amount: number
+          _amount_usd: number
+          _bank: string
+          _doc: string
+          _holder: string
+          _vat: string
+        }
+        Returns: {
+          account_holder: string
+          account_number: string
+          admin_note: string | null
+          amount: number
+          amount_usd: number
+          bank: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          doc_id: string | null
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "withdrawal_requests"
           isOneToOne: true
           isSetofReturn: false
         }
