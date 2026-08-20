@@ -2,9 +2,15 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, Loader2, ShieldCheck, Wrench, X } from "lucide-react";
+import { Check, Crown, Loader2, ShieldCheck, Trash2, Wrench, X } from "lucide-react";
 import {
+  adminActivateMembership,
+  adminCreatePick,
   adminDecideDeposit,
+  adminDeletePick,
+  adminDeleteUser,
+  adminListPicks,
+  adminSetPickActive,
   adminGetUser,
   adminListDeposits,
   adminListUsers,
@@ -18,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useApp } from "@/lib/store";
+import { MEMBERSHIP_PLANS } from "@/lib/vip";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin")({
@@ -50,7 +57,7 @@ const fmtDate = (v?: string | null) =>
 
 function AdminPage() {
   const { user, authReady } = useApp();
-  const [tab, setTab] = useState<"users" | "deposits">("deposits");
+  const [tab, setTab] = useState<"users" | "deposits" | "picks">("deposits");
   const [openUser, setOpenUser] = useState<string | null>(null);
 
   const { data: admin, isLoading: checking } = useQuery({
@@ -92,7 +99,7 @@ function AdminPage() {
       </div>
 
       <div className="mt-3 flex gap-2">
-        {(["deposits", "users"] as const).map((t) => (
+        {(["deposits", "users", "picks"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -101,12 +108,14 @@ function AdminPage() {
               tab === t ? "gold-gradient text-primary-foreground" : "text-muted-foreground",
             )}
           >
-            {t === "deposits" ? "DEPÓSITOS" : "USUARIOS"}
+            {t === "deposits" ? "DEPÓSITOS" : t === "users" ? "USUARIOS" : "PRONÓSTICOS"}
           </button>
         ))}
       </div>
 
-      {tab === "deposits" ? <Deposits /> : <Users onOpen={setOpenUser} />}
+      {tab === "deposits" && <Deposits />}
+      {tab === "users" && <Users onOpen={setOpenUser} />}
+      {tab === "picks" && <Picks />}
 
       <UserDialog userId={openUser} onClose={() => setOpenUser(null)} />
     </div>
@@ -212,6 +221,7 @@ function Deposits() {
 }
 
 function Users({ onOpen }: { onOpen: (id: string) => void }) {
+  const [filter, setFilter] = useState<"todos" | "activos" | "pendientes">("todos");
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["admin-users"],
     queryFn: () => adminListUsers(),
@@ -224,32 +234,196 @@ function Users({ onOpen }: { onOpen: (id: string) => void }) {
       </div>
     );
 
+  const isActive = (u: { membership_status: string; membership_expires_at: string | null }) =>
+    u.membership_status === "activa" &&
+    (!u.membership_expires_at || new Date(u.membership_expires_at).getTime() > Date.now());
+
+  const list = rows.filter((u) =>
+    filter === "todos" ? true : filter === "activos" ? isActive(u) : !isActive(u),
+  );
+
   return (
-    <div className="surface-card mt-3 divide-y divide-border rounded-xl">
-      {rows.length === 0 && (
-        <p className="px-3 py-8 text-center text-sm text-muted-foreground">Sin usuarios.</p>
-      )}
-      {rows.map((u) => (
-        <button
-          key={u.id}
-          onClick={() => onOpen(u.id)}
-          className="flex w-full items-center gap-3 px-3 py-3 text-left"
-        >
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">
-              {[u.first_name, u.last_name].filter(Boolean).join(" ") || u.display_name || "Usuario"}
-            </p>
-            <p className="truncate text-[11px] text-muted-foreground">{u.email ?? u.id}</p>
-          </div>
-          {u.vip_maintenance && (
-            <span className="shrink-0 rounded-full bg-live/20 px-2 py-0.5 text-[10px] font-bold text-live">
-              VIP MANT.
+    <div className="mt-3">
+      <div className="flex gap-2">
+        {(["todos", "activos", "pendientes"] as const).map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            className={cn(
+              "flex-1 rounded-lg border border-border py-1.5 text-[11px] font-bold uppercase",
+              filter === f ? "border-gold text-gold" : "text-muted-foreground",
+            )}
+          >
+            {f} ({f === "todos" ? rows.length : rows.filter((u) => (f === "activos" ? isActive(u) : !isActive(u))).length})
+          </button>
+        ))}
+      </div>
+
+      <div className="surface-card mt-2 divide-y divide-border rounded-xl">
+        {list.length === 0 && (
+          <p className="px-3 py-8 text-center text-sm text-muted-foreground">Sin usuarios.</p>
+        )}
+        {list.map((u) => (
+          <button
+            key={u.id}
+            onClick={() => onOpen(u.id)}
+            className="flex w-full items-center gap-3 px-3 py-3 text-left"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">
+                {[u.first_name, u.last_name].filter(Boolean).join(" ") || u.display_name || "Usuario"}
+              </p>
+              <p className="truncate text-[11px] text-muted-foreground">{u.email ?? u.id}</p>
+              <div className="mt-1 flex flex-wrap gap-1">
+                <StatusPill
+                  ok={isActive(u)}
+                  label={isActive(u) ? "MEMBRESÍA ACTIVA" : "MEMBRESÍA PENDIENTE"}
+                />
+                {u.insurance_status === "activa" && <StatusPill ok label="SEGURO ACTIVO" />}
+                {u.vip_maintenance && <StatusPill ok={false} label="VIP MANT." />}
+              </div>
+            </div>
+            <span className="shrink-0 font-display text-sm font-bold text-gold">
+              {Number(u.balance).toFixed(2)}
             </span>
-          )}
-          <span className="shrink-0 font-display text-sm font-bold text-gold">
-            {Number(u.balance).toFixed(2)}
-          </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function StatusPill({ ok, label }: { ok: boolean; label: string }) {
+  return (
+    <span
+      className={cn(
+        "rounded-full px-2 py-0.5 text-[9px] font-bold",
+        ok ? "bg-success text-success-foreground" : "bg-live/20 text-live",
+      )}
+    >
+      {label}
+    </span>
+  );
+}
+
+function Picks() {
+  const { data: rows = [], refetch, isLoading } = useQuery({
+    queryKey: ["admin-picks"],
+    queryFn: () => adminListPicks(),
+  });
+  const [form, setForm] = useState({
+    league: "",
+    match: "",
+    market: "1X2",
+    pick: "",
+    odds: 1.9,
+    minStakeUsd: 30,
+    note: "",
+    commenceTime: "",
+  });
+  const [busy, setBusy] = useState(false);
+
+  async function create() {
+    setBusy(true);
+    try {
+      await adminCreatePick({
+        data: {
+          ...form,
+          odds: Number(form.odds),
+          minStakeUsd: Number(form.minStakeUsd),
+          commenceTime: form.commenceTime ? new Date(form.commenceTime).toISOString() : null,
+        },
+      });
+      toast.success("Pronóstico enviado a las cuentas en mantenimiento");
+      setForm({ ...form, match: "", pick: "", note: "" });
+      await refetch();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo publicar");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const field = (k: keyof typeof form, label: string, type = "text") => (
+    <label className="block">
+      <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</span>
+      <input
+        type={type}
+        value={form[k] as string | number}
+        onChange={(e) => setForm((p) => ({ ...p, [k]: e.target.value }))}
+        className="mt-0.5 w-full rounded-md border border-border bg-elevated px-2 py-2 text-sm outline-none focus:border-gold"
+      />
+    </label>
+  );
+
+  return (
+    <div className="mt-3 space-y-3">
+      <div className="surface-card space-y-2 rounded-xl p-3">
+        <p className="font-display text-sm font-bold">NUEVO PRONÓSTICO VIP</p>
+        <p className="text-[11px] text-muted-foreground">
+          Solo lo reciben las cuentas con VIP en mantenimiento. El monto mínimo se define en USD y
+          se convierte a la moneda de cada usuario.
+        </p>
+        {field("league", "Liga")}
+        {field("match", "Partido (Equipo A vs Equipo B)")}
+        <div className="grid grid-cols-2 gap-2">
+          {field("market", "Mercado")}
+          {field("pick", "Pronóstico")}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {field("odds", "Cuota", "number")}
+          {field("minStakeUsd", "Monto mínimo (USD)", "number")}
+        </div>
+        {field("commenceTime", "Inicio", "datetime-local")}
+        {field("note", "Nota para el usuario")}
+        <button
+          disabled={busy}
+          onClick={create}
+          className="gold-gradient flex w-full items-center justify-center gap-2 rounded-lg py-2.5 font-display text-sm font-bold text-primary-foreground disabled:opacity-60"
+        >
+          <Crown className="size-4" /> PUBLICAR PRONÓSTICO
         </button>
+      </div>
+
+      {isLoading && <Loader2 className="mx-auto size-5 animate-spin text-gold" />}
+      {rows.map((p) => (
+        <div key={p.id} className="surface-card rounded-xl p-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="truncate text-[11px] text-muted-foreground">{p.league || "VIP"}</p>
+              <p className="truncate text-sm font-semibold">{p.match_name}</p>
+              <p className="text-xs text-gold">
+                {p.market}: {p.pick} · {Number(p.odds).toFixed(2)}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Mínimo {Number(p.min_stake_usd)} USD
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col gap-1">
+              <button
+                onClick={async () => {
+                  await adminSetPickActive({ data: { id: p.id, active: !p.active } });
+                  await refetch();
+                }}
+                className={cn(
+                  "rounded-md px-2 py-1 text-[10px] font-bold",
+                  p.active ? "bg-success text-success-foreground" : "border border-border text-muted-foreground",
+                )}
+              >
+                {p.active ? "ACTIVO" : "OCULTO"}
+              </button>
+              <button
+                onClick={async () => {
+                  await adminDeletePick({ data: { id: p.id } });
+                  await refetch();
+                }}
+                className="rounded-md border border-live/60 px-2 py-1 text-[10px] font-bold text-live"
+              >
+                BORRAR
+              </button>
+            </div>
+          </div>
+        </div>
       ))}
     </div>
   );
