@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, Crown, Loader2, ShieldCheck, Trash2, Wrench, X } from "lucide-react";
+import { Check, Crown, Loader2, ShieldCheck, Ticket, Trash2, Wrench, X } from "lucide-react";
 import {
   adminActivateMembership,
   adminCreatePick,
