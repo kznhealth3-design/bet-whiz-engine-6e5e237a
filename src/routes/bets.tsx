@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { getMyBets, settleMyBets } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
+import { isVipMarket } from "@/lib/markets";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/bets")({
