@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getMyBets } from "@/lib/betting.functions";
+import { amIAdmin } from "@/lib/admin.functions";
 import {
   BadgeCheck,
   Bell,
@@ -10,6 +11,7 @@ import {
   LogOut,
   Settings,
   Shield,
+  ShieldCheck,
   Star,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -80,6 +82,12 @@ function writeLS(key: string, value: unknown) {
 function ProfilePage() {
   const { balance, user, signOut } = useApp();
   const navigate = useNavigate();
+  const { data: adminInfo } = useQuery({
+    queryKey: ["is-admin", user?.id],
+    enabled: !!user,
+    queryFn: () => amIAdmin(),
+  });
+  const isAdmin = adminInfo?.isAdmin === true;
   const [panel, setPanel] = useState<PanelKey | null>(null);
   const { data: bets = [] } = useQuery({
     queryKey: ["bets", user?.id],
@@ -135,6 +143,14 @@ function ProfilePage() {
             <Icon className="size-4 text-gold" /> {label}
           </button>
         ))}
+        {isAdmin && (
+          <button
+            onClick={() => void navigate({ to: "/admin" })}
+            className="flex w-full items-center gap-3 px-3 py-3 text-left text-sm active:bg-muted/40"
+          >
+            <ShieldCheck className="size-4 text-gold" /> Panel de administración
+          </button>
+        )}
         <button
           onClick={() => void signOut()}
           className="flex w-full items-center gap-3 px-3 py-3 text-left text-sm text-live"

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BetsRouteImport } from './routes/bets'
 import { Route as InsuranceRouteImport } from './routes/insurance'
@@ -19,12 +20,18 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PromotionsRouteImport } from './routes/promotions'
 import { Route as SportsRouteImport } from './routes/sports'
+import { Route as VipMaintenanceRouteImport } from './routes/vip-maintenance'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as TicketIdRouteImport } from './routes/ticket.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -72,6 +79,11 @@ const SportsRoute = SportsRouteImport.update({
   path: '/sports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VipMaintenanceRoute = VipMaintenanceRouteImport.update({
+  id: '/vip-maintenance',
+  path: '/vip-maintenance',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
@@ -85,6 +97,7 @@ const TicketIdRoute = TicketIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
   '/insurance': typeof InsuranceRoute
@@ -94,11 +107,13 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
   '/sports': typeof SportsRoute
+  '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
   '/insurance': typeof InsuranceRoute
@@ -108,12 +123,14 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
   '/sports': typeof SportsRoute
+  '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
   '/insurance': typeof InsuranceRoute
@@ -123,6 +140,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
   '/sports': typeof SportsRoute
+  '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
 }
@@ -130,6 +148,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/auth'
     | '/bets'
     | '/insurance'
@@ -139,11 +158,13 @@ export interface FileRouteTypes {
     | '/profile'
     | '/promotions'
     | '/sports'
+    | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/auth'
     | '/bets'
     | '/insurance'
@@ -153,11 +174,13 @@ export interface FileRouteTypes {
     | '/profile'
     | '/promotions'
     | '/sports'
+    | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/auth'
     | '/bets'
     | '/insurance'
@@ -167,12 +190,14 @@ export interface FileRouteTypes {
     | '/profile'
     | '/promotions'
     | '/sports'
+    | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   BetsRoute: typeof BetsRoute
   InsuranceRoute: typeof InsuranceRoute
@@ -182,6 +207,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   PromotionsRoute: typeof PromotionsRoute
   SportsRoute: typeof SportsRoute
+  VipMaintenanceRoute: typeof VipMaintenanceRoute
   WalletRoute: typeof WalletRoute
   TicketIdRoute: typeof TicketIdRoute
 }
@@ -193,6 +219,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -258,6 +291,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vip-maintenance': {
+      id: '/vip-maintenance'
+      path: '/vip-maintenance'
+      fullPath: '/vip-maintenance'
+      preLoaderRoute: typeof VipMaintenanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wallet': {
       id: '/wallet'
       path: '/wallet'
@@ -277,6 +317,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   BetsRoute: BetsRoute,
   InsuranceRoute: InsuranceRoute,
@@ -286,6 +327,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   PromotionsRoute: PromotionsRoute,
   SportsRoute: SportsRoute,
+  VipMaintenanceRoute: VipMaintenanceRoute,
   WalletRoute: WalletRoute,
   TicketIdRoute: TicketIdRoute,
 }

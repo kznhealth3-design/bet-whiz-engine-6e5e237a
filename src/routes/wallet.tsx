@@ -1,10 +1,22 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDownLeft, ArrowUpRight, CreditCard } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Clock, CreditCard, Headphones } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "@/lib/store";
-import { getTransactions, walletMove } from "@/lib/betting.functions";
+import {
+  getMyDeposits,
+  getTransactions,
+  requestDeposit,
+  walletMove,
+} from "@/lib/betting.functions";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { money } from "@/lib/sports";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +45,14 @@ function WalletPage() {
   const [amount, setAmount] = useState(100);
   const [method, setMethod] = useState(METHODS[0]!);
   const [busy, setBusy] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
+
+  const { data: deposits = [], refetch: refetchDeposits } = useQuery({
+    queryKey: ["deposits", user?.id],
+    enabled: !!user,
+    queryFn: () => getMyDeposits(),
+    refetchInterval: 60_000,
+  });
 
   const { data: txs = [], refetch } = useQuery({
     queryKey: ["transactions", user?.id],
@@ -61,14 +81,16 @@ function WalletPage() {
     }
     setBusy(true);
     try {
-      await walletMove({ data: { amount, kind: mode === "deposit" ? "deposito" : "retiro" } });
-      refresh();
-      await refetch();
-      toast.success(
-        mode === "deposit"
-          ? `Depósito de ${money(amount)} acreditado vía ${method}`
-          : `Retiro de ${money(amount)} solicitado vía ${method}`,
-      );
+      if (mode === "deposit") {
+        await requestDeposit({ data: { amount, method } });
+        await refetchDeposits();
+        setSupportOpen(true);
+      } else {
+        await walletMove({ data: { amount, kind: "retiro" } });
+        refresh();
+        await refetch();
+        toast.success(`Retiro de ${money(amount)} solicitado vía ${method}`);
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Operación no permitida");
     } finally {
@@ -138,6 +160,58 @@ function WalletPage() {
         </button>
       </div>
 
+      {mode === "deposit" && deposits.length > 0 && (
+        <>
+          <h2 className="mt-5 font-display text-sm font-bold">MIS DEPÓSITOS</h2>
+          <div className="surface-card mt-2 divide-y divide-border rounded-xl">
+            {deposits.map((d) => {
+              const expired =
+                d.status === "pendiente" && new Date(d.expires_at).getTime() < Date.now();
+              const status = expired ? "cancelada" : d.status;
+              return (
+                <div key={d.id} className="flex items-center justify-between px-3 py-3">
+                  <div>
+                    <p className="text-sm font-semibold">{money(Number(d.amount))}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {d.method} ·{" "}
+                      {new Date(d.created_at).toLocaleString("es", {
+                        day: "2-digit",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </p>
+                    {status === "pendiente" && (
+                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-gold">
+                        <Clock className="size-3" /> Se cancela automáticamente a las{" "}
+                        {new Date(d.expires_at).toLocaleTimeString("es", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-[10px] font-bold",
+                      status === "pendiente" && "bg-gold/20 text-gold",
+                      status === "aprobada" && "bg-success text-success-foreground",
+                      status === "cancelada" && "bg-live/20 text-live",
+                    )}
+                  >
+                    {status === "pendiente"
+                      ? "PENDIENTE"
+                      : status === "aprobada"
+                        ? "APROBADO"
+                        : "CANCELADO"}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
       <h2 className="mt-5 font-display text-sm font-bold">MOVIMIENTOS</h2>
       <div className="surface-card mt-2 divide-y divide-border rounded-xl">
         {txs.length === 0 && (
@@ -168,6 +242,37 @@ function WalletPage() {
           </div>
         ))}
       </div>
+
+      <Dialog open={supportOpen} onOpenChange={setSupportOpen}>
+        <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60 text-center">
+          <DialogHeader className="items-center">
+            <span className="gold-gradient mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground">
+              <Headphones className="size-7" />
+            </span>
+            <DialogTitle className="font-display tracking-wide">DEPÓSITO PENDIENTE</DialogTitle>
+            <DialogDescription>
+              Tu solicitud de <b className="text-gold">{money(amount)}</b> quedó registrada como
+              pendiente. Contacta a soporte para recibir los datos de la cuenta de pago y envía tu
+              comprobante. Si no se aprueba en <b>3 horas</b>, la solicitud se cancela
+              automáticamente.
+            </DialogDescription>
+          </DialogHeader>
+          <a
+            href="https://wa.me/584120000000"
+            target="_blank"
+            rel="noreferrer"
+            className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
+          >
+            CONTACTAR A SOPORTE
+          </a>
+          <button
+            onClick={() => setSupportOpen(false)}
+            className="text-[11px] text-muted-foreground underline"
+          >
+            Cerrar
+          </button>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
