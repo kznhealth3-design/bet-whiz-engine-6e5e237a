@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Trash2, Ticket, X, Loader2 } from "lucide-react";
+import { Trash2, Ticket, X, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useApp } from "@/lib/store";
@@ -28,6 +28,7 @@ export function BetSlip() {
   const { toLocal } = useFx();
 
   const isParlay = slip.length > 1;
+  const hasHidden = slip.some((s) => s.hidden);
   const minUsd = Math.max(0, ...slip.map((s) => Number(s.minStakeUsd ?? 0)));
   const minStake = minUsd > 0 ? toLocal(minUsd) : 0;
 
@@ -62,7 +63,9 @@ export function BetSlip() {
           <span className="flex items-center gap-2 text-sm font-bold">
             <Ticket className="size-4" /> Boleto ({slip.length})
           </span>
-          <span className="text-sm font-bold">Cuota {totalOdds.toFixed(2)}</span>
+          <span className="text-sm font-bold">
+            {hasHidden ? "VIP" : `Cuota ${totalOdds.toFixed(2)}`}
+          </span>
         </button>
       )}
 
@@ -91,12 +94,22 @@ export function BetSlip() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs text-muted-foreground">{s.league}</p>
                   <p className="truncate text-sm font-semibold">{s.match}</p>
-                  <p className="text-xs text-gold">
-                    {s.market}: {s.pick}
-                    {s.point !== null && s.point !== undefined ? ` ${s.point}` : ""}
-                  </p>
+                  {s.hidden ? (
+                    <p className="flex items-center gap-1 text-xs text-gold">
+                      <Lock className="size-3" /> {s.market}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-gold">
+                      {s.market}: {s.pick}
+                      {s.point !== null && s.point !== undefined ? ` ${s.point}` : ""}
+                    </p>
+                  )}
                 </div>
-                <span className="text-sm font-bold text-gold">{s.odds.toFixed(2)}</span>
+                {s.hidden ? (
+                  <Lock className="size-4 text-gold" />
+                ) : (
+                  <span className="text-sm font-bold text-gold">{s.odds.toFixed(2)}</span>
+                )}
                 <button aria-label="Quitar" onClick={() => remove(s.id)}>
                   <X className="size-4 text-muted-foreground" />
                 </button>
@@ -135,11 +148,15 @@ export function BetSlip() {
               </div>
               <div className="flex justify-between text-xs text-muted-foreground">
                 <span>Cuota total</span>
-                <span className="font-bold text-foreground">{totalOdds.toFixed(2)}</span>
+                <span className="font-bold text-foreground">
+                  {hasHidden ? "Oculta" : totalOdds.toFixed(2)}
+                </span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Ganancia potencial</span>
-                <span className="font-bold text-gold">{money(stake * totalOdds)}</span>
+                <span className="font-bold text-gold">
+                  {hasHidden ? "Se revela al finalizar" : money(stake * totalOdds)}
+                </span>
               </div>
               {minStake > 0 && (
                 <p className="rounded-md border border-gold/40 bg-gold/10 px-2 py-1.5 text-[11px] text-gold">

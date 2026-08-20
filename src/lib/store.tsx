@@ -28,6 +28,8 @@ export type Selection = {
   commenceTime?: string | null;
   /** Monto mínimo en USD fijado por el equipo VIP (solo pronósticos VIP). */
   minStakeUsd?: number | null;
+  /** Pronóstico VIP: la selección y la cuota no se muestran al usuario. */
+  hidden?: boolean;
 };
 
 type Ctx = {

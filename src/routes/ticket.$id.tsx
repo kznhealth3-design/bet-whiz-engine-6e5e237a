@@ -4,6 +4,7 @@ import { CheckCircle2, Clock, Share2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { getBet, settleMyBets } from "@/lib/betting.functions";
 import { money } from "@/lib/sports";
+import { isVipMarket } from "@/lib/markets";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -71,10 +72,21 @@ function TicketPage() {
         </p>
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
           <Cell label="Monto" value={money(Number(bet.stake))} />
-          <Cell label="Cuota" value={Number(bet.total_odds).toFixed(2)} />
+          <Cell
+            label="Cuota"
+            value={
+              bet.status === "abierta" && bet.bet_selections.some((s) => isVipMarket(s.market))
+                ? "Oculta"
+                : Number(bet.total_odds).toFixed(2)
+            }
+          />
           <Cell
             label={bet.status === "ganada" ? "Pagado" : "Potencial"}
-            value={money(Number(bet.status === "ganada" ? bet.payout : bet.potential))}
+            value={
+              bet.status === "abierta" && bet.bet_selections.some((s) => isVipMarket(s.market))
+                ? "—"
+                : money(Number(bet.status === "ganada" ? bet.payout : bet.potential))
+            }
             gold
           />
         </div>
@@ -85,22 +97,26 @@ function TicketPage() {
         <span className="text-gold uppercase">{bet.bet_type}</span>
       </h2>
       <div className="surface-card mt-2 divide-y divide-border rounded-xl">
-        {bet.bet_selections.map((s) => (
+        {bet.bet_selections.map((s) => {
+          const masked = isVipMarket(s.market) && s.result === "abierta";
+          return (
           <div key={s.id} className="px-3 py-3">
             <p className="text-[11px] text-muted-foreground">{s.league}</p>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{s.match_name}</p>
                 <p className="text-xs text-gold">
-                  {s.market}: {s.pick}
-                  {s.point !== null ? ` ${s.point}` : ""}
+                  {s.market}
+                  {masked ? "" : `: ${s.pick}${s.point !== null ? ` ${s.point}` : ""}`}
                 </p>
                 {s.score_summary && (
                   <p className="text-[11px] text-muted-foreground">{s.score_summary}</p>
                 )}
               </div>
               <div className="text-right">
-                <p className="text-sm font-bold text-gold">{Number(s.odds).toFixed(2)}</p>
+                <p className="text-sm font-bold text-gold">
+                  {masked ? "—" : Number(s.odds).toFixed(2)}
+                </p>
                 <p
                   className={cn(
                     "text-[10px] font-bold uppercase",
@@ -112,7 +128,8 @@ function TicketPage() {
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="mt-4 flex gap-2">

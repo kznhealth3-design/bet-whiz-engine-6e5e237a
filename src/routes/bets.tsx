@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { getMyBets, settleMyBets } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
+import { isVipMarket } from "@/lib/markets";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/bets")({
@@ -135,20 +136,23 @@ function BetsPage() {
               </span>
             </div>
             <div className="divide-y divide-border/60">
-              {b.bet_selections.map((s) => (
+              {b.bet_selections.map((s) => {
+                const masked = isVipMarket(s.market) && s.result === "abierta";
+                return (
                 <div key={s.id} className="flex items-center justify-between gap-2 py-2">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{s.match_name}</p>
                     <p className="truncate text-[11px] text-muted-foreground">
-                      {s.market}: {s.pick}
-                      {s.point !== null ? ` ${s.point}` : ""}
+                      {s.market}
+                      {masked ? "" : `: ${s.pick}${s.point !== null ? ` ${s.point}` : ""}`}
                     </p>
                   </div>
                   <span className={cn("text-sm font-bold", STATUS_CLS[s.result])}>
-                    {Number(s.odds).toFixed(2)}
+                    {masked ? "—" : Number(s.odds).toFixed(2)}
                   </span>
                 </div>
-              ))}
+                );
+              })}
             </div>
             <div className="mt-2 flex justify-between border-t border-border pt-2 text-xs">
               <span className="text-muted-foreground">

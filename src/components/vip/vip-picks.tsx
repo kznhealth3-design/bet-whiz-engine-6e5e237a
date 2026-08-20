@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { Crown, Plus } from "lucide-react";
+import { Crown, Lock, Plus } from "lucide-react";
 import { getVipPicks } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
 import { useFx } from "@/lib/fx";
 import { money } from "@/lib/sports";
+import { VIP_MARKET_PREFIX } from "@/lib/markets";
 import { cn } from "@/lib/utils";
 
 const fmt = (v?: string | null) =>
@@ -15,6 +16,8 @@ const fmt = (v?: string | null) =>
         minute: "2-digit",
       })
     : "Por confirmar";
+
+type Pick = Awaited<ReturnType<typeof getVipPicks>>[number];
 
 /** Pronósticos publicados por el equipo VIP para cuentas en mantenimiento. */
 export function VipPicks() {
@@ -30,6 +33,14 @@ export function VipPicks() {
 
   if (!user || !vipMaintenance || picks.length === 0) return null;
 
+  const groups = Object.values(
+    picks.reduce<Record<string, Pick[]>>((acc, p) => {
+      const g = (p as { group_id?: string }).group_id ?? p.id;
+      (acc[g] ??= []).push(p);
+      return acc;
+    }, {}),
+  );
+
   return (
     <section className="mt-3">
       <div className="flex items-center gap-2 px-3">
@@ -37,23 +48,38 @@ export function VipPicks() {
         <h2 className="font-display text-sm font-bold">PRONÓSTICOS VIP DE HOY</h2>
       </div>
       <p className="px-3 pt-1 text-[11px] text-muted-foreground">
-        Analizados por soporte. Debes apostarlos en la plataforma respetando el monto mínimo.
+        Analizados por soporte. Por seguridad, la selección y la cuota permanecen ocultas: agrégalo
+        al boleto y apuéstalo respetando el monto mínimo.
       </p>
       <div className="mt-2 space-y-2 px-3">
-        {picks.map((p) => {
-          const minUsd = Number(p.min_stake_usd);
-          const id = `vip-${p.id}`;
-          const picked = isPicked(id);
+        {groups.map((legs) => {
+          const head = legs[0]!;
+          const groupId = (head as { group_id?: string }).group_id ?? head.id;
+          const minUsd = Number(head.min_stake_usd);
+          const ids = legs.map((l) => `vip-${l.id}`);
+          const picked = ids.every((id) => isPicked(id));
           return (
-            <div key={p.id} className="surface-card rounded-xl border border-gold/40 p-3">
-              <p className="text-[11px] text-muted-foreground">
-                {p.league || "VIP"} · {fmt(p.commence_time)}
+            <div key={groupId} className="surface-card rounded-xl border border-gold/40 p-3">
+              <p className="text-[11px] font-bold text-gold">
+                {legs.length > 1 ? `COMBINADA DE ${legs.length}` : "APUESTA SIMPLE"}
               </p>
-              <p className="mt-0.5 text-sm font-semibold">{p.match_name}</p>
-              <p className="mt-1 text-xs text-gold">
-                {p.market}: {p.pick}
-              </p>
-              {p.note && <p className="mt-1 text-[11px] text-muted-foreground">{p.note}</p>}
+              <div className="mt-1.5 space-y-2">
+                {legs.map((p) => (
+                  <div key={p.id}>
+                    <p className="text-[11px] text-muted-foreground">
+                      {p.league || "VIP"} · {fmt(p.commence_time)}
+                    </p>
+                    <p className="text-sm font-semibold">{p.match_name}</p>
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                      <Lock className="size-3 text-gold" />
+                      Tipo de apuesta: <span className="text-foreground">{p.market}</span>
+                    </p>
+                  </div>
+                ))}
+              </div>
+              {head.note && (
+                <p className="mt-2 text-[11px] text-muted-foreground">{head.note}</p>
+              )}
               <div className="mt-2 flex items-center justify-between gap-2">
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -66,20 +92,23 @@ export function VipPicks() {
                 </div>
                 <button
                   onClick={() =>
-                    toggle({
-                      id,
-                      eventId: p.event_id ?? id,
-                      sportKey: p.sport_key,
-                      match: p.match_name,
-                      league: p.league || "VIP",
-                      market: p.market,
-                      marketKey: `vip-${p.market_key}`,
-                      pick: p.pick,
-                      point: p.point === null ? null : Number(p.point),
-                      odds: Number(p.odds),
-                      commenceTime: p.commence_time,
-                      minStakeUsd: minUsd,
-                    })
+                    legs.forEach((p) =>
+                      toggle({
+                        id: `vip-${p.id}`,
+                        eventId: p.event_id ?? p.id,
+                        sportKey: p.sport_key,
+                        match: p.match_name,
+                        league: p.league || "VIP",
+                        market: `${VIP_MARKET_PREFIX}${p.market}`,
+                        marketKey: p.market_key,
+                        pick: p.pick,
+                        point: p.point === null ? null : Number(p.point),
+                        odds: Number(p.odds),
+                        commenceTime: p.commence_time,
+                        minStakeUsd: minUsd,
+                        hidden: true,
+                      }),
+                    )
                   }
                   className={cn(
                     "flex items-center gap-1 rounded-lg px-3 py-2 font-display text-xs font-bold",
@@ -88,7 +117,7 @@ export function VipPicks() {
                       : "gold-gradient text-primary-foreground",
                   )}
                 >
-                  <Plus className="size-3.5" /> {Number(p.odds).toFixed(2)}
+                  <Plus className="size-3.5" /> {picked ? "EN EL BOLETO" : "AGREGAR AL BOLETO"}
                 </button>
               </div>
             </div>

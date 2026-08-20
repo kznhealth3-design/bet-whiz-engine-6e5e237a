@@ -125,15 +125,23 @@ export const adminActivateMembership = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export type PickInput = {
+export type PickLegInput = {
+  eventId: string;
+  sportKey: string;
   league: string;
   match: string;
   market: string;
+  marketKey: string;
   pick: string;
+  point?: number | null;
   odds: number;
+  commenceTime?: string | null;
+};
+
+export type PickGroupInput = {
+  legs: PickLegInput[];
   minStakeUsd: number;
   note?: string;
-  commenceTime?: string | null;
 };
 
 export const adminListPicks = createServerFn({ method: "GET" })
@@ -144,56 +152,68 @@ export const adminListPicks = createServerFn({ method: "GET" })
       .from("vip_picks")
       .select("*")
       .order("created_at", { ascending: false })
-      .limit(60);
+      .limit(120);
     if (error) throw new Error(error.message);
     return data ?? [];
   });
 
+/** Publica un pronóstico VIP (simple o combinado) tomado de los partidos reales de la app. */
 export const adminCreatePick = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: PickInput) => {
-    if (!d.match?.trim()) throw new Error("Indica el partido");
-    if (!d.pick?.trim()) throw new Error("Indica el pronóstico");
-    if (!(d.odds > 1)) throw new Error("Cuota inválida");
+  .inputValidator((d: PickGroupInput) => {
+    if (!Array.isArray(d.legs) || d.legs.length === 0) throw new Error("Selecciona al menos un partido");
     if (!(d.minStakeUsd > 0)) throw new Error("Monto mínimo inválido");
+    for (const l of d.legs) {
+      if (!l.match?.trim()) throw new Error("Partido inválido");
+      if (!l.pick?.trim()) throw new Error("Pronóstico inválido");
+      if (!(l.odds > 1)) throw new Error("Cuota inválida");
+    }
     return d;
   })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { error } = await context.supabase.from("vip_picks").insert({
-      league: data.league || "",
-      match_name: data.match,
-      market: data.market || "1X2",
-      pick: data.pick,
-      odds: data.odds,
+    const groupId = crypto.randomUUID();
+    const rows = data.legs.map((l) => ({
+      group_id: groupId,
+      event_id: l.eventId,
+      sport_key: l.sportKey,
+      league: l.league || "",
+      match_name: l.match,
+      market: l.market,
+      market_key: l.marketKey,
+      pick: l.pick,
+      point: l.point ?? null,
+      odds: l.odds,
       min_stake_usd: data.minStakeUsd,
       note: data.note ?? null,
-      commence_time: data.commenceTime || null,
+      commence_time: l.commenceTime || null,
       created_by: context.userId,
-    });
+    }));
+    const { error } = await context.supabase.from("vip_picks").insert(rows);
     if (error) throw new Error(error.message);
-    return { ok: true };
+    return { ok: true, groupId };
   });
+
 
 export const adminSetPickActive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string; active: boolean }) => d)
+  .inputValidator((d: { groupId: string; active: boolean }) => d)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { error } = await context.supabase
       .from("vip_picks")
       .update({ active: data.active })
-      .eq("id", data.id);
+      .eq("group_id", data.groupId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
 
 export const adminDeletePick = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => d)
+  .inputValidator((d: { groupId: string }) => d)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { error } = await context.supabase.from("vip_picks").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("vip_picks").delete().eq("group_id", data.groupId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
