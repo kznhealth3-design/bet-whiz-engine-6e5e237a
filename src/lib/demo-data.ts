@@ -1,5 +1,13 @@
+import promoInsurance from "@/assets/promo-insurance.jpg";
+import promoConfidence from "@/assets/promo-confidence.jpg";
+import promoParlay from "@/assets/promo-parlay.jpg";
+import promoCashout from "@/assets/promo-cashout.jpg";
+import promoLive from "@/assets/promo-live.jpg";
+import promoVip from "@/assets/promo-vip.jpg";
+
 export const PROMOS = [
   {
+    image: promoInsurance,
     id: "p0",
     title: "SEGURO DE",
     highlight: "APUESTAS",
