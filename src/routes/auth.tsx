@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Logo } from "@/components/vip/logo";
 import { cn } from "@/lib/utils";
+import { COUNTRIES, countryOf, MEMBERSHIP_PLANS, type PlanKey } from "@/lib/vip";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
