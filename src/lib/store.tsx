@@ -121,6 +121,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     authReady,
     balance: Number(profile?.balance ?? 0),
     bonus: Number(profile?.bonus ?? 0),
+    membershipActive: profile?.membership_status === "activa",
+    membershipExpiresAt: profile?.membership_expires_at ?? null,
+    insuranceActive: profile?.insurance_status === "activa",
+    insuranceExpiresAt: profile?.insurance_expires_at ?? null,
+
     slip,
     slipOpen,
     totalOdds,
