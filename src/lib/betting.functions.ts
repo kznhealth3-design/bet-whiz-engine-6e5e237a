@@ -143,3 +143,16 @@ export const getMyDeposits = createServerFn({ method: "GET" })
       .limit(20);
     return data ?? [];
   });
+
+/** Pronósticos VIP publicados por el equipo; solo visibles para cuentas en mantenimiento. */
+export const getVipPicks = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase
+      .from("vip_picks")
+      .select("*")
+      .eq("active", true)
+      .order("created_at", { ascending: false })
+      .limit(30);
+    return data ?? [];
+  });
