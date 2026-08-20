@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BadgeCheck, Check, Crown, Lock, Send, Sparkles, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { activateMembership } from "@/lib/betting.functions";
+import { TELEGRAM_VIP_URL } from "@/lib/vip";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
 import { Button } from "@/components/ui/button";
@@ -25,9 +26,6 @@ export const Route = createFileRoute("/membership")({
   }),
   component: MembershipPage,
 });
-
-export const MEMBERSHIP_PRICE = 100;
-export const TELEGRAM_VIP_URL = "https://t.me/+9yyMtl4Imb5jZDc0";
 
 const REASONS = [
   {
