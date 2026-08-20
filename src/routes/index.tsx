@@ -311,8 +311,22 @@ function SportChips({
 
 function Index() {
   const [sport, setSport] = useState<Sport>(SPORTS[0]!);
-  const { user } = useApp();
+  const { user, membershipActive } = useApp();
+  const [promptOpen, setPromptOpen] = useState(false);
+  const [prompted, setPrompted] = useState(true);
   const keys = sport.leagues.map((l) => l.key);
+
+  useEffect(() => {
+    if (!user || membershipActive) return;
+    const key = `vipbet.memberPrompt.${user.id}`;
+    if (localStorage.getItem(key) === "1") {
+      setPrompted(true);
+      return;
+    }
+    localStorage.setItem(key, "1");
+    setPrompted(true);
+    setPromptOpen(true);
+  }, [user, membershipActive]);
 
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["odds", keys],
@@ -332,10 +346,14 @@ function Index() {
 
   return (
     <div className="pb-4">
+      <MembershipDialog open={promptOpen} onOpenChange={setPromptOpen} />
+      {user && !membershipActive && prompted && !promptOpen && <ActivateMembershipNotice />}
       {user && <MembershipCard name={user.email?.split("@")[0] ?? "VIP"} />}
+      {user && <InsuranceBanner />}
       <PromoCarousel />
       <SportChips active={sport} setActive={setSport} />
       <ApiBanner show={!isLoading && events.length === 0} />
+
 
       <Section title="EN VIVO AHORA" live to="/live">
         {isLoading && (
