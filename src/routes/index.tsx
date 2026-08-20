@@ -18,6 +18,7 @@ import { getLiveScoresMulti, getOddsMulti } from "@/lib/odds.functions";
 import { EventCard } from "@/components/vip/event-card";
 import { Section } from "@/components/vip/section";
 import { ApiBanner } from "@/components/vip/api-banner";
+import { VipPicks } from "@/components/vip/vip-picks";
 import {
   Dialog,
   DialogContent,
@@ -375,6 +376,7 @@ function Index() {
       <MembershipDialog open={promptOpen} onOpenChange={setPromptOpen} />
       {user && !membershipActive && prompted && !promptOpen && <ActivateMembershipNotice />}
       {user && vipMaintenance && <VipMaintenanceNotice />}
+      {user && vipMaintenance && <VipPicks />}
       {user && <MembershipCard />}
       {user && <InsuranceBanner />}
       <PromoCarousel />
