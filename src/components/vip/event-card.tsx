@@ -81,15 +81,16 @@ export function EventCard({
           </div>
         </div>
         <div className="flex w-[52%] shrink-0 gap-1.5">
-          {orderOutcomes(main?.[0] ?? "", main?.[1] ?? [], e)
-            .slice(0, 3)
-            .map((o) => (
-            <OddsButton
-              key={o.name}
-              label={pickLabel(main[0], o, e)}
-              selection={makeSel(main[0], o)}
-            />
-          ))}
+          {main &&
+            orderOutcomes(main[1], e)
+              .slice(0, 3)
+              .map((o) => (
+                <OddsButton
+                  key={o.name}
+                  label={pickLabel(main[0], o, e)}
+                  selection={makeSel(main[0], o)}
+                />
+              ))}
         </div>
       </div>
 
