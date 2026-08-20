@@ -97,7 +97,7 @@ function InsurancePage() {
                 SEGURO DE <span className="text-gold">APUESTAS</span>
               </h1>
               <p className="text-xs text-muted-foreground">
-                Protección anual para tus boletos perdidos.
+                Te devolvemos el stake siempre que pierdas, hasta $5.000 al año.
               </p>
             </div>
           </div>
