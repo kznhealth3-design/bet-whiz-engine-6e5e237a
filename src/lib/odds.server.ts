@@ -361,7 +361,7 @@ function dayList(days: number) {
 }
 
 async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
-  return cached(`fx:${sport}:${new Date().toISOString().slice(0, 13)}`, async () => {
+  return cached(`fx:${sport}:${new Date().toISOString().slice(0, 10)}`, async () => {
     const path = sport === "football" ? "fixtures" : "games";
     const days = dayList(2);
     const lists = await Promise.all(
