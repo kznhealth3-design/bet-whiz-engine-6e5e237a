@@ -189,8 +189,8 @@ function Index() {
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["odds", keys],
     queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 60 } }),
-    staleTime: 20_000,
-    refetchInterval: 20_000,
+    staleTime: 45_000,
+    refetchInterval: 45_000,
   });
   const { data: scores = [] } = useQuery({
     queryKey: ["scores", keys],

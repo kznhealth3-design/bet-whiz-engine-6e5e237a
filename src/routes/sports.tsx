@@ -30,8 +30,8 @@ function SportsPage() {
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["odds", keys],
     queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 80 } }),
-    staleTime: 20_000,
-    refetchInterval: 20_000,
+    staleTime: 45_000,
+    refetchInterval: 45_000,
   });
 
   const counts = new Map<string, number>();
