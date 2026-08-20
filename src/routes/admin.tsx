@@ -76,7 +76,7 @@ const fmtDate = (v?: string | null) =>
 
 function AdminPage() {
   const { user, authReady } = useApp();
-  const [tab, setTab] = useState<"users" | "deposits" | "picks">("deposits");
+  const [tab, setTab] = useState<"users" | "deposits" | "withdrawals" | "picks">("deposits");
   const [openUser, setOpenUser] = useState<string | null>(null);
 
   const { data: admin, isLoading: checking } = useQuery({
