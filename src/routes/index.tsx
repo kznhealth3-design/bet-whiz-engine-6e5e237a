@@ -189,7 +189,8 @@ function Index() {
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["odds", keys],
     queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 60 } }),
-    staleTime: 60_000,
+    staleTime: 45_000,
+    refetchInterval: 45_000,
   });
   const { data: scores = [] } = useQuery({
     queryKey: ["scores", keys],
@@ -203,7 +204,7 @@ function Index() {
 
   return (
     <div className="pb-4">
-      <MembershipCard name={user?.email?.split("@")[0] ?? "Invitado VIP"} />
+      {user && <MembershipCard name={user.email?.split("@")[0] ?? "VIP"} />}
       <PromoCarousel />
       <SportChips active={sport} setActive={setSport} />
       <ApiBanner show={!isLoading && events.length === 0} />

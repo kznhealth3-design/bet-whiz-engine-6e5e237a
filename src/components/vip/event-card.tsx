@@ -12,6 +12,7 @@ const MARKET_LABEL: Record<string, string> = {
   spreads: "Hándicap",
   btts: "Ambos anotan",
   draw_no_bet: "Empate no válida",
+  double_chance: "Doble oportunidad",
 };
 
 function pickLabel(marketKey: string, o: Outcome, e: NormalizedEvent) {
