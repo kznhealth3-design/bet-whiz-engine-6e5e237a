@@ -135,6 +135,14 @@ function ProfilePage() {
             <Icon className="size-4 text-gold" /> {label}
           </button>
         ))}
+        {isAdmin && (
+          <button
+            onClick={() => void navigate({ to: "/admin" })}
+            className="flex w-full items-center gap-3 px-3 py-3 text-left text-sm active:bg-muted/40"
+          >
+            <ShieldCheck className="size-4 text-gold" /> Panel de administración
+          </button>
+        )}
         <button
           onClick={() => void signOut()}
           className="flex w-full items-center gap-3 px-3 py-3 text-left text-sm text-live"
