@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getMyBets } from "@/lib/betting.functions";
+import { amIAdmin } from "@/lib/admin.functions";
 import {
   BadgeCheck,
   Bell,
@@ -10,6 +11,7 @@ import {
   LogOut,
   Settings,
   Shield,
+  ShieldCheck,
   Star,
 } from "lucide-react";
 import { toast } from "sonner";
