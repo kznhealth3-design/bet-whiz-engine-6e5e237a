@@ -327,29 +327,6 @@ async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
   });
 }
 
-/** Odds for specific fixtures (football only on the free plan), cached per fixture. */
-async function oddsForFixtures(sport: string, ids: string[]): Promise<Map<string, RawOdds>> {
-  const map = new Map<string, RawOdds>();
-  if (sport !== "football" || ids.length === 0) return map;
-  const rows = await Promise.all(
-    ids.slice(0, 8).map((id) =>
-      cached(
-        `odds:fx:${id}`,
-        async () => {
-          const res = await apiGet<RawOdds>(sport, `odds?fixture=${id}`);
-          return res[0] ?? null;
-        },
-        12 * 3600_000,
-      ),
-    ),
-  );
-  ids.slice(0, 8).forEach((id, i) => {
-    const row = rows[i];
-    if (row) map.set(`${sport}:${id}`, row);
-  });
-  return map;
-}
-
 function toNormalized(f: ScoreEvent, row: RawOdds | undefined): NormalizedEvent {
   const markets = row ? marketsFromOdds(row, f.home, f.away) : {};
   return {
@@ -365,20 +342,43 @@ function toNormalized(f: ScoreEvent, row: RawOdds | undefined): NormalizedEvent 
   };
 }
 
-/** Attach odds to the events that will actually be shown (keeps request use low). */
-async function enrich(list: ScoreEvent[], cap = 8): Promise<NormalizedEvent[]> {
-  const bySport = new Map<string, string[]>();
+/**
+ * Attach odds to the events that will actually be shown. Requests are paced for
+ * the free plan, so we only wait a few seconds and let the rest stream in on the
+ * next poll (results are cached, so nothing is fetched twice).
+ */
+const oddsReady = new Map<string, RawOdds>();
+const oddsInFlight = new Set<string>();
+
+function requestOdds(sport: string, id: string) {
+  const key = `${sport}:${id}`;
+  if (oddsReady.has(key) || oddsInFlight.has(key)) return;
+  oddsInFlight.add(key);
+  void cached(
+    `odds:fx:${key}`,
+    async () => {
+      const res = await apiGet<RawOdds>(sport, `odds?fixture=${id}`);
+      return res[0] ?? null;
+    },
+    12 * 3600_000,
+  )
+    .then((row) => {
+      if (row) oddsReady.set(key, row);
+    })
+    .finally(() => oddsInFlight.delete(key));
+}
+
+async function enrich(list: ScoreEvent[], cap = 10): Promise<NormalizedEvent[]> {
   for (const f of list.slice(0, cap)) {
     const [sport, id] = f.id.split(":");
-    if (!sport || !id) continue;
-    bySport.set(sport, [...(bySport.get(sport) ?? []), id]);
+    if (sport && id) requestOdds(sport, id);
   }
-  const maps = await Promise.all(
-    [...bySport.entries()].map(async ([sport, ids]) => oddsForFixtures(sport, ids)),
-  );
-  const odds = new Map<string, RawOdds>();
-  for (const m of maps) for (const [k, v] of m) odds.set(k, v);
-  return list.map((f) => toNormalized(f, odds.get(f.id)));
+  // Give the queue a short window to deliver before responding.
+  const deadline = Date.now() + 9000;
+  while (Date.now() < deadline && oddsInFlight.size > 0) {
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  return list.map((f) => toNormalized(f, oddsReady.get(f.id)));
 }
 
 function upcoming(fixtures: ScoreEvent[]) {
