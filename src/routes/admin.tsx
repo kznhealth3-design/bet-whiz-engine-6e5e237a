@@ -847,8 +847,12 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
               <Row label="Membresía" value={`${p.membership_plan} · ${p.membership_status}`} />
               <Row label="Vence" value={fmtDate(p.membership_expires_at)} />
               <Row label="Seguro" value={p.insurance_status} />
+              <Row label="Código VAT" value={p.vat_code ?? "—"} />
               <Row label="Registro" value={fmtDate(p.created_at)} />
             </div>
+
+            <VatSetter userId={p.id} current={p.vat_code ?? ""} onSaved={() => void refetch()} />
+
 
             <div className="flex flex-wrap gap-1">
               <StatusPill
