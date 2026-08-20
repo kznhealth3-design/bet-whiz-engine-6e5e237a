@@ -117,3 +117,29 @@ export const settleMyBets = createServerFn({ method: "POST" })
     const { settleOpenBets } = await import("./settle.server");
     return settleOpenBets(context.userId);
   });
+
+export const requestDeposit = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { amount: number; method: string }) => {
+    if (!(d.amount > 0)) throw new Error("Monto inválido");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const { data: row, error } = await context.supabase.rpc("request_deposit", {
+      _amount: data.amount,
+      _method: data.method,
+    });
+    if (error) throw new Error(error.message);
+    return row;
+  });
+
+export const getMyDeposits = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase
+      .from("deposit_requests")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(20);
+    return data ?? [];
+  });
