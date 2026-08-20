@@ -143,14 +143,23 @@ function WalletPage() {
           ))}
         </div>
         <div className="flex items-center gap-2 rounded-lg border border-border bg-elevated px-3 py-2.5">
-          <span className="text-xs text-muted-foreground">Bs.</span>
+          <span className="text-xs text-muted-foreground">{currency}</span>
           <input
             type="number"
             value={amount}
+            min={mode === "deposit" ? minDeposit : 1}
             onChange={(e) => setAmount(Number(e.target.value))}
             className="w-full bg-transparent text-right text-lg font-bold outline-none"
           />
         </div>
+        {mode === "deposit" && (
+          <p className="text-[11px] text-muted-foreground">
+            Depósito mínimo: {money(minDeposit)} (≈ {MIN_DEPOSIT_USD} USD
+            {currency !== "USD" ? `, tasa 1 USD = ${rate.toLocaleString("es-ES")} ${currency}` : ""}
+            ).
+          </p>
+        )}
+
         <button
           disabled={busy}
           onClick={submit}
