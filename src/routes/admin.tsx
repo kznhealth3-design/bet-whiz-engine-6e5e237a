@@ -17,6 +17,11 @@ import {
   adminSetVipMaintenance,
   amIAdmin,
 } from "@/lib/admin.functions";
+import type { PickLegInput } from "@/lib/admin.functions";
+import { getOddsMulti } from "@/lib/odds.functions";
+import type { NormalizedEvent, Outcome } from "@/lib/odds.server";
+import { ALL_LEAGUE_KEYS } from "@/lib/sports";
+import { marketName, orderOutcomes, outcomeLabel } from "@/lib/markets";
 import {
   Dialog,
   DialogContent,
