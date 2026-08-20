@@ -28,6 +28,7 @@ export function BetSlip() {
   const { toLocal } = useFx();
 
   const isParlay = slip.length > 1;
+  const hasHidden = slip.some((s) => s.hidden);
   const minUsd = Math.max(0, ...slip.map((s) => Number(s.minStakeUsd ?? 0)));
   const minStake = minUsd > 0 ? toLocal(minUsd) : 0;
 
