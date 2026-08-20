@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BadgeCheck, Check, Crown, Lock, Send, Sparkles, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { activateMembership } from "@/lib/betting.functions";
-import { TELEGRAM_VIP_URL } from "@/lib/vip";
+import { MEMBERSHIP_PLANS, TELEGRAM_VIP_URL, type PlanKey } from "@/lib/vip";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
 import { Button } from "@/components/ui/button";
@@ -51,9 +51,13 @@ const REASONS = [
 ];
 
 function MembershipPage() {
-  const { membershipActive, membershipExpiresAt, balance, refresh, user } = useApp();
+  const { membershipActive, membershipExpiresAt, balance, refresh, user, plan } = useApp();
   const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState<PlanKey>(plan.key);
   const navigate = useNavigate();
+  const chosen = MEMBERSHIP_PLANS.find((p) => p.key === selected) ?? MEMBERSHIP_PLANS[0]!;
+
+  useEffect(() => setSelected(plan.key), [plan.key]);
 
   const activate = async () => {
     if (!user) {
@@ -62,7 +66,7 @@ function MembershipPage() {
     }
     setBusy(true);
     try {
-      await activateMembership();
+      await activateMembership({ data: { plan: selected } });
       refresh();
       toast.success("¡Membresía VIP activada!");
     } catch (e) {
@@ -96,9 +100,9 @@ function MembershipPage() {
               Acceso completo a los pronósticos y beneficios exclusivos de VIPBET.
             </p>
             <p className="mt-4 font-display text-4xl font-bold text-gold">
-              $100
+              ${chosen.price}
               <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">
-                / 30 días
+                / {chosen.days} días · {chosen.label}
               </span>
             </p>
             <span
@@ -145,11 +149,41 @@ function MembershipPage() {
         ))}
       </div>
 
+      <h2 className="mt-5 px-3 font-display text-sm font-bold">ELIGE TU PLAN</h2>
+      <div className="mx-3 mt-2 space-y-2">
+        {MEMBERSHIP_PLANS.map((p) => (
+          <button
+            type="button"
+            key={p.key}
+            onClick={() => setSelected(p.key)}
+            disabled={membershipActive}
+            className={
+              "flex w-full items-center gap-3 rounded-xl border p-3 text-left " +
+              (selected === p.key ? "border-gold bg-gold/10" : "border-border bg-elevated")
+            }
+          >
+            <span
+              className={
+                "size-4 shrink-0 rounded-full border " +
+                (selected === p.key ? "border-gold bg-gold" : "border-muted-foreground")
+              }
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-sm font-bold">
+                {p.label} · {p.days} días
+              </span>
+              <span className="block text-[11px] text-muted-foreground">{p.tagline}</span>
+            </span>
+            <span className="font-display text-sm font-bold text-gold">${p.price}</span>
+          </button>
+        ))}
+      </div>
+
       <div className="surface-card mx-3 mt-4 rounded-xl p-4">
         <p className="font-display text-sm font-bold">Incluye</p>
         <ul className="mt-2 space-y-2 text-xs">
           {[
-            "Pronósticos VIP ilimitados durante 30 días",
+            `Pronósticos VIP ilimitados durante ${chosen.days} días`,
             "Acceso al canal privado de Telegram",
             "Cuotas mejoradas en eventos seleccionados",
             "Cashout instantáneo sin comisión",
@@ -162,7 +196,7 @@ function MembershipPage() {
         </ul>
       </div>
 
-      <div className="sticky bottom-16 z-10 mt-5 px-3">
+      <div className="mt-6 px-3">
         {membershipActive ? (
           <a
             href={TELEGRAM_VIP_URL}
@@ -178,7 +212,7 @@ function MembershipPage() {
             disabled={busy}
             className="gold-gradient h-12 w-full font-display text-sm font-bold tracking-wide text-primary-foreground"
           >
-            {busy ? "ACTIVANDO…" : "ACTIVAR MEMBRESÍA · $100"}
+            {busy ? "ACTIVANDO…" : `ACTIVAR ${chosen.label.toUpperCase()} · $${chosen.price}`}
           </Button>
         )}
         <p className="mt-2 text-center text-[10px] text-muted-foreground">

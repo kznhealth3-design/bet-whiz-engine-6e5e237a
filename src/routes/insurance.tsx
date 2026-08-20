@@ -37,13 +37,13 @@ export const Route = createFileRoute("/insurance")({
 const COVERAGE = [
   {
     Icon: RefreshCcw,
-    title: "Reembolso semanal",
-    text: "Recuperas el stake del primer boleto perdido de cada semana, hasta $200 por boleto.",
+    title: "Reembolso siempre que pierdas",
+    text: "Cada vez que pierdas un boleto te devolvemos el stake, con una cobertura de hasta $5.000.",
   },
   {
     Icon: TrendingUp,
     title: "Combinadas protegidas",
-    text: "Si fallas una sola selección en una combinada de 4 o más, te devolvemos la apuesta.",
+    text: "Simples o combinadas: cualquier boleto perdido entra en la cobertura, sin límite de veces.",
   },
   {
     Icon: Clock,
@@ -97,7 +97,7 @@ function InsurancePage() {
                 SEGURO DE <span className="text-gold">APUESTAS</span>
               </h1>
               <p className="text-xs text-muted-foreground">
-                Protección anual para tus boletos perdidos.
+                Te devolvemos el stake siempre que pierdas, hasta $5.000 al año.
               </p>
             </div>
           </div>
@@ -152,13 +152,14 @@ function InsurancePage() {
             elegible queda cubierto automáticamente.
           </li>
           <li>
-            <span className="font-bold text-gold">3.</span> Si pierdes, el reembolso se acredita a tu
-            saldo en menos de 24 horas.
+            <span className="font-bold text-gold">3.</span> Cada vez que pierdas, el reembolso se
+            acredita a tu saldo en menos de 24 horas, hasta $5.000 al año.
           </li>
         </ol>
         <p className="mt-3 border-t border-border pt-3 text-[10px] text-muted-foreground">
-          Condiciones: un reembolso por semana, stake máximo cubierto $200, no aplica a apuestas
-          liquidadas como anuladas ni a cashout anticipado.
+          Condiciones: reembolso ilimitado en número de boletos con un tope acumulado de $5.000
+          durante el año de cobertura; no aplica a apuestas liquidadas como anuladas ni a cashout
+          anticipado.
         </p>
       </div>
 
@@ -170,7 +171,7 @@ function InsurancePage() {
         ))}
       </div>
 
-      <div className="sticky bottom-16 z-10 mt-5 px-3">
+      <div className="mt-6 px-3">
         <Button
           onClick={() => void activate()}
           disabled={busy || insuranceActive}

@@ -15,7 +15,7 @@ export type SelectionInput = {
 };
 
 const PROFILE_COLS =
-  "id, display_name, balance, bonus, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at";
+  "id, display_name, balance, bonus, first_name, middle_name, last_name, phone, date_of_birth, country, currency, membership_plan, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at";
 
 export const getProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -30,8 +30,11 @@ export const getProfile = createServerFn({ method: "GET" })
 
 export const activateMembership = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { error } = await context.supabase.rpc("activate_membership");
+  .inputValidator((d: { plan?: string } | undefined) => d ?? {})
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("activate_membership", {
+      ...(data.plan ? { _plan: data.plan } : {}),
+    });
     if (error) throw new Error(error.message);
     return { ok: true };
   });

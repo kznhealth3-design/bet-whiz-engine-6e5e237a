@@ -49,8 +49,8 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function MembershipCard({ name }: { name: string }) {
-  const { membershipActive, membershipExpiresAt } = useApp();
+function MembershipCard() {
+  const { membershipActive, membershipExpiresAt, fullName, plan } = useApp();
   const start = new Date();
   const fmt = (d: Date) =>
     d.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
@@ -62,8 +62,8 @@ function MembershipCard({ name }: { name: string }) {
           <h2 className="font-display text-sm font-bold tracking-wide text-gold">MI MEMBRESÍA</h2>
         </div>
         <div className="grid grid-cols-3 gap-2 py-3">
-          <Field label="NOMBRE" value={name} />
-          <Field label="PLAN" value="Estándar" />
+          <Field label="NOMBRE" value={fullName} />
+          <Field label="PLAN" value={plan.label} />
           <div>
             <p className="text-[9px] tracking-wider text-muted-foreground">ESTADO</p>
             <span
@@ -79,7 +79,7 @@ function MembershipCard({ name }: { name: string }) {
           </div>
         </div>
         <div className="grid grid-cols-3 gap-2 border-t border-border py-3">
-          <DateField label="DURACIÓN" value="30 DÍAS" />
+          <DateField label="DURACIÓN" value={`${plan.days} DÍAS`} />
           <DateField label="INICIO" value={membershipActive ? fmt(start) : "—"} />
           <DateField
             label="VENCIMIENTO"
@@ -106,7 +106,7 @@ function MembershipCard({ name }: { name: string }) {
       <div className="gold-gradient flex w-[26%] shrink-0 flex-col items-center justify-center gap-1 text-primary-foreground">
         <Crown className="size-9" />
         <span className="font-display text-lg font-bold">VIP</span>
-        <span className="text-[10px] font-semibold tracking-widest">ESTÁNDAR</span>
+        <span className="text-[10px] font-semibold tracking-widest">{plan.label.toUpperCase()}</span>
       </div>
     </div>
   );
@@ -125,7 +125,8 @@ function InsuranceBanner() {
       <div className="min-w-0 flex-1">
         <p className="font-display text-sm font-bold">SEGURO DE APUESTAS</p>
         <p className="truncate text-xs text-muted-foreground">
-          Recupera tu stake si pierdes · <span className="text-gold">$250 / año</span>
+          Te devolvemos el stake siempre que pierdas, hasta $5.000 ·{" "}
+          <span className="text-gold">$250 / año</span>
         </p>
       </div>
       <span
@@ -144,6 +145,7 @@ function InsuranceBanner() {
 }
 
 function ActivateMembershipNotice() {
+  const { plan } = useApp();
   return (
     <div className="mx-3 mt-3 rounded-xl border border-live/50 bg-live/10 p-3">
       <p className="flex items-center gap-2 font-display text-xs font-bold text-live">
@@ -156,13 +158,14 @@ function ActivateMembershipNotice() {
         to="/membership"
         className="gold-gradient mt-2 flex h-9 items-center justify-center rounded-lg font-display text-[11px] font-bold tracking-wide text-primary-foreground"
       >
-        ACTIVAR MEMBRESÍA · $100
+        {`ACTIVAR MEMBRESÍA ${plan.label.toUpperCase()} · $${plan.price}`}
       </Link>
     </div>
   );
 }
 
 function MembershipDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const { plan } = useApp();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60 text-center">
@@ -179,7 +182,10 @@ function MembershipDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
           </DialogDescription>
         </DialogHeader>
         <p className="font-display text-3xl font-bold text-gold">
-          $100 <span className="font-sans text-xs font-normal text-muted-foreground">/ 30 días</span>
+          ${plan.price}{" "}
+          <span className="font-sans text-xs font-normal text-muted-foreground">
+            / {plan.days} días · {plan.label}
+          </span>
         </p>
         <Link
           to="/membership"
@@ -348,7 +354,7 @@ function Index() {
     <div className="pb-4">
       <MembershipDialog open={promptOpen} onOpenChange={setPromptOpen} />
       {user && !membershipActive && prompted && !promptOpen && <ActivateMembershipNotice />}
-      {user && <MembershipCard name={user.email?.split("@")[0] ?? "VIP"} />}
+      {user && <MembershipCard />}
       {user && <InsuranceBanner />}
       <PromoCarousel />
       <SportChips active={sport} setActive={setSport} />
