@@ -1,0 +1,96 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+export type SelectionInput = {
+  eventId: string;
+  sportKey: string;
+  league: string;
+  match: string;
+  market: string;
+  marketKey: string;
+  pick: string;
+  point?: number | null;
+  odds: number;
+  commenceTime?: string | null;
+};
+
+export const getProfile = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase
+      .from("profiles")
+      .select("id, display_name, balance, bonus")
+      .eq("id", context.userId)
+      .maybeSingle();
+    return data;
+  });
+
+export const getMyBets = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("bets")
+      .select("*, bet_selections(*)")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+
+export const getBet = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => d)
+  .handler(async ({ data, context }) => {
+    const { data: bet } = await context.supabase
+      .from("bets")
+      .select("*, bet_selections(*)")
+      .eq("id", data.id)
+      .maybeSingle();
+    return bet;
+  });
+
+export const placeBet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { stake: number; selections: SelectionInput[] }) => {
+    if (!Array.isArray(d.selections) || d.selections.length === 0)
+      throw new Error("El boleto está vacío");
+    if (!(d.stake > 0)) throw new Error("Monto inválido");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const { data: betId, error } = await context.supabase.rpc("place_bet", {
+      _stake: data.stake,
+      _selections: data.selections as unknown as never,
+    });
+    if (error) throw new Error(error.message);
+    return { betId: betId as unknown as string };
+  });
+
+export const walletMove = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { amount: number; kind: "deposito" | "retiro" }) => d)
+  .handler(async ({ data, context }) => {
+    const { data: balance, error } = await context.supabase.rpc("wallet_move", {
+      _amount: data.amount,
+      _kind: data.kind,
+    });
+    if (error) throw new Error(error.message);
+    return { balance: Number(balance) };
+  });
+
+export const getTransactions = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase
+      .from("wallet_transactions")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    return data ?? [];
+  });
+
+export const settleMyBets = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { settleOpenBets } = await import("./settle.server");
+    return settleOpenBets(context.userId);
+  });

@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { Calendar, ChevronRight, Crown, FileText, Gift } from "lucide-react";
 import heroImage from "@/assets/hero-sports.jpg";
-import { SPORTS } from "@/lib/sports";
-import { DEMO_LIVE, DEMO_UPCOMING, PROMOS } from "@/lib/demo-data";
-import { LiveRow, UpcomingRow } from "@/components/vip/match-rows";
+import { SPORTS, type Sport } from "@/lib/sports";
+import { PROMOS } from "@/lib/demo-data";
+import { getLiveScoresMulti, getOddsMulti } from "@/lib/odds.functions";
+import { EventCard } from "@/components/vip/event-card";
 import { Section } from "@/components/vip/section";
+import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -136,17 +139,22 @@ function PromoCarousel() {
   );
 }
 
-function SportChips() {
-  const [active, setActive] = useState("futbol");
+function SportChips({
+  active,
+  setActive,
+}: {
+  active: Sport;
+  setActive: (s: Sport) => void;
+}) {
   return (
     <div className="hide-scrollbar mt-3 flex gap-2 overflow-x-auto px-3">
       {SPORTS.map((s) => (
         <button
           key={s.key}
-          onClick={() => setActive(s.key)}
+          onClick={() => setActive(s)}
           className={cn(
             "surface-card flex w-[86px] shrink-0 flex-col items-center gap-2 rounded-xl px-2 py-3",
-            active === s.key && "border-gold/70",
+            active.key === s.key && "border-gold/70",
           )}
         >
           <span className="flex size-11 items-center justify-center rounded-full bg-elevated text-2xl">
@@ -155,13 +163,16 @@ function SportChips() {
           <span
             className={cn(
               "text-xs font-medium",
-              active === s.key ? "text-gold" : "text-muted-foreground",
+              active.key === s.key ? "text-gold" : "text-muted-foreground",
             )}
           >
             {s.label}
           </span>
           <span
-            className={cn("h-0.5 w-8 rounded-full", active === s.key ? "bg-gold" : "bg-transparent")}
+            className={cn(
+              "h-0.5 w-8 rounded-full",
+              active.key === s.key ? "bg-gold" : "bg-transparent",
+            )}
           />
         </button>
       ))}
@@ -170,21 +181,61 @@ function SportChips() {
 }
 
 function Index() {
+  const [sport, setSport] = useState<Sport>(SPORTS[0]!);
+  const { user } = useApp();
+  const keys = sport.leagues.map((l) => l.key);
+
+  const { data: events = [], isLoading } = useQuery({
+    queryKey: ["odds", keys],
+    queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 60 } }),
+    staleTime: 60_000,
+  });
+  const { data: scores = [] } = useQuery({
+    queryKey: ["scores", keys],
+    queryFn: () => getLiveScoresMulti({ data: { sportKeys: keys } }),
+    refetchInterval: 45_000,
+  });
+
+  const scoreMap = new Map(scores.map((s) => [s.id, s]));
+  const liveEvents = events.filter((e) => scoreMap.has(e.id)).slice(0, 5);
+  const upcoming = events.filter((e) => !scoreMap.has(e.id)).slice(0, 8);
+
   return (
     <div className="pb-4">
-      <MembershipCard />
+      {user && <MembershipCard />}
       <PromoCarousel />
-      <SportChips />
+      <SportChips active={sport} setActive={setSport} />
 
       <Section title="EN VIVO AHORA" live to="/live">
-        {DEMO_LIVE.slice(0, 3).map((m) => (
-          <LiveRow key={m.id} m={m} />
-        ))}
+        {isLoading && (
+          <p className="px-3 py-6 text-center text-sm text-muted-foreground">Cargando cuotas…</p>
+        )}
+        {!isLoading && liveEvents.length === 0 && (
+          <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+            No hay partidos en juego en {sport.label} ahora mismo.
+          </p>
+        )}
+        {liveEvents.map((e) => {
+          const sc = scoreMap.get(e.id);
+          return (
+            <EventCard
+              key={e.id}
+              e={e}
+              live
+              score={sc ? { homeScore: sc.homeScore, awayScore: sc.awayScore } : undefined}
+            />
+          );
+        })}
       </Section>
 
       <Section title="PRÓXIMOS DESTACADOS" to="/sports">
-        {DEMO_UPCOMING.map((m) => (
-          <UpcomingRow key={m.id} m={m} />
+        {!isLoading && upcoming.length === 0 && (
+          <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+            Sin eventos programados en {sport.label}.
+          </p>
+        )}
+        {upcoming.map((e) => (
+          <EventCard key={e.id} e={e} />
         ))}
       </Section>
 

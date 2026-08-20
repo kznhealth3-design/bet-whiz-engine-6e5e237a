@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { getMyBets } from "@/lib/betting.functions";
 import {
   BadgeCheck,
   Bell,
@@ -45,15 +47,22 @@ const LINKS = [
 ];
 
 function ProfilePage() {
-  const { balance, bets } = useApp();
+  const { balance, user, signOut } = useApp();
+  const { data: bets = [] } = useQuery({
+    queryKey: ["bets", user?.id],
+    enabled: !!user,
+    queryFn: () => getMyBets(),
+  });
   return (
     <div className="px-3 pb-4 pt-3">
       <div className="surface-card flex items-center gap-3 rounded-xl p-4">
         <span className="gold-gradient flex size-14 items-center justify-center rounded-full font-display text-xl font-bold text-primary-foreground">
-          CJ
+          {(user?.email ?? "VIP").slice(0, 2).toUpperCase()}
         </span>
-        <div>
-          <p className="font-display text-lg font-bold">Carlos Juan</p>
+        <div className="min-w-0">
+          <p className="truncate font-display text-lg font-bold">
+            {user?.email ?? "Invitado"}
+          </p>
           <p className="flex items-center gap-1 text-xs text-gold">
             <Crown className="size-3.5" /> Membresía VIP Estándar
           </p>
@@ -81,7 +90,10 @@ function ProfilePage() {
             <Icon className="size-4 text-gold" /> {label}
           </button>
         ))}
-        <button className="flex w-full items-center gap-3 px-3 py-3 text-left text-sm text-live">
+        <button
+          onClick={() => void signOut()}
+          className="flex w-full items-center gap-3 px-3 py-3 text-left text-sm text-live"
+        >
           <LogOut className="size-4" /> Cerrar sesión
         </button>
       </div>
