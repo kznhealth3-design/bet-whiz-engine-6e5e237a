@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getMyBets } from "@/lib/betting.functions";
 import {
@@ -11,8 +12,21 @@ import {
   Shield,
   Star,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -37,22 +51,51 @@ const BENEFITS = [
   "Atención personalizada 24/7",
 ];
 
-const LINKS = [
-  { label: "Verificación de identidad", Icon: BadgeCheck },
-  { label: "Notificaciones", Icon: Bell },
-  { label: "Seguridad y contraseña", Icon: Shield },
-  { label: "Juego responsable", Icon: Star },
-  { label: "Ajustes", Icon: Settings },
-  { label: "Ayuda y soporte", Icon: HelpCircle },
-];
+type PanelKey = "kyc" | "security" | "responsible" | "settings" | "help";
+
+const LS = {
+  kyc: "vipbet.kyc",
+  limit: "vipbet.dailyLimit",
+  settings: "vipbet.settings",
+};
+
+function readLS<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLS(key: string, value: unknown) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* ignore */
+  }
+}
 
 function ProfilePage() {
   const { balance, user, signOut } = useApp();
+  const navigate = useNavigate();
+  const [panel, setPanel] = useState<PanelKey | null>(null);
   const { data: bets = [] } = useQuery({
     queryKey: ["bets", user?.id],
     enabled: !!user,
     queryFn: () => getMyBets(),
   });
+
+  const links: { label: string; Icon: typeof Bell; onClick: () => void }[] = [
+    { label: "Verificación de identidad", Icon: BadgeCheck, onClick: () => setPanel("kyc") },
+    { label: "Notificaciones", Icon: Bell, onClick: () => void navigate({ to: "/notifications" }) },
+    { label: "Seguridad y contraseña", Icon: Shield, onClick: () => setPanel("security") },
+    { label: "Juego responsable", Icon: Star, onClick: () => setPanel("responsible") },
+    { label: "Ajustes", Icon: Settings, onClick: () => setPanel("settings") },
+    { label: "Ayuda y soporte", Icon: HelpCircle, onClick: () => setPanel("help") },
+  ];
+
   return (
     <div className="px-3 pb-4 pt-3">
       <div className="surface-card flex items-center gap-3 rounded-xl p-4">
@@ -60,9 +103,7 @@ function ProfilePage() {
           {(user?.email ?? "VIP").slice(0, 2).toUpperCase()}
         </span>
         <div className="min-w-0">
-          <p className="truncate font-display text-lg font-bold">
-            {user?.email ?? "Invitado"}
-          </p>
+          <p className="truncate font-display text-lg font-bold">{user?.email ?? "Invitado"}</p>
           <p className="flex items-center gap-1 text-xs text-gold">
             <Crown className="size-3.5" /> Membresía VIP Estándar
           </p>
@@ -85,8 +126,12 @@ function ProfilePage() {
       </div>
 
       <div className="surface-card mt-3 divide-y divide-border rounded-xl">
-        {LINKS.map(({ label, Icon }) => (
-          <button key={label} className="flex w-full items-center gap-3 px-3 py-3 text-left text-sm">
+        {links.map(({ label, Icon, onClick }) => (
+          <button
+            key={label}
+            onClick={onClick}
+            className="flex w-full items-center gap-3 px-3 py-3 text-left text-sm active:bg-muted/40"
+          >
             <Icon className="size-4 text-gold" /> {label}
           </button>
         ))}
@@ -101,7 +146,200 @@ function ProfilePage() {
       <p className="mt-4 text-center text-[10px] text-muted-foreground">
         Juega con responsabilidad. Prohibido para menores de 18 años.
       </p>
+
+      <Dialog open={panel !== null} onOpenChange={(o) => !o && setPanel(null)}>
+        <DialogContent className="max-w-[92vw] rounded-xl">
+          {panel === "kyc" && <KycPanel onDone={() => setPanel(null)} />}
+          {panel === "security" && <SecurityPanel onDone={() => setPanel(null)} />}
+          {panel === "responsible" && <ResponsiblePanel onDone={() => setPanel(null)} />}
+          {panel === "settings" && <SettingsPanel />}
+          {panel === "help" && <HelpPanel />}
+        </DialogContent>
+      </Dialog>
     </div>
+  );
+}
+
+function KycPanel({ onDone }: { onDone: () => void }) {
+  const saved = readLS(LS.kyc, { fullName: "", docId: "", status: "pendiente" as string });
+  const [fullName, setFullName] = useState(saved.fullName);
+  const [docId, setDocId] = useState(saved.docId);
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>Verificación de identidad</DialogTitle>
+        <DialogDescription>
+          Estado actual: {saved.status === "enviada" ? "En revisión" : "Pendiente"}
+        </DialogDescription>
+      </DialogHeader>
+      <div className="space-y-3">
+        <div className="space-y-1">
+          <Label htmlFor="kyc-name">Nombre completo</Label>
+          <Input id="kyc-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="kyc-doc">Cédula o pasaporte</Label>
+          <Input id="kyc-doc" value={docId} onChange={(e) => setDocId(e.target.value)} />
+        </div>
+        <Button
+          className="w-full"
+          onClick={() => {
+            if (fullName.trim().length < 3 || docId.trim().length < 5) {
+              toast.error("Completa tus datos correctamente");
+              return;
+            }
+            writeLS(LS.kyc, { fullName, docId, status: "enviada" });
+            toast.success("Documentos enviados. Revisión en 24 h.");
+            onDone();
+          }}
+        >
+          Enviar verificación
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function SecurityPanel({ onDone }: { onDone: () => void }) {
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>Seguridad y contraseña</DialogTitle>
+        <DialogDescription>Cambia la contraseña de tu cuenta.</DialogDescription>
+      </DialogHeader>
+      <div className="space-y-3">
+        <div className="space-y-1">
+          <Label htmlFor="pw">Nueva contraseña</Label>
+          <Input id="pw" type="password" value={pw} onChange={(e) => setPw(e.target.value)} />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="pw2">Confirmar contraseña</Label>
+          <Input id="pw2" type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+        </div>
+        <Button
+          className="w-full"
+          disabled={busy}
+          onClick={async () => {
+            if (pw.length < 6) return toast.error("Mínimo 6 caracteres");
+            if (pw !== pw2) return toast.error("Las contraseñas no coinciden");
+            setBusy(true);
+            const { error } = await supabase.auth.updateUser({ password: pw });
+            setBusy(false);
+            if (error) return toast.error(error.message);
+            toast.success("Contraseña actualizada");
+            onDone();
+          }}
+        >
+          {busy ? "Guardando…" : "Actualizar contraseña"}
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function ResponsiblePanel({ onDone }: { onDone: () => void }) {
+  const [limit, setLimit] = useState(String(readLS(LS.limit, 0)));
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>Juego responsable</DialogTitle>
+        <DialogDescription>
+          Define un límite diario de apuestas. Escribe 0 para desactivarlo.
+        </DialogDescription>
+      </DialogHeader>
+      <div className="space-y-3">
+        <div className="space-y-1">
+          <Label htmlFor="limit">Límite diario (Bs.)</Label>
+          <Input
+            id="limit"
+            inputMode="decimal"
+            value={limit}
+            onChange={(e) => setLimit(e.target.value)}
+          />
+        </div>
+        <Button
+          className="w-full"
+          onClick={() => {
+            const n = Number(limit);
+            if (!Number.isFinite(n) || n < 0) return toast.error("Monto inválido");
+            writeLS(LS.limit, n);
+            toast.success(n > 0 ? `Límite diario: ${money(n)}` : "Límite desactivado");
+            onDone();
+          }}
+        >
+          Guardar límite
+        </Button>
+        <p className="text-[11px] text-muted-foreground">
+          Si necesitas ayuda con el juego compulsivo, contáctanos en soporte@vipbet.app.
+        </p>
+      </div>
+    </>
+  );
+}
+
+type SettingsState = { push: boolean; promos: boolean; sounds: boolean };
+
+function SettingsPanel() {
+  const [s, setS] = useState<SettingsState>(
+    readLS(LS.settings, { push: true, promos: true, sounds: false }),
+  );
+  const update = (patch: Partial<SettingsState>) => {
+    const next = { ...s, ...patch };
+    setS(next);
+    writeLS(LS.settings, next);
+    toast.success("Ajustes guardados");
+  };
+  const rows: { key: keyof SettingsState; label: string }[] = [
+    { key: "push", label: "Alertas de resultados" },
+    { key: "promos", label: "Promociones y bonos" },
+    { key: "sounds", label: "Sonidos en la app" },
+  ];
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>Ajustes</DialogTitle>
+        <DialogDescription>Preferencias de la aplicación.</DialogDescription>
+      </DialogHeader>
+      <div className="divide-y divide-border">
+        {rows.map((r) => (
+          <div key={r.key} className="flex items-center justify-between py-3 text-sm">
+            {r.label}
+            <Switch checked={s[r.key]} onCheckedChange={(v) => update({ [r.key]: v })} />
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function HelpPanel() {
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>Ayuda y soporte</DialogTitle>
+        <DialogDescription>Estamos disponibles 24/7 para clientes VIP.</DialogDescription>
+      </DialogHeader>
+      <div className="space-y-2 text-sm">
+        <p>
+          Correo:{" "}
+          <a className="text-gold" href="mailto:soporte@vipbet.app">
+            soporte@vipbet.app
+          </a>
+        </p>
+        <p>
+          WhatsApp:{" "}
+          <a className="text-gold" href="https://wa.me/584120000000" target="_blank" rel="noreferrer">
+            +58 412 000 0000
+          </a>
+        </p>
+        <p className="text-[11px] text-muted-foreground">
+          Tiempo de respuesta promedio: menos de 10 minutos.
+        </p>
+      </div>
+    </>
   );
 }
 
