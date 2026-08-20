@@ -58,7 +58,7 @@ function WalletPage() {
   const { balance, bonus, user, country, refresh } = useApp();
   const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
   const [amountStr, setAmountStr] = useState("");
-  const amount = Number(amountStr.replace(/[^0-9.]/g, "")) || 0;
+  const amount = parseAmount(amountStr);
   const [method, setMethod] = useState(METHODS[0]!);
   const [busy, setBusy] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -283,7 +283,7 @@ function WalletPage() {
             inputMode="decimal"
             value={amountStr}
             placeholder="Ej. 1,000.00"
-            onChange={(e) => setAmountStr(e.target.value.replace(/[^0-9.,]/g, ""))}
+            onChange={(e) => setAmountStr(formatAmountInput(e.target.value))}
             className="w-full bg-transparent text-right text-lg font-bold outline-none placeholder:text-sm placeholder:font-normal placeholder:text-muted-foreground"
           />
         </div>
