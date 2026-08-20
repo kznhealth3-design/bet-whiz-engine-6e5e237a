@@ -27,6 +27,12 @@ function pickLabel(marketKey: string, o: Outcome, e: NormalizedEvent) {
   return o.name;
 }
 
+/** Show odds in the familiar 1 · X · 2 order. */
+function orderOutcomes(outcomes: Outcome[], e: NormalizedEvent) {
+  const rank = (o: Outcome) => (o.name === e.home ? 0 : o.name === e.away ? 2 : 1);
+  return [...outcomes].sort((a, b) => rank(a) - rank(b));
+}
+
 export function EventCard({
   e,
   score,
