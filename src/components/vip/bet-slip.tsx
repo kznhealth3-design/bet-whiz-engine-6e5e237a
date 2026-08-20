@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Trash2, Ticket, X, Loader2 } from "lucide-react";
+import { Trash2, Ticket, X, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useApp } from "@/lib/store";
