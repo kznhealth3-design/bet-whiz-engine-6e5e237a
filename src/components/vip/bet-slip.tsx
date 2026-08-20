@@ -63,7 +63,9 @@ export function BetSlip() {
           <span className="flex items-center gap-2 text-sm font-bold">
             <Ticket className="size-4" /> Boleto ({slip.length})
           </span>
-          <span className="text-sm font-bold">Cuota {totalOdds.toFixed(2)}</span>
+          <span className="text-sm font-bold">
+            {hasHidden ? "VIP" : `Cuota ${totalOdds.toFixed(2)}`}
+          </span>
         </button>
       )}
 
