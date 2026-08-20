@@ -260,8 +260,9 @@ function PromoCarousel() {
     <div className="mx-3 mt-3">
       <div className="surface-card relative overflow-hidden rounded-xl">
         <img
-          src={heroImage}
-          alt="Atletas de fútbol, fútbol americano y baloncesto"
+          key={promo.id}
+          src={promo.image ?? heroImage}
+          alt={`${promo.title} ${promo.highlight}`}
           width={1200}
           height={704}
           className="absolute inset-y-0 right-0 h-full w-[62%] object-cover object-center opacity-90"
