@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { money } from "@/lib/sports";
+import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/wallet")({
@@ -46,6 +47,8 @@ function WalletPage() {
   const [method, setMethod] = useState(METHODS[0]!);
   const [busy, setBusy] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
+  const { currency, rate, toLocal } = useFx();
+  const minDeposit = toLocal(MIN_DEPOSIT_USD);
 
   const { data: deposits = [], refetch: refetchDeposits } = useQuery({
     queryKey: ["deposits", user?.id],
@@ -77,6 +80,10 @@ function WalletPage() {
   async function submit() {
     if (amount <= 0) {
       toast.error("Ingresa un monto válido");
+      return;
+    }
+    if (mode === "deposit" && amount < minDeposit) {
+      toast.error(`El depósito mínimo es ${money(minDeposit)} (${MIN_DEPOSIT_USD} USD)`);
       return;
     }
     setBusy(true);
