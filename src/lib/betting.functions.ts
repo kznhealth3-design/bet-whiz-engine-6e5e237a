@@ -14,16 +14,36 @@ export type SelectionInput = {
   commenceTime?: string | null;
 };
 
+const PROFILE_COLS =
+  "id, display_name, balance, bonus, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at";
+
 export const getProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data } = await context.supabase
       .from("profiles")
-      .select("id, display_name, balance, bonus")
+      .select(PROFILE_COLS)
       .eq("id", context.userId)
       .maybeSingle();
     return data;
   });
+
+export const activateMembership = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { error } = await context.supabase.rpc("activate_membership");
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const activateInsurance = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { error } = await context.supabase.rpc("activate_insurance");
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 
 export const getMyBets = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
