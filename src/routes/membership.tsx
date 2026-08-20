@@ -59,7 +59,7 @@ function MembershipPage() {
 
   const activate = async () => {
     if (!user) {
-      void navigate({ to: "/auth" });
+      void navigate({ to: "/auth", search: { redirect: "/membership" } });
       return;
     }
     setBusy(true);
