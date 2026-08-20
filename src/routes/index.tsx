@@ -203,7 +203,7 @@ function Index() {
 
   return (
     <div className="pb-4">
-      <MembershipCard name={user?.email?.split("@")[0] ?? "Invitado VIP"} />
+      {user && <MembershipCard name={user.email?.split("@")[0] ?? "VIP"} />}
       <PromoCarousel />
       <SportChips active={sport} setActive={setSport} />
       <ApiBanner show={!isLoading && events.length === 0} />

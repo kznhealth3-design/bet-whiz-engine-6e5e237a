@@ -46,6 +46,10 @@ export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: 
       if (margin === 0) return "anulada";
       return margin > 0 ? "ganada" : "perdida";
     }
+    case "double_chance": {
+      const winner = h > a ? "1" : a > h ? "2" : "X";
+      return pick.toUpperCase().includes(winner) ? "ganada" : "perdida";
+    }
     case "btts": {
       const both = h > 0 && a > 0;
       const yes = pick === "yes" || pick === "sí" || pick === "si";
@@ -76,7 +80,7 @@ export async function settleOpenBets(userId: string) {
   if (!sels || sels.length === 0) return { graded: 0, settled: 0 };
 
   const sportKeys = [...new Set(sels.map((s) => s.sport_key))];
-  const scoreLists = await Promise.all(sportKeys.map((k) => fetchScoresRaw(k, 3)));
+  const scoreLists = await Promise.all(sportKeys.map((k) => fetchScoresRaw(k)));
   const scores = new Map<string, ScoreEvent>();
   for (const list of scoreLists) for (const ev of list) scores.set(ev.id, ev);
 
