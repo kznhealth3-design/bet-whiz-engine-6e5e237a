@@ -144,6 +144,52 @@ export const getMyDeposits = createServerFn({ method: "GET" })
     return data ?? [];
   });
 
+export const requestWithdrawal = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (d: {
+      amount: number;
+      amountUsd: number;
+      bank: string;
+      accountNumber: string;
+      accountHolder: string;
+      docId?: string;
+      vat: string;
+    }) => {
+      if (!(d.amount > 0)) throw new Error("Monto inválido");
+      if (!(d.amountUsd >= 3000)) throw new Error("El retiro mínimo es 3000 USD");
+      if (!d.bank?.trim()) throw new Error("Selecciona un banco");
+      if (!d.accountNumber?.trim()) throw new Error("Número de cuenta requerido");
+      if (!d.vat?.trim()) throw new Error("Código VAT requerido");
+      return d;
+    },
+  )
+  .handler(async ({ data, context }) => {
+    const { data: row, error } = await context.supabase.rpc("request_withdrawal", {
+      _amount: data.amount,
+      _amount_usd: data.amountUsd,
+      _bank: data.bank,
+      _account: data.accountNumber,
+      _holder: data.accountHolder ?? "",
+      _doc: data.docId ?? "",
+      _vat: data.vat,
+    });
+    if (error) throw new Error(error.message);
+    return row;
+  });
+
+export const getMyWithdrawals = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase
+      .from("withdrawal_requests")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(20);
+    return data ?? [];
+  });
+
+
 /** Pronósticos VIP publicados por el equipo; solo visibles para cuentas en mantenimiento. */
 export const getVipPicks = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
