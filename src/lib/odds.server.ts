@@ -1,5 +1,5 @@
 export type Outcome = { name: string; price: number; point?: number };
-export type MarketKey = "h2h" | "spreads" | "totals";
+export type MarketKey = "h2h" | "spreads" | "totals" | "btts" | "draw_no_bet" | "h2h_3_way";
 export type NormalizedEvent = {
   id: string;
   sportKey: string;
@@ -13,6 +13,7 @@ export type NormalizedEvent = {
 };
 
 const BASE = "https://api.the-odds-api.com/v4";
+const MARKETS = "h2h,spreads,totals,btts,draw_no_bet";
 
 type RawEvent = {
   id: string;
@@ -34,9 +35,9 @@ function normalize(raw: RawEvent): NormalizedEvent {
   let marketCount = 0;
   for (const bookmaker of raw.bookmakers ?? []) {
     for (const market of bookmaker.markets ?? []) {
-      marketCount += 1;
       const key = market.key as MarketKey;
-      if (!["h2h", "spreads", "totals"].includes(key)) continue;
+      if (!["h2h", "spreads", "totals", "btts", "draw_no_bet", "h2h_3_way"].includes(key)) continue;
+      marketCount += 1;
       if (markets[key]) continue;
       markets[key] = (market.outcomes ?? []).map((o) => ({
         name: o.name,
@@ -54,49 +55,122 @@ function normalize(raw: RawEvent): NormalizedEvent {
     away: raw.away_team,
     commenceTime: raw.commence_time,
     markets,
-    marketCount: Math.max(marketCount * 8, 12),
+    marketCount: Object.keys(markets).length,
   };
 }
 
-export async function fetchOdds(sportKey: string, limit = 20): Promise<NormalizedEvent[]> {
-  const apiKey = process.env["ODDS_API_KEY"];
+function key() {
+  return process.env["ODDS_API_KEY"] ?? "";
+}
+
+export async function fetchOdds(sportKey: string, limit = 40): Promise<NormalizedEvent[]> {
+  const apiKey = key();
   if (!apiKey) return [];
-  const url = `${BASE}/sports/${sportKey}/odds/?apiKey=${apiKey}&regions=eu&markets=h2h,totals&oddsFormat=decimal&dateFormat=iso`;
+  const url = `${BASE}/sports/${sportKey}/odds/?apiKey=${apiKey}&regions=eu,uk,us&markets=${MARKETS}&oddsFormat=decimal&dateFormat=iso`;
   const res = await fetch(url);
   if (!res.ok) return [];
   const data = (await res.json()) as RawEvent[];
   return data
     .slice(0, limit)
     .map(normalize)
-    .filter((e) => (e.markets.h2h?.length ?? 0) > 0);
+    .filter((e) => Object.keys(e.markets).length > 0);
 }
 
-export async function fetchScores(sportKey: string) {
-  const apiKey = process.env["ODDS_API_KEY"];
+/** Fetch several leagues at once so the feed is never nearly empty. */
+export async function fetchOddsMulti(sportKeys: string[], limit = 60): Promise<NormalizedEvent[]> {
+  const lists = await Promise.all(sportKeys.map((k) => fetchOdds(k, limit)));
+  return lists
+    .flat()
+    .sort((a, b) => +new Date(a.commenceTime) - +new Date(b.commenceTime))
+    .slice(0, limit);
+}
+
+export type ScoreEvent = {
+  id: string;
+  sportKey: string;
+  league: string;
+  home: string;
+  away: string;
+  commenceTime: string;
+  completed: boolean;
+  homeScore: number | null;
+  awayScore: number | null;
+};
+
+type RawScore = {
+  id: string;
+  sport_key: string;
+  sport_title: string;
+  home_team: string;
+  away_team: string;
+  commence_time: string;
+  completed: boolean;
+  scores?: Array<{ name: string; score: string }> | null;
+};
+
+function toScore(e: RawScore): ScoreEvent {
+  const find = (n: string) => {
+    const s = e.scores?.find((x) => x.name === n)?.score;
+    return s === undefined || s === null ? null : Number(s);
+  };
+  return {
+    id: e.id,
+    sportKey: e.sport_key,
+    league: e.sport_title,
+    home: e.home_team,
+    away: e.away_team,
+    commenceTime: e.commence_time,
+    completed: e.completed,
+    homeScore: find(e.home_team),
+    awayScore: find(e.away_team),
+  };
+}
+
+export async function fetchScoresRaw(sportKey: string, daysFrom = 3): Promise<ScoreEvent[]> {
+  const apiKey = key();
   if (!apiKey) return [];
   const res = await fetch(
-    `${BASE}/sports/${sportKey}/scores/?apiKey=${apiKey}&daysFrom=1&dateFormat=iso`,
+    `${BASE}/sports/${sportKey}/scores/?apiKey=${apiKey}&daysFrom=${daysFrom}&dateFormat=iso`,
   );
   if (!res.ok) return [];
-  const data = (await res.json()) as Array<{
-    id: string;
-    sport_title: string;
-    home_team: string;
-    away_team: string;
-    commence_time: string;
-    completed: boolean;
-    scores?: Array<{ name: string; score: string }> | null;
-  }>;
-  return data
-    .filter((e) => !e.completed && e.scores)
-    .slice(0, 12)
+  const data = (await res.json()) as RawScore[];
+  return data.map(toScore);
+}
+
+/** Live (in-play) games only: started, not completed, with a score. */
+export async function fetchScores(sportKey: string) {
+  const all = await fetchScoresRaw(sportKey, 1);
+  return all
+    .filter((e) => !e.completed && e.homeScore !== null && +new Date(e.commenceTime) <= Date.now())
+    .slice(0, 20)
     .map((e) => ({
       id: e.id,
-      league: e.sport_title,
-      home: e.home_team,
-      away: e.away_team,
-      commenceTime: e.commence_time,
-      homeScore: Number(e.scores?.find((s) => s.name === e.home_team)?.score ?? 0),
-      awayScore: Number(e.scores?.find((s) => s.name === e.away_team)?.score ?? 0),
+      league: e.league,
+      home: e.home,
+      away: e.away,
+      commenceTime: e.commenceTime,
+      homeScore: e.homeScore ?? 0,
+      awayScore: e.awayScore ?? 0,
     }));
+}
+
+export async function fetchScoresMulti(sportKeys: string[]) {
+  const lists = await Promise.all(sportKeys.map((k) => fetchScores(k)));
+  return lists.flat();
+}
+
+/** All sports/leagues currently offered by the odds provider. */
+export async function fetchSportsCatalog() {
+  const apiKey = key();
+  if (!apiKey) return [];
+  const res = await fetch(`${BASE}/sports/?apiKey=${apiKey}&all=false`);
+  if (!res.ok) return [];
+  return (await res.json()) as Array<{
+    key: string;
+    group: string;
+    title: string;
+    description: string;
+    active: boolean;
+    has_outrights: boolean;
+  }>;
 }

@@ -1,0 +1,159 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { CheckCircle2, Clock, Share2, XCircle } from "lucide-react";
+import { toast } from "sonner";
+import { getBet, settleMyBets } from "@/lib/betting.functions";
+import { money } from "@/lib/sports";
+import { useApp } from "@/lib/store";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/ticket/$id")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Boleto de apuesta | VIPBET" },
+      {
+        name: "description",
+        content:
+          "Comprobante de tu apuesta VIPBET: selecciones, cuota total, ganancia potencial y estado del boleto.",
+      },
+      { property: "og:title", content: "Boleto de apuesta | VIPBET" },
+      { property: "og:description", content: "Consulta el estado y resultado de tu boleto." },
+    ],
+  }),
+  component: TicketPage,
+});
+
+const STATUS_UI = {
+  abierta: { label: "EN JUEGO", Icon: Clock, cls: "text-gold" },
+  ganada: { label: "GANADA", Icon: CheckCircle2, cls: "text-success" },
+  perdida: { label: "PERDIDA", Icon: XCircle, cls: "text-live" },
+  anulada: { label: "ANULADA", Icon: XCircle, cls: "text-muted-foreground" },
+} as const;
+
+function TicketPage() {
+  const { id } = Route.useParams();
+  const { user, refresh } = useApp();
+  const { data: bet, isLoading, refetch } = useQuery({
+    queryKey: ["bet", id],
+    enabled: !!user,
+    queryFn: () => getBet({ data: { id } }),
+  });
+
+  if (!user)
+    return (
+      <div className="px-4 py-16 text-center text-sm text-muted-foreground">
+        Inicia sesión para ver este boleto.{" "}
+        <Link to="/auth" search={{ redirect: "/bets" }} className="text-gold">
+          Entrar
+        </Link>
+      </div>
+    );
+
+  if (isLoading) return <p className="px-4 py-16 text-center text-sm">Cargando boleto…</p>;
+  if (!bet) return <p className="px-4 py-16 text-center text-sm">Boleto no encontrado.</p>;
+
+  const st = STATUS_UI[bet.status as keyof typeof STATUS_UI] ?? STATUS_UI.abierta;
+
+  return (
+    <div className="px-3 pb-6 pt-4">
+      <div className="surface-card rounded-xl border border-gold/50 p-4 text-center">
+        <st.Icon className={cn("mx-auto size-10", st.cls)} />
+        <p className={cn("mt-2 font-display text-lg font-bold", st.cls)}>{st.label}</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Boleto {bet.code} ·{" "}
+          {new Date(bet.created_at).toLocaleString("es", {
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </p>
+        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+          <Cell label="Monto" value={money(Number(bet.stake))} />
+          <Cell label="Cuota" value={Number(bet.total_odds).toFixed(2)} />
+          <Cell
+            label={bet.status === "ganada" ? "Pagado" : "Potencial"}
+            value={money(Number(bet.status === "ganada" ? bet.payout : bet.potential))}
+            gold
+          />
+        </div>
+      </div>
+
+      <h2 className="mt-4 font-display text-sm font-bold">
+        SELECCIONES ({bet.bet_selections.length}) ·{" "}
+        <span className="text-gold uppercase">{bet.bet_type}</span>
+      </h2>
+      <div className="surface-card mt-2 divide-y divide-border rounded-xl">
+        {bet.bet_selections.map((s) => (
+          <div key={s.id} className="px-3 py-3">
+            <p className="text-[11px] text-muted-foreground">{s.league}</p>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{s.match_name}</p>
+                <p className="text-xs text-gold">
+                  {s.market}: {s.pick}
+                  {s.point !== null ? ` ${s.point}` : ""}
+                </p>
+                {s.score_summary && (
+                  <p className="text-[11px] text-muted-foreground">{s.score_summary}</p>
+                )}
+              </div>
+              <div className="text-right">
+                <p className="text-sm font-bold text-gold">{Number(s.odds).toFixed(2)}</p>
+                <p
+                  className={cn(
+                    "text-[10px] font-bold uppercase",
+                    STATUS_UI[s.result as keyof typeof STATUS_UI]?.cls,
+                  )}
+                >
+                  {STATUS_UI[s.result as keyof typeof STATUS_UI]?.label}
+                </p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 flex gap-2">
+        <button
+          onClick={async () => {
+            const r = await settleMyBets();
+            refresh();
+            void refetch();
+            toast.success(
+              r.settled > 0 ? `${r.settled} boleto(s) liquidados` : "Sin resultados nuevos todavía",
+            );
+          }}
+          className="flex-1 rounded-lg border border-border py-3 text-xs font-bold"
+        >
+          ACTUALIZAR RESULTADO
+        </button>
+        <button
+          onClick={() => {
+            void navigator.clipboard?.writeText(window.location.href);
+            toast.success("Enlace del boleto copiado");
+          }}
+          className="flex items-center justify-center gap-2 rounded-lg border border-border px-4 text-xs font-bold"
+        >
+          <Share2 className="size-4" />
+        </button>
+      </div>
+      <Link
+        to="/bets"
+        className="gold-gradient mt-2 block rounded-lg py-3 text-center font-display text-sm font-bold text-primary-foreground"
+      >
+        VER MIS APUESTAS
+      </Link>
+    </div>
+  );
+}
+
+function Cell({ label, value, gold }: { label: string; value: string; gold?: boolean }) {
+  return (
+    <div className="rounded-lg bg-elevated p-2">
+      <p className="text-[10px] text-muted-foreground">{label}</p>
+      <p className={cn("mt-0.5 truncate text-sm font-bold", gold && "text-gold")}>{value}</p>
+    </div>
+  );
+}

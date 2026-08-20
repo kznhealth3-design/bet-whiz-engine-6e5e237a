@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { SPORTS } from "@/lib/sports";
-import { DEMO_UPCOMING } from "@/lib/demo-data";
-import { UpcomingRow } from "@/components/vip/match-rows";
+import { useQuery } from "@tanstack/react-query";
+import { SPORTS, type Sport } from "@/lib/sports";
+import { getOddsMulti } from "@/lib/odds.functions";
+import { EventCard } from "@/components/vip/event-card";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/sports")({
   head: () => ({
@@ -19,49 +22,84 @@ export const Route = createFileRoute("/sports")({
   component: SportsPage,
 });
 
-const LEAGUES = [
-  "Premier League",
-  "LaLiga",
-  "Serie A",
-  "Bundesliga",
-  "Champions League",
-  "Copa Libertadores",
-  "NBA",
-  "ATP Tour",
-];
-
 function SportsPage() {
+  const [sport, setSport] = useState<Sport>(SPORTS[0]!);
+  const [league, setLeague] = useState<string | null>(null);
+  const keys = sport.leagues.map((l) => l.key);
+
+  const { data: events = [], isLoading } = useQuery({
+    queryKey: ["odds", keys],
+    queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 80 } }),
+    staleTime: 60_000,
+  });
+
+  const counts = new Map<string, number>();
+  for (const e of events) counts.set(e.sportKey, (counts.get(e.sportKey) ?? 0) + 1);
+  const list = league ? events.filter((e) => e.sportKey === league) : events;
+
   return (
     <div className="px-3 pb-4 pt-3">
       <h1 className="font-display text-lg font-bold">DEPORTES</h1>
       <div className="mt-3 grid grid-cols-3 gap-2">
         {SPORTS.map((s) => (
-          <div
+          <button
             key={s.key}
-            className="surface-card flex flex-col items-center gap-2 rounded-xl py-4 text-xs"
+            onClick={() => {
+              setSport(s);
+              setLeague(null);
+            }}
+            className={cn(
+              "surface-card flex flex-col items-center gap-2 rounded-xl py-4 text-xs",
+              sport.key === s.key && "border-gold/70 text-gold",
+            )}
           >
             <span className="text-2xl">{s.icon}</span>
             {s.label}
-          </div>
+          </button>
         ))}
       </div>
 
-      <h2 className="mt-5 font-display text-sm font-bold">LIGAS POPULARES</h2>
+      <h2 className="mt-5 font-display text-sm font-bold">LIGAS DE {sport.label.toUpperCase()}</h2>
       <div className="surface-card mt-2 divide-y divide-border rounded-xl">
-        {LEAGUES.map((l) => (
-          <div key={l} className="flex items-center justify-between px-3 py-3 text-sm">
-            {l}
+        <button
+          onClick={() => setLeague(null)}
+          className={cn(
+            "flex w-full items-center justify-between px-3 py-3 text-left text-sm",
+            league === null && "text-gold",
+          )}
+        >
+          Todas las ligas
+          <span className="text-xs text-muted-foreground">{events.length} eventos</span>
+        </button>
+        {sport.leagues.map((l) => (
+          <button
+            key={l.key}
+            onClick={() => setLeague(l.key)}
+            className={cn(
+              "flex w-full items-center justify-between px-3 py-3 text-left text-sm",
+              league === l.key && "text-gold",
+            )}
+          >
+            {l.label}
             <span className="text-xs text-muted-foreground">
-              {20 + Math.round(l.length * 3)} eventos
+              {counts.get(l.key) ?? 0} eventos
             </span>
-          </div>
+          </button>
         ))}
       </div>
 
-      <h2 className="mt-5 font-display text-sm font-bold">PRÓXIMOS DESTACADOS</h2>
+      <h2 className="mt-5 font-display text-sm font-bold">MERCADOS DISPONIBLES</h2>
       <div className="surface-card mt-2 overflow-hidden rounded-xl">
-        {DEMO_UPCOMING.map((m) => (
-          <UpcomingRow key={m.id} m={m} />
+        {isLoading && (
+          <p className="px-3 py-6 text-center text-sm text-muted-foreground">Cargando eventos…</p>
+        )}
+        {!isLoading && list.length === 0 && (
+          <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+            No hay eventos disponibles en esta selección.
+          </p>
+        )}
+        {list.map((e) => (
+          <EventCard key={e.id} e={e} />
         ))}
       </div>
     </div>

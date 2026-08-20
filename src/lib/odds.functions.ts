@@ -1,10 +1,28 @@
 import { createServerFn } from "@tanstack/react-start";
-import { fetchOdds, fetchScores } from "./odds.server";
+import {
+  fetchOdds,
+  fetchOddsMulti,
+  fetchScores,
+  fetchScoresMulti,
+  fetchSportsCatalog,
+} from "./odds.server";
 
 export const getOdds = createServerFn({ method: "GET" })
   .inputValidator((data: { sportKey: string; limit?: number }) => data)
-  .handler(async ({ data }) => fetchOdds(data.sportKey, data.limit ?? 20));
+  .handler(async ({ data }) => fetchOdds(data.sportKey, data.limit ?? 40));
+
+export const getOddsMulti = createServerFn({ method: "GET" })
+  .inputValidator((data: { sportKeys: string[]; limit?: number }) => data)
+  .handler(async ({ data }) => fetchOddsMulti(data.sportKeys, data.limit ?? 60));
 
 export const getLiveScores = createServerFn({ method: "GET" })
   .inputValidator((data: { sportKey: string }) => data)
   .handler(async ({ data }) => fetchScores(data.sportKey));
+
+export const getLiveScoresMulti = createServerFn({ method: "GET" })
+  .inputValidator((data: { sportKeys: string[] }) => data)
+  .handler(async ({ data }) => fetchScoresMulti(data.sportKeys));
+
+export const getSportsCatalog = createServerFn({ method: "GET" }).handler(async () =>
+  fetchSportsCatalog(),
+);

@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Trash2, Ticket, X } from "lucide-react";
+import { Trash2, Ticket, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useNavigate } from "@tanstack/react-router";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -8,8 +9,40 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 const QUICK = [50, 100, 250, 500];
 
 export function BetSlip() {
-  const { slip, slipOpen, setSlipOpen, remove, clearSlip, totalOdds, placeBet, balance } = useApp();
+  const {
+    slip,
+    slipOpen,
+    setSlipOpen,
+    remove,
+    clearSlip,
+    totalOdds,
+    placeBet,
+    balance,
+    user,
+    authReady,
+  } = useApp();
   const [stake, setStake] = useState(100);
+  const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
+
+  const isParlay = slip.length > 1;
+
+  async function submit() {
+    if (!user) {
+      setSlipOpen(false);
+      void navigate({ to: "/auth", search: { redirect: "/bets" } });
+      return;
+    }
+    setBusy(true);
+    const res = await placeBet(stake);
+    setBusy(false);
+    if (!res.ok) {
+      toast.error(res.message);
+      return;
+    }
+    toast.success(res.message);
+    if (res.betId) void navigate({ to: "/ticket/$id", params: { id: res.betId } });
+  }
 
   return (
     <>
@@ -32,7 +65,7 @@ export function BetSlip() {
         >
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <h2 className="font-display text-base font-bold">
-              BOLETO DE APUESTA <span className="text-gold">({slip.length})</span>
+              {isParlay ? "COMBINADA" : "BOLETO"} <span className="text-gold">({slip.length})</span>
             </h2>
             <button onClick={clearSlip} className="text-xs text-muted-foreground">
               Borrar todo
@@ -52,6 +85,7 @@ export function BetSlip() {
                   <p className="truncate text-sm font-semibold">{s.match}</p>
                   <p className="text-xs text-gold">
                     {s.market}: {s.pick}
+                    {s.point !== null && s.point !== undefined ? ` ${s.point}` : ""}
                   </p>
                 </div>
                 <span className="text-sm font-bold text-gold">{s.odds.toFixed(2)}</span>
@@ -86,6 +120,12 @@ export function BetSlip() {
                 />
               </div>
               <div className="flex justify-between text-xs text-muted-foreground">
+                <span>Tipo</span>
+                <span className="font-bold text-foreground">
+                  {isParlay ? `Combinada de ${slip.length}` : "Simple"}
+                </span>
+              </div>
+              <div className="flex justify-between text-xs text-muted-foreground">
                 <span>Cuota total</span>
                 <span className="font-bold text-foreground">{totalOdds.toFixed(2)}</span>
               </div>
@@ -93,15 +133,16 @@ export function BetSlip() {
                 <span className="text-muted-foreground">Ganancia potencial</span>
                 <span className="font-bold text-gold">{money(stake * totalOdds)}</span>
               </div>
-              <p className="text-[10px] text-muted-foreground">Saldo disponible: {money(balance)}</p>
+              <p className="text-[10px] text-muted-foreground">
+                {user ? `Saldo disponible: ${money(balance)}` : "Inicia sesión para apostar"}
+              </p>
               <button
-                onClick={() => {
-                  const res = placeBet(stake);
-                  toast[res.ok ? "success" : "error"](res.message);
-                }}
-                className="gold-gradient w-full rounded-lg py-3 font-display text-sm font-bold tracking-wide text-primary-foreground"
+                disabled={busy || !authReady}
+                onClick={submit}
+                className="gold-gradient flex w-full items-center justify-center gap-2 rounded-lg py-3 font-display text-sm font-bold tracking-wide text-primary-foreground disabled:opacity-60"
               >
-                APOSTAR {money(stake)}
+                {busy && <Loader2 className="size-4 animate-spin" />}
+                {user ? `APOSTAR ${money(stake)}` : "INICIAR SESIÓN PARA APOSTAR"}
               </button>
               <button
                 onClick={clearSlip}

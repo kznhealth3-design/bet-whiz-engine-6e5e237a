@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BetsRouteImport } from './routes/bets'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as NotificationsRouteImport } from './routes/notifications'
@@ -17,10 +18,16 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PromotionsRouteImport } from './routes/promotions'
 import { Route as SportsRouteImport } from './routes/sports'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as TicketIdRouteImport } from './routes/ticket.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BetsRoute = BetsRouteImport.update({
@@ -58,9 +65,15 @@ const WalletRoute = WalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TicketIdRoute = TicketIdRouteImport.update({
+  id: '/ticket/$id',
+  path: '/ticket/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
   '/live': typeof LiveRoute
   '/notifications': typeof NotificationsRoute
@@ -68,9 +81,11 @@ export interface FileRoutesByFullPath {
   '/promotions': typeof PromotionsRoute
   '/sports': typeof SportsRoute
   '/wallet': typeof WalletRoute
+  '/ticket/$id': typeof TicketIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
   '/live': typeof LiveRoute
   '/notifications': typeof NotificationsRoute
@@ -78,10 +93,12 @@ export interface FileRoutesByTo {
   '/promotions': typeof PromotionsRoute
   '/sports': typeof SportsRoute
   '/wallet': typeof WalletRoute
+  '/ticket/$id': typeof TicketIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
   '/live': typeof LiveRoute
   '/notifications': typeof NotificationsRoute
@@ -89,11 +106,13 @@ export interface FileRoutesById {
   '/promotions': typeof PromotionsRoute
   '/sports': typeof SportsRoute
   '/wallet': typeof WalletRoute
+  '/ticket/$id': typeof TicketIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/bets'
     | '/live'
     | '/notifications'
@@ -101,9 +120,11 @@ export interface FileRouteTypes {
     | '/promotions'
     | '/sports'
     | '/wallet'
+    | '/ticket/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/bets'
     | '/live'
     | '/notifications'
@@ -111,9 +132,11 @@ export interface FileRouteTypes {
     | '/promotions'
     | '/sports'
     | '/wallet'
+    | '/ticket/$id'
   id:
     | '__root__'
     | '/'
+    | '/auth'
     | '/bets'
     | '/live'
     | '/notifications'
@@ -121,10 +144,12 @@ export interface FileRouteTypes {
     | '/promotions'
     | '/sports'
     | '/wallet'
+    | '/ticket/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   BetsRoute: typeof BetsRoute
   LiveRoute: typeof LiveRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -132,6 +157,7 @@ export interface RootRouteChildren {
   PromotionsRoute: typeof PromotionsRoute
   SportsRoute: typeof SportsRoute
   WalletRoute: typeof WalletRoute
+  TicketIdRoute: typeof TicketIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bets': {
@@ -192,11 +225,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ticket/$id': {
+      id: '/ticket/$id'
+      path: '/ticket/$id'
+      fullPath: '/ticket/$id'
+      preLoaderRoute: typeof TicketIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   BetsRoute: BetsRoute,
   LiveRoute: LiveRoute,
   NotificationsRoute: NotificationsRoute,
@@ -204,6 +245,7 @@ const rootRouteChildren: RootRouteChildren = {
   PromotionsRoute: PromotionsRoute,
   SportsRoute: SportsRoute,
   WalletRoute: WalletRoute,
+  TicketIdRoute: TicketIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

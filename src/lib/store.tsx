@@ -7,163 +7,159 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { Session, User } from "@supabase/supabase-js";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { getProfile, placeBet as placeBetFn } from "@/lib/betting.functions";
 
 export type Selection = {
   id: string;
   eventId: string;
+  sportKey: string;
   match: string;
   league: string;
   market: string;
+  marketKey: string;
   pick: string;
+  point?: number | null;
   odds: number;
+  commenceTime?: string | null;
 };
 
-export type PlacedBet = {
-  id: string;
-  createdAt: string;
-  stake: number;
-  totalOdds: number;
-  potential: number;
-  status: "abierta" | "ganada" | "perdida";
-  selections: Selection[];
-};
-
-export type Tx = {
-  id: string;
-  createdAt: string;
-  label: string;
-  amount: number;
-};
-
-type State = {
+type Ctx = {
+  user: User | null;
+  authReady: boolean;
   balance: number;
   bonus: number;
   slip: Selection[];
-  bets: PlacedBet[];
-  txs: Tx[];
   slipOpen: boolean;
-};
-
-type Ctx = State & {
+  totalOdds: number;
   toggle: (s: Selection) => void;
   isPicked: (id: string) => boolean;
   clearSlip: () => void;
   remove: (id: string) => void;
   setSlipOpen: (v: boolean) => void;
-  placeBet: (stake: number) => { ok: boolean; message: string };
-  deposit: (amount: number) => void;
-  withdraw: (amount: number) => { ok: boolean; message: string };
-  totalOdds: number;
+  placeBet: (stake: number) => Promise<{ ok: boolean; message: string; betId?: string }>;
+  refresh: () => void;
+  signOut: () => Promise<void>;
 };
 
-const KEY = "vipbet-state-v1";
-const initial: State = {
-  balance: 12450,
-  bonus: 500,
-  slip: [],
-  bets: [],
-  txs: [{ id: "t0", createdAt: new Date().toISOString(), label: "Bono de bienvenida", amount: 500 }],
-  slipOpen: false,
-};
-
+const KEY = "vipbet-slip-v2";
 const AppCtx = createContext<Ctx | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<State>(initial);
+  const [slip, setSlip] = useState<Selection[]>([]);
+  const [slipOpen, setSlipOpen] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setState({ ...initial, ...JSON.parse(raw), slipOpen: false });
+      if (raw) setSlip(JSON.parse(raw) as Selection[]);
     } catch {
       /* ignore */
     }
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      setSession(s);
+      setAuthReady(true);
+    });
+    void supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setAuthReady(true);
+    });
+    return () => sub.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ ...state, slipOpen: false }));
+      localStorage.setItem(KEY, JSON.stringify(slip));
     } catch {
       /* ignore */
     }
-  }, [state]);
+  }, [slip]);
+
+  const user = session?.user ?? null;
+
+  const { data: profile } = useQuery({
+    queryKey: ["profile", user?.id],
+    enabled: !!user,
+    queryFn: () => getProfile(),
+    staleTime: 10_000,
+  });
 
   const toggle = useCallback((s: Selection) => {
-    setState((p) => {
-      const exists = p.slip.some((x) => x.id === s.id);
-      const withoutEvent = p.slip.filter((x) => x.eventId !== s.eventId);
-      return {
-        ...p,
-        slip: exists ? p.slip.filter((x) => x.id !== s.id) : [...withoutEvent, s],
-        slipOpen: exists ? p.slipOpen : true,
-      };
+    setSlip((p) => {
+      const exists = p.some((x) => x.id === s.id);
+      if (exists) return p.filter((x) => x.id !== s.id);
+      // one selection per market per event
+      return [...p.filter((x) => !(x.eventId === s.eventId && x.marketKey === s.marketKey)), s];
     });
+    setSlipOpen((open) => (slipHas(s) ? open : true));
   }, []);
 
-  const totalOdds = useMemo(
-    () => state.slip.reduce((acc, s) => acc * s.odds, 1),
-    [state.slip],
-  );
+  function slipHas(_s: Selection) {
+    return false;
+  }
+
+  const totalOdds = useMemo(() => slip.reduce((acc, s) => acc * s.odds, 1), [slip]);
+
+  const refresh = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: ["profile"] });
+    void queryClient.invalidateQueries({ queryKey: ["bets"] });
+    void queryClient.invalidateQueries({ queryKey: ["transactions"] });
+  }, [queryClient]);
 
   const value: Ctx = {
-    ...state,
+    user,
+    authReady,
+    balance: Number(profile?.balance ?? 0),
+    bonus: Number(profile?.bonus ?? 0),
+    slip,
+    slipOpen,
     totalOdds,
     toggle,
-    isPicked: (id) => state.slip.some((s) => s.id === id),
-    clearSlip: () => setState((p) => ({ ...p, slip: [], slipOpen: false })),
-    remove: (id) => setState((p) => ({ ...p, slip: p.slip.filter((s) => s.id !== id) })),
-    setSlipOpen: (v) => setState((p) => ({ ...p, slipOpen: v })),
-    placeBet: (stake) => {
-      if (state.slip.length === 0) return { ok: false, message: "Tu boleto está vacío" };
-      if (stake <= 0) return { ok: false, message: "Ingresa un monto válido" };
-      if (stake > state.balance) return { ok: false, message: "Saldo insuficiente" };
-      const bet: PlacedBet = {
-        id: `B${Date.now()}`,
-        createdAt: new Date().toISOString(),
-        stake,
-        totalOdds,
-        potential: stake * totalOdds,
-        status: "abierta",
-        selections: state.slip,
-      };
-      setState((p) => ({
-        ...p,
-        balance: p.balance - stake,
-        bets: [bet, ...p.bets],
-        txs: [
-          { id: bet.id, createdAt: bet.createdAt, label: "Apuesta realizada", amount: -stake },
-          ...p.txs,
-        ],
-        slip: [],
-        slipOpen: false,
-      }));
-      return { ok: true, message: "¡Apuesta realizada con éxito!" };
+    isPicked: (id) => slip.some((s) => s.id === id),
+    clearSlip: () => {
+      setSlip([]);
+      setSlipOpen(false);
     },
-    deposit: (amount) =>
-      setState((p) => ({
-        ...p,
-        balance: p.balance + amount,
-        txs: [
-          { id: `d${Date.now()}`, createdAt: new Date().toISOString(), label: "Depósito", amount },
-          ...p.txs,
-        ],
-      })),
-    withdraw: (amount) => {
-      if (amount > state.balance) return { ok: false, message: "Saldo insuficiente" };
-      setState((p) => ({
-        ...p,
-        balance: p.balance - amount,
-        txs: [
-          {
-            id: `w${Date.now()}`,
-            createdAt: new Date().toISOString(),
-            label: "Retiro",
-            amount: -amount,
+    remove: (id) => setSlip((p) => p.filter((s) => s.id !== id)),
+    setSlipOpen,
+    placeBet: async (stake) => {
+      if (!user) return { ok: false, message: "Inicia sesión para apostar" };
+      if (slip.length === 0) return { ok: false, message: "Tu boleto está vacío" };
+      try {
+        const res = await placeBetFn({
+          data: {
+            stake,
+            selections: slip.map((s) => ({
+              eventId: s.eventId,
+              sportKey: s.sportKey,
+              league: s.league,
+              match: s.match,
+              market: s.market,
+              marketKey: s.marketKey,
+              pick: s.pick,
+              point: s.point ?? null,
+              odds: s.odds,
+              commenceTime: s.commenceTime ?? null,
+            })),
           },
-          ...p.txs,
-        ],
-      }));
-      return { ok: true, message: "Retiro solicitado" };
+        });
+        setSlip([]);
+        setSlipOpen(false);
+        refresh();
+        return { ok: true, message: "¡Apuesta registrada!", betId: res.betId };
+      } catch (e) {
+        return { ok: false, message: e instanceof Error ? e.message : "No se pudo apostar" };
+      }
+    },
+    refresh,
+    signOut: async () => {
+      await supabase.auth.signOut();
+      queryClient.clear();
     },
   };
 
