@@ -91,12 +91,22 @@ export function BetSlip() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs text-muted-foreground">{s.league}</p>
                   <p className="truncate text-sm font-semibold">{s.match}</p>
-                  <p className="text-xs text-gold">
-                    {s.market}: {s.pick}
-                    {s.point !== null && s.point !== undefined ? ` ${s.point}` : ""}
-                  </p>
+                  {s.hidden ? (
+                    <p className="flex items-center gap-1 text-xs text-gold">
+                      <Lock className="size-3" /> {s.market}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-gold">
+                      {s.market}: {s.pick}
+                      {s.point !== null && s.point !== undefined ? ` ${s.point}` : ""}
+                    </p>
+                  )}
                 </div>
-                <span className="text-sm font-bold text-gold">{s.odds.toFixed(2)}</span>
+                {s.hidden ? (
+                  <Lock className="size-4 text-gold" />
+                ) : (
+                  <span className="text-sm font-bold text-gold">{s.odds.toFixed(2)}</span>
+                )}
                 <button aria-label="Quitar" onClick={() => remove(s.id)}>
                   <X className="size-4 text-muted-foreground" />
                 </button>
