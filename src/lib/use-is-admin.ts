@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export function useIsAdmin(userId?: string) {
   return useQuery({
-    queryKey: ["is-admin", userId],
+    queryKey: ["admin-role", userId],
     enabled: Boolean(userId),
     retry: 1,
     queryFn: async () => {
