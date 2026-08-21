@@ -91,8 +91,6 @@ export const activateInsurance = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-
-
 export const getMyBets = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -234,7 +232,6 @@ export const getMyWithdrawals = createServerFn({ method: "GET" })
     return data ?? [];
   });
 
-
 /** Pronósticos VIP publicados por el equipo; solo visibles para cuentas en mantenimiento. */
 export const getVipPicks = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -267,4 +264,3 @@ export const getVipPicks = createServerFn({ method: "GET" })
     );
     return picks.filter((p) => !playedGroups.has(p.group_id ?? p.id));
   });
-
