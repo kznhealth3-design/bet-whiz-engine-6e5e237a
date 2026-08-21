@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { Logo } from "@/components/vip/logo";
 import { cn } from "@/lib/utils";
 import { COUNTRIES, countryOf, MEMBERSHIP_PLANS, type PlanKey } from "@/lib/vip";
+import { registerConsent, sendVerificationCode } from "@/lib/auth.functions";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -15,14 +15,14 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Acceder a tu cuenta | VIPBET" },
+      { title: "Acceder a tu cuenta | APUESTAVIP" },
       {
         name: "description",
         content:
-          "Crea tu cuenta VIPBET o inicia sesión para apostar en simples y combinadas con seguimiento de resultados en tiempo real.",
+          "Crea tu cuenta APUESTAVIP o inicia sesión para apostar en simples y combinadas con seguimiento de resultados en tiempo real.",
       },
-      { property: "og:title", content: "Acceder | VIPBET" },
-      { property: "og:description", content: "Inicia sesión y empieza a apostar en VIPBET." },
+      { property: "og:title", content: "Acceder | APUESTAVIP" },
+      { property: "og:description", content: "Inicia sesión y empieza a apostar en APUESTAVIP." },
     ],
   }),
   component: AuthPage,
@@ -38,6 +38,7 @@ function AuthPage() {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPass, setShowPass] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [middleName, setMiddleName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -45,6 +46,7 @@ function AuthPage() {
   const [phone, setPhone] = useState("");
   const [country, setCountry] = useState("");
   const [plan, setPlan] = useState<PlanKey>("estandar");
+  const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const selectedCountry = countryOf(country);
@@ -61,8 +63,8 @@ function AuthPage() {
     try {
       if (mode === "signup") {
         if (!selectedCountry) throw new Error("Selecciona tu país");
-        const age =
-          (Date.now() - new Date(dob).getTime()) / (365.25 * 24 * 60 * 60 * 1000);
+        if (!terms) throw new Error("Debes aceptar los términos y condiciones");
+        const age = (Date.now() - new Date(dob).getTime()) / (365.25 * 24 * 60 * 60 * 1000);
         if (!(age >= 18)) throw new Error("Debes ser mayor de 18 años");
         const { error } = await supabase.auth.signUp({
           email,
@@ -83,15 +85,22 @@ function AuthPage() {
           },
         });
         if (error) throw error;
-        toast.success("Cuenta creada. ¡Bienvenido!");
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        toast.success("Sesión iniciada");
+        const { data } = await supabase.auth.getSession();
+        if (data.session) {
+          await registerConsent().catch(() => undefined);
+          await sendVerificationCode().catch(() => undefined);
+          toast.success("Cuenta creada. Te enviamos un código de verificación.");
+          void navigate({ to: "/verify" });
+          return;
+        }
+        toast.info("Revisa tu correo para continuar");
+        return;
       }
-      const { data } = await supabase.auth.getSession();
-      if (data.session) void navigate({ to: safePath(redirect) });
-      else toast.info("Revisa tu correo para confirmar la cuenta");
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      toast.success("Sesión iniciada");
+      void navigate({ to: safePath(redirect) });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "No se pudo completar");
     } finally {
@@ -99,16 +108,16 @@ function AuthPage() {
     }
   }
 
-  async function google() {
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) {
-      toast.error("No se pudo iniciar con Google");
+  async function forgot() {
+    if (!email) {
+      toast.error("Escribe tu correo primero");
       return;
     }
-    if (result.redirected) return;
-    void navigate({ to: safePath(redirect) });
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) toast.error("No se pudo enviar el correo");
+    else toast.success("Te enviamos un enlace para restablecer tu contraseña");
   }
 
   return (
@@ -211,7 +220,6 @@ function AuthPage() {
                       </span>
                       <span className="block text-[11px] text-muted-foreground">{p.tagline}</span>
                     </span>
-                    
                   </button>
                 ))}
               </div>
@@ -225,13 +233,63 @@ function AuthPage() {
           type="email"
           placeholder="tucorreo@email.com"
         />
-        <Input
-          label="Contraseña"
-          value={password}
-          onChange={setPassword}
-          type="password"
-          placeholder="••••••••"
-        />
+
+        <label className="block">
+          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            Contraseña
+          </span>
+          <div className="relative mt-1">
+            <input
+              type={showPass ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              placeholder="••••••••"
+              className="w-full rounded-md border border-border bg-elevated px-3 py-2.5 pr-10 text-sm outline-none focus:border-gold"
+            />
+            <button
+              type="button"
+              aria-label={showPass ? "Ocultar contraseña" : "Mostrar contraseña"}
+              onClick={() => setShowPass((s) => !s)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+            >
+              {showPass ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          </div>
+        </label>
+
+        {mode === "login" && (
+          <button
+            type="button"
+            onClick={forgot}
+            className="text-[11px] text-gold underline"
+          >
+            ¿Olvidaste tu contraseña?
+          </button>
+        )}
+
+        {mode === "signup" && (
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              checked={terms}
+              onChange={(e) => setTerms(e.target.checked)}
+              className="mt-0.5 size-4 accent-[var(--gold,#d4af37)]"
+            />
+            <span className="text-[11px] leading-relaxed text-muted-foreground">
+              Confirmo que soy mayor de 18 años y acepto los{" "}
+              <Link to="/terms" className="text-gold underline">
+                términos y condiciones
+              </Link>{" "}
+              y la{" "}
+              <Link to="/privacy" className="text-gold underline">
+                política de privacidad
+              </Link>
+              .
+            </span>
+          </label>
+        )}
+
         <button
           disabled={busy}
           className="gold-gradient flex w-full items-center justify-center gap-2 rounded-lg py-3 font-display text-sm font-bold text-primary-foreground disabled:opacity-60"
@@ -240,13 +298,6 @@ function AuthPage() {
           {mode === "login" ? "ENTRAR" : "CREAR CUENTA"}
         </button>
       </form>
-
-      <button
-        onClick={google}
-        className="mt-3 w-full rounded-lg border border-border bg-elevated py-3 text-sm font-semibold"
-      >
-        Continuar con Google
-      </button>
 
       <p className="mt-6 text-center text-[10px] text-muted-foreground">
         Juega con responsabilidad. Prohibido para menores de 18 años.
@@ -284,4 +335,3 @@ function Input({
     </label>
   );
 }
-

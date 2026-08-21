@@ -23,6 +23,7 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PromotionsRouteImport } from './routes/promotions'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ResponsibleRouteImport } from './routes/responsible'
 import { Route as SportsRouteImport } from './routes/sports'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -102,6 +103,11 @@ const PromotionsRoute = PromotionsRouteImport.update({
   path: '/promotions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResponsibleRoute = ResponsibleRouteImport.update({
   id: '/responsible',
   path: '/responsible',
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/responsible': typeof ResponsibleRoute
   '/sports': typeof SportsRoute
   '/terms': typeof TermsRoute
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/responsible': typeof ResponsibleRoute
   '/sports': typeof SportsRoute
   '/terms': typeof TermsRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/responsible': typeof ResponsibleRoute
   '/sports': typeof SportsRoute
   '/terms': typeof TermsRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/promotions'
+    | '/reset-password'
     | '/responsible'
     | '/sports'
     | '/terms'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/promotions'
+    | '/reset-password'
     | '/responsible'
     | '/sports'
     | '/terms'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/promotions'
+    | '/reset-password'
     | '/responsible'
     | '/sports'
     | '/terms'
@@ -306,6 +318,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   PromotionsRoute: typeof PromotionsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ResponsibleRoute: typeof ResponsibleRoute
   SportsRoute: typeof SportsRoute
   TermsRoute: typeof TermsRoute
@@ -416,6 +429,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PromotionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/responsible': {
       id: '/responsible'
       path: '/responsible'
@@ -490,6 +510,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   PromotionsRoute: PromotionsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ResponsibleRoute: ResponsibleRoute,
   SportsRoute: SportsRoute,
   TermsRoute: TermsRoute,
