@@ -132,6 +132,8 @@ function ProfilePage() {
     { label: "Ayuda y soporte", Icon: HelpCircle, onClick: () => setPanel("help") },
   ];
 
+  if (authReady && !user) return <GuestProfile />;
+
   return (
     <div className="px-3 pb-4 pt-3">
       <div className="surface-card flex items-center gap-3 rounded-xl p-4">
