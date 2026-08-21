@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BetsRouteImport } from './routes/bets'
 import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as InsuranceRouteImport } from './routes/insurance'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as MembershipRouteImport } from './routes/membership'
@@ -52,6 +53,11 @@ const BetsRoute = BetsRouteImport.update({
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InsuranceRoute = InsuranceRouteImport.update({
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
   '/cookies': typeof CookiesRoute
+  '/help': typeof HelpRoute
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
   '/cookies': typeof CookiesRoute
+  '/help': typeof HelpRoute
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
   '/cookies': typeof CookiesRoute
+  '/help': typeof HelpRoute
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bets'
     | '/cookies'
+    | '/help'
     | '/insurance'
     | '/live'
     | '/membership'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bets'
     | '/cookies'
+    | '/help'
     | '/insurance'
     | '/live'
     | '/membership'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bets'
     | '/cookies'
+    | '/help'
     | '/insurance'
     | '/live'
     | '/membership'
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BetsRoute: typeof BetsRoute
   CookiesRoute: typeof CookiesRoute
+  HelpRoute: typeof HelpRoute
   InsuranceRoute: typeof InsuranceRoute
   LiveRoute: typeof LiveRoute
   MembershipRoute: typeof MembershipRoute
@@ -312,6 +325,13 @@ declare module '@tanstack/react-router' {
       path: '/cookies'
       fullPath: '/cookies'
       preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/insurance': {
@@ -421,6 +441,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BetsRoute: BetsRoute,
   CookiesRoute: CookiesRoute,
+  HelpRoute: HelpRoute,
   InsuranceRoute: InsuranceRoute,
   LiveRoute: LiveRoute,
   MembershipRoute: MembershipRoute,
