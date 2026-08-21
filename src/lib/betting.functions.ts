@@ -36,6 +36,13 @@ export const activateMembership = createServerFn({ method: "POST" })
       ...(data.plan ? { _plan: data.plan } : {}),
     });
     if (error) throw new Error(error.message);
+    const { notifyUser } = await import("./email.server");
+    await notifyUser(context.userId, {
+      title: "Membresía VIP activada",
+      body: "Tu membresía está activa. Ya tienes acceso a los pronósticos VIP.",
+      kind: "membresia",
+      html: `<p>¡Listo! Tu <b>membresía VIP</b> quedó activada.</p><p>Ya puedes recibir los pronósticos del equipo VIP y entrar al grupo privado de Telegram.</p>`,
+    });
     return { ok: true };
   });
 
@@ -44,8 +51,16 @@ export const activateInsurance = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { error } = await context.supabase.rpc("activate_insurance");
     if (error) throw new Error(error.message);
+    const { notifyUser } = await import("./email.server");
+    await notifyUser(context.userId, {
+      title: "Seguro de apuestas activado",
+      body: "Tu seguro está activo por 1 año con reembolso de hasta 5.000 USD.",
+      kind: "seguro",
+      html: `<p>Tu <b>seguro de apuestas</b> quedó activado por 12 meses.</p><p>Reembolsamos tus apuestas perdidas hasta un total de <b>5.000 USD</b>.</p>`,
+    });
     return { ok: true };
   });
+
 
 
 export const getMyBets = createServerFn({ method: "GET" })
