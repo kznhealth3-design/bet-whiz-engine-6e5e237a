@@ -61,7 +61,7 @@ export function seasonFor(sport: string): string {
   const now = new Date();
   const y = now.getUTCFullYear();
   const m = now.getUTCMonth() + 1;
-  if (sport === "basketball") {
+  if (["basketball", "hockey", "volleyball", "handball", "rugby"].includes(sport)) {
     const start = m >= 8 ? y : y - 1;
     return `${start}-${start + 1}`;
   }
