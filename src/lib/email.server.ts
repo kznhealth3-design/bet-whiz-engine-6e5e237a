@@ -45,14 +45,15 @@ export async function sendEmail(to: string, subject: string, title: string, body
         subject,
         html: layout(title, bodyHtml),
         text: `${title}\n\n${toText(bodyHtml)}\n\n${BRAND} · ${BRAND_DOMAIN}`,
-        // Cabeceras transaccionales: evitan la pestaña "Promociones" de Gmail.
+        // Solo cabeceras transaccionales: List-Unsubscribe marcaría el correo como boletín
+        // y Gmail lo enviaría a "Promociones".
         headers: {
           "X-Entity-Ref-ID": crypto.randomUUID(),
-          "X-Priority": "1",
           "Auto-Submitted": "auto-generated",
-          "List-Unsubscribe": `<mailto:soporte@${BRAND_DOMAIN}?subject=unsubscribe>`,
-          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          Precedence: "normal",
+          "Content-Language": "es",
         },
+
       }),
     });
     if (!res.ok) {
