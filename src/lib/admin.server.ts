@@ -46,18 +46,18 @@ export async function listAdminProfiles() {
         id: user.id,
         email: user.email ?? null,
         display_name:
-          [metadata.first_name, metadata.last_name].filter(Boolean).join(" ") ||
-          metadata.display_name ||
+          [metadata["first_name"], metadata["last_name"]].filter(Boolean).join(" ") ||
+          metadata["display_name"] ||
           user.email?.split("@")[0] ||
           "Usuario",
-        first_name: metadata.first_name ?? null,
-        middle_name: metadata.middle_name ?? null,
-        last_name: metadata.last_name ?? null,
-        phone: metadata.phone ?? null,
-        date_of_birth: metadata.date_of_birth || null,
-        country: metadata.country ?? null,
-        currency: metadata.currency || "USD",
-        membership_plan: metadata.membership_plan || "estandar",
+        first_name: metadata["first_name"] ?? null,
+        middle_name: metadata["middle_name"] ?? null,
+        last_name: metadata["last_name"] ?? null,
+        phone: metadata["phone"] ?? null,
+        date_of_birth: metadata["date_of_birth"] || null,
+        country: metadata["country"] ?? null,
+        currency: metadata["currency"] || "USD",
+        membership_plan: metadata["membership_plan"] || "estandar",
       };
     });
 
