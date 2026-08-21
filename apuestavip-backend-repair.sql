@@ -341,6 +341,41 @@ DECLARE _uid uuid:=auth.uid(); _bal numeric; _odds numeric:=1; _bet_id uuid; _se
   INSERT INTO public.wallet_transactions(user_id,label,amount) VALUES(_uid,'Apuesta '||_count||' selección(es)',-_stake); RETURN _bet_id;
 END $$;
 
+CREATE OR REPLACE FUNCTION public.wallet_move(_amount numeric,_kind text)
+RETURNS numeric LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE _uid uuid:=auth.uid(); _bal numeric; BEGIN
+  IF _uid IS NULL THEN RAISE EXCEPTION 'No autenticado'; END IF; IF _amount IS NULL OR _amount<=0 THEN RAISE EXCEPTION 'Monto inválido'; END IF;
+  SELECT balance INTO _bal FROM public.profiles WHERE id=_uid FOR UPDATE; IF _bal IS NULL THEN RAISE EXCEPTION 'Perfil no encontrado'; END IF;
+  IF _kind='retiro' THEN IF _bal<_amount THEN RAISE EXCEPTION 'Saldo insuficiente'; END IF; UPDATE public.profiles SET balance=balance-_amount WHERE id=_uid RETURNING balance INTO _bal; INSERT INTO public.wallet_transactions(user_id,label,amount) VALUES(_uid,'Retiro',-_amount);
+  ELSE UPDATE public.profiles SET balance=balance+_amount WHERE id=_uid RETURNING balance INTO _bal; INSERT INTO public.wallet_transactions(user_id,label,amount) VALUES(_uid,'Depósito',_amount); END IF;
+  RETURN _bal;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.request_withdrawal(_amount numeric,_amount_usd numeric,_bank text,_account text,_holder text,_doc text,_vat text)
+RETURNS public.withdrawal_requests LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE _p public.profiles; _r public.withdrawal_requests; BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'No autenticado'; END IF; IF _amount IS NULL OR _amount<=0 THEN RAISE EXCEPTION 'Monto inválido'; END IF;
+  IF _amount_usd IS NULL OR _amount_usd<3000 THEN RAISE EXCEPTION 'El retiro mínimo es 3000 USD'; END IF;
+  IF COALESCE(trim(_bank),'')='' OR COALESCE(trim(_account),'')='' THEN RAISE EXCEPTION 'Completa los datos bancarios'; END IF;
+  SELECT * INTO _p FROM public.profiles WHERE id=auth.uid() FOR UPDATE; IF _p.id IS NULL THEN RAISE EXCEPTION 'Perfil no encontrado'; END IF;
+  IF COALESCE(trim(_p.vat_code),'')='' OR upper(trim(COALESCE(_vat,'')))<>upper(trim(_p.vat_code)) THEN RAISE EXCEPTION 'Código VAT incorrecto'; END IF;
+  IF _p.balance<_amount THEN RAISE EXCEPTION 'Saldo insuficiente'; END IF;
+  UPDATE public.profiles SET balance=balance-_amount WHERE id=_p.id;
+  INSERT INTO public.wallet_transactions(user_id,label,amount) VALUES(_p.id,'Retiro solicitado ('||_bank||')',-_amount);
+  INSERT INTO public.withdrawal_requests(user_id,amount,amount_usd,bank,account_number,account_holder,doc_id) VALUES(_p.id,_amount,_amount_usd,_bank,_account,COALESCE(NULLIF(trim(_holder),''),COALESCE(_p.first_name,'')||' '||COALESCE(_p.last_name,'')),NULLIF(trim(_doc),'')) RETURNING * INTO _r;
+  RETURN _r;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.admin_decide_withdrawal(_id uuid,_approve boolean)
+RETURNS public.withdrawal_requests LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE _r public.withdrawal_requests; BEGIN
+  IF NOT public.has_role(auth.uid(),'admin'::public.app_role) THEN RAISE EXCEPTION 'No autorizado'; END IF;
+  SELECT * INTO _r FROM public.withdrawal_requests WHERE id=_id FOR UPDATE; IF _r.id IS NULL THEN RAISE EXCEPTION 'Solicitud no encontrada'; END IF; IF _r.status<>'pendiente' THEN RETURN _r; END IF;
+  IF _approve THEN UPDATE public.withdrawal_requests SET status='pagada',decided_by=auth.uid(),decided_at=now() WHERE id=_id RETURNING * INTO _r;
+  ELSE UPDATE public.profiles SET balance=balance+_r.amount WHERE id=_r.user_id; INSERT INTO public.wallet_transactions(user_id,label,amount) VALUES(_r.user_id,'Retiro rechazado (reembolso)',_r.amount); UPDATE public.withdrawal_requests SET status='cancelada',decided_by=auth.uid(),decided_at=now() WHERE id=_id RETURNING * INTO _r; END IF;
+  RETURN _r;
+END $$;
+
 REVOKE ALL ON FUNCTION public.has_role(uuid,public.app_role) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.activate_membership(text) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.activate_insurance() FROM PUBLIC,anon;
@@ -350,6 +385,9 @@ REVOKE ALL ON FUNCTION public.admin_set_vip_maintenance(uuid,boolean) FROM PUBLI
 REVOKE ALL ON FUNCTION public.admin_activate_membership(uuid,text) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.admin_set_vat(uuid,text) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.place_bet(numeric,jsonb) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.wallet_move(numeric,text) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.request_withdrawal(numeric,numeric,text,text,text,text,text) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.admin_decide_withdrawal(uuid,boolean) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.expire_deposits() FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.has_role(uuid,public.app_role) TO authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.activate_membership(text) TO authenticated;
@@ -360,6 +398,9 @@ GRANT EXECUTE ON FUNCTION public.admin_set_vip_maintenance(uuid,boolean) TO auth
 GRANT EXECUTE ON FUNCTION public.admin_activate_membership(uuid,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_set_vat(uuid,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.place_bet(numeric,jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.wallet_move(numeric,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.request_withdrawal(numeric,numeric,text,text,text,text,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_decide_withdrawal(uuid,boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.expire_deposits() TO service_role;
 
 -- Ensure the known administrator role exists (the account must already be registered).
