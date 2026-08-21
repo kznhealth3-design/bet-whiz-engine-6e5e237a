@@ -39,6 +39,8 @@
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-live: var(--live);
+  --color-sky: var(--sky);
+  --color-sky-foreground: var(--sky-foreground);
   --color-cashout: var(--cashout);
   --color-pending: var(--pending);
   --color-border: var(--border);
