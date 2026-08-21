@@ -159,7 +159,7 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
                 bet.status === "ganada"
                   ? "text-success"
                   : bet.status === "perdida"
-                    ? undefined
+                    ? ""
                     : "text-foreground"
               }
             />
