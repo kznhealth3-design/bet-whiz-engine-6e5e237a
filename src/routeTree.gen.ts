@@ -23,6 +23,7 @@ import { Route as SportsRouteImport } from './routes/sports'
 import { Route as VipMaintenanceRouteImport } from './routes/vip-maintenance'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as TicketIdRouteImport } from './routes/ticket.$id'
+import { Route as ApiPublicWarmFeedRouteImport } from './routes/api/public/warm-feed'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -94,6 +95,11 @@ const TicketIdRoute = TicketIdRouteImport.update({
   path: '/ticket/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWarmFeedRoute = ApiPublicWarmFeedRouteImport.update({
+  id: '/api/public/warm-feed',
+  path: '/api/public/warm-feed',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
+  '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
+  '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
+  '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
+    | '/api/public/warm-feed'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
+    | '/api/public/warm-feed'
   id:
     | '__root__'
     | '/'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
+    | '/api/public/warm-feed'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -210,6 +222,7 @@ export interface RootRouteChildren {
   VipMaintenanceRoute: typeof VipMaintenanceRoute
   WalletRoute: typeof WalletRoute
   TicketIdRoute: typeof TicketIdRoute
+  ApiPublicWarmFeedRoute: typeof ApiPublicWarmFeedRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -312,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TicketIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/warm-feed': {
+      id: '/api/public/warm-feed'
+      path: '/api/public/warm-feed'
+      fullPath: '/api/public/warm-feed'
+      preLoaderRoute: typeof ApiPublicWarmFeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -330,6 +350,7 @@ const rootRouteChildren: RootRouteChildren = {
   VipMaintenanceRoute: VipMaintenanceRoute,
   WalletRoute: WalletRoute,
   TicketIdRoute: TicketIdRoute,
+  ApiPublicWarmFeedRoute: ApiPublicWarmFeedRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

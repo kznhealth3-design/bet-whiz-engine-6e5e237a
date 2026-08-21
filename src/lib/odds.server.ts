@@ -352,22 +352,28 @@ function toEvent(raw: RawFixture, sport: string): ScoreEvent {
 
 /**
  * Free API-Football plans only allow date-based queries, so we pull whole days
- * (all leagues at once) and filter locally. One request feeds every league.
+ * (all leagues at once) and filter locally. Today is always fetched; the next
+ * days are only requested when the provider still reports available credit.
  */
-function dayList(days: number) {
-  return Array.from({ length: days }, (_, i) =>
-    new Date(Date.now() + i * 864e5).toISOString().slice(0, 10),
-  );
+function dayList() {
+  const days = [new Date().toISOString().slice(0, 10)];
+  const remaining = apiState.remaining;
+  const hasCredit = apiState.ok && (remaining === null || remaining > 20);
+  if (hasCredit) days.push(new Date(Date.now() + 864e5).toISOString().slice(0, 10));
+  if (apiState.ok && remaining !== null && remaining > 60)
+    days.push(new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10));
+  return days;
 }
 
 async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
   return cached(`fx:${sport}:${new Date().toISOString().slice(0, 10)}`, async () => {
     const path = sport === "football" ? "fixtures" : "games";
-    const days = dayList(2);
-    const lists = await Promise.all(
-      days.map((d) => apiGet<RawFixture>(sport, `${path}?date=${d}`)),
-    );
-    if (sport === "football") {
+    const lists: RawFixture[][] = [];
+    // Today first so the app always has games even when the quota is tight.
+    for (const d of dayList()) {
+      lists.push(await apiGet<RawFixture>(sport, `${path}?date=${d}`));
+    }
+    if (sport === "football" && apiState.ok) {
       lists.push(await apiGet<RawFixture>(sport, "fixtures?live=all"));
     }
     const map = new Map<string, ScoreEvent>();
@@ -379,6 +385,7 @@ async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
     return [...map.values()];
   });
 }
+
 
 function toNormalized(f: ScoreEvent, row: RawOdds | undefined): NormalizedEvent {
   const markets = row ? marketsFromOdds(row, f.home, f.away) : {};
@@ -426,11 +433,12 @@ async function enrich(list: ScoreEvent[], cap = 10): Promise<NormalizedEvent[]> 
     const [sport, id] = f.id.split(":");
     if (sport && id) requestOdds(sport, id);
   }
-  // Give the queue a short window to deliver before responding.
-  const deadline = Date.now() + 9000;
+  // Respond fast: whatever the queue has not delivered arrives on the next poll.
+  const deadline = Date.now() + 3500;
   while (Date.now() < deadline && oddsInFlight.size > 0) {
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 250));
   }
+
   return list.map((f) => toNormalized(f, oddsReady.get(f.id)));
 }
 
