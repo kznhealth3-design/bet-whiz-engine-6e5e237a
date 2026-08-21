@@ -27,7 +27,7 @@ export function BottomNav() {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <div className="mx-auto flex max-w-lg items-center justify-between px-2 py-2">
+      <div className="app-shell flex items-center justify-between px-2 py-2">
         {ITEMS.map(({ to, label, Icon }) => (
           <Link
             key={to}
