@@ -112,11 +112,11 @@
   );
   --gradient-surface: linear-gradient(
     160deg,
-    oklch(0.2 0.008 90) 0%,
-    oklch(0.145 0.005 90) 100%
+    oklch(0.3 0.009 90) 0%,
+    oklch(0.24 0.007 90) 100%
   );
   --shadow-gold: 0 10px 30px -12px oklch(0.82 0.16 85 / 0.45);
-  --shadow-card: 0 8px 24px -14px oklch(0 0 0 / 0.9);
+  --shadow-card: 0 8px 24px -14px oklch(0 0 0 / 0.6);
 }
 
 .dark {
