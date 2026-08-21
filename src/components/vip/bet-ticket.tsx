@@ -1,0 +1,177 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { Minus, Plus, Printer, Share2, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { toast } from "sonner";
+import { money } from "@/lib/sports";
+import { isVipMarket } from "@/lib/markets";
+import { cn } from "@/lib/utils";
+
+type Selection = {
+  id: string;
+  league: string | null;
+  match_name: string;
+  market: string;
+  pick: string;
+  point: number | null;
+  odds: number | string;
+  result: string;
+  score_summary?: string | null;
+  commence_time?: string | null;
+};
+
+export type TicketBet = {
+  id: string;
+  code: string;
+  created_at: string;
+  status: string;
+  bet_type: string;
+  stake: number | string;
+  total_odds: number | string;
+  potential: number | string;
+  payout: number | string;
+  bet_selections: Selection[];
+};
+
+export const STATUS_UI: Record<
+  string,
+  { label: string; bar: string; text: string; Icon: typeof Clock }
+> = {
+  abierta: {
+    label: "EN JUEGO",
+    bar: "bg-pending text-background",
+    text: "text-pending",
+    Icon: Clock,
+  },
+  ganada: {
+    label: "GANADO",
+    bar: "bg-success text-success-foreground",
+    text: "text-success",
+    Icon: CheckCircle2,
+  },
+  perdida: { label: "PERDIDO", bar: "bg-live text-white", text: "text-live", Icon: XCircle },
+  cashout: {
+    label: "CASH OUT",
+    bar: "bg-cashout text-white",
+    text: "text-cashout",
+    Icon: CheckCircle2,
+  },
+  anulada: {
+    label: "ANULADO",
+    bar: "bg-muted text-muted-foreground",
+    text: "text-muted-foreground",
+    Icon: XCircle,
+  },
+};
+
+const dt = (iso: string) =>
+  new Date(iso).toLocaleString("es", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const st = STATUS_UI[bet.status] ?? STATUS_UI.abierta!;
+  const isMulti = bet.bet_selections.length > 1;
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className={cn("flex w-full items-center justify-between px-4 py-3", st.bar)}
+      >
+        <span className="flex items-center gap-2 font-display text-base font-bold">
+          {open ? <Minus className="size-4" /> : <Plus className="size-4" />}
+          {isMulti ? "Múltiple" : "Simple"}
+        </span>
+        <span className="text-xs font-bold tracking-wide">{st.label}</span>
+      </button>
+
+      {open && (
+        <div className="animate-fade-in">
+          <div className="space-y-1.5 bg-card p-1.5">
+            {bet.bet_selections.map((s) => {
+              const masked = isVipMarket(s.market) && s.result === "abierta";
+              const leg = STATUS_UI[s.result] ?? STATUS_UI.abierta!;
+              return (
+                <div key={s.id} className="rounded-lg bg-elevated p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className={cn("flex items-center gap-1.5 font-semibold", leg.text)}>
+                      {masked ? s.market : `${s.pick}${s.point !== null ? ` ${s.point}` : ""}`}
+                      <leg.Icon className={cn("size-4", leg.text)} />
+                    </p>
+                    <span className="text-base font-bold">
+                      {masked ? "—" : Number(s.odds).toFixed(2)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{s.market}</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-sm font-semibold">{s.match_name}</p>
+                    <span className="whitespace-nowrap text-sm font-bold">
+                      {s.score_summary ?? "-:-"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    {s.league}
+                    {s.commence_time ? ` · ${dt(s.commence_time)}` : ""}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="space-y-1 border-t border-border px-4 py-3 text-sm">
+            <Row
+              label="Cuota total"
+              value={
+                bet.status === "abierta" &&
+                bet.bet_selections.some((s) => isVipMarket(s.market))
+                  ? "Oculta"
+                  : Number(bet.total_odds).toFixed(2)
+              }
+            />
+            <Row label="Valor total" value={money(Number(bet.stake))} />
+            <Row
+              label={bet.status === "ganada" ? "Pagado" : "Ganancia potencial"}
+              value={money(Number(bet.status === "ganada" ? bet.payout : bet.potential))}
+              accent={st.text}
+            />
+          </div>
+
+          <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-[11px] text-muted-foreground">
+            <span>
+              {dt(bet.created_at)} · ID: {bet.code}
+            </span>
+            <span className="flex items-center gap-3">
+              <button
+                aria-label="Compartir boleto"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(
+                    `${window.location.origin}/ticket/${bet.id}`,
+                  );
+                  toast.success("Enlace del boleto copiado");
+                }}
+              >
+                <Share2 className="size-4" />
+              </button>
+              <Link to="/ticket/$id" params={{ id: bet.id }} aria-label="Ver boleto completo">
+                <Printer className="size-4" />
+              </Link>
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Row({ label, value, accent }: { label: string; value: string; accent?: string }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-muted-foreground">{label}</span>
+      <span className={cn("font-bold", accent)}>{value}</span>
+    </div>
+  );
+}
