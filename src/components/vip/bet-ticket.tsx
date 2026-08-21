@@ -42,6 +42,12 @@ export const STATUS_UI: Record<
     text: "text-pending",
     Icon: Clock,
   },
+  pre: {
+    label: "POR INICIAR",
+    bar: "bg-sky text-sky-foreground",
+    text: "text-sky",
+    Icon: Clock,
+  },
   ganada: {
     label: "GANADO",
     bar: "bg-success text-success-foreground",
