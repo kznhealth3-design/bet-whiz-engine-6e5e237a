@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SPORTS, type Sport } from "@/lib/sports";
 import { getOddsMulti } from "@/lib/odds.functions";
 import { EventCard } from "@/components/vip/event-card";
+import { EventSearch } from "@/components/vip/event-search";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/sports")({

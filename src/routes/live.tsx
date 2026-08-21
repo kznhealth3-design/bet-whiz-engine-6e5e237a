@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getOddsMulti, getLiveScoresMulti } from "@/lib/odds.functions";
 import { SPORTS } from "@/lib/sports";
 import { EventCard } from "@/components/vip/event-card";
 import { ApiBanner } from "@/components/vip/api-banner";
+import { EventSearch } from "@/components/vip/event-search";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/live")({
