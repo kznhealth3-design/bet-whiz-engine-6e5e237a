@@ -4,6 +4,7 @@ import { ArrowLeft, BadgeCheck, Check, Crown, Lock, Send, Sparkles, Trophy } fro
 import { toast } from "sonner";
 import { activateMembership } from "@/lib/betting.functions";
 import { MEMBERSHIP_PLANS, TELEGRAM_VIP_URL, type PlanKey } from "@/lib/vip";
+import { InsufficientFundsDialog } from "@/components/vip/insufficient-funds-dialog";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,7 @@ const REASONS = [
 function MembershipPage() {
   const { membershipActive, membershipExpiresAt, balance, refresh, user, plan } = useApp();
   const [busy, setBusy] = useState(false);
+  const [noFunds, setNoFunds] = useState(false);
   const [selected, setSelected] = useState<PlanKey>(plan.key);
   const navigate = useNavigate();
   const chosen = MEMBERSHIP_PLANS.find((p) => p.key === selected) ?? MEMBERSHIP_PLANS[0]!;
@@ -64,13 +66,19 @@ function MembershipPage() {
       void navigate({ to: "/auth", search: { redirect: "/membership" } });
       return;
     }
+    if (balance < chosen.price) {
+      setNoFunds(true);
+      return;
+    }
     setBusy(true);
     try {
       await activateMembership({ data: { plan: selected } });
       refresh();
       toast.success("¡Membresía VIP activada!");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "No se pudo activar la membresía");
+      const msg = e instanceof Error ? e.message : "No se pudo activar la membresía";
+      if (/saldo|insuficien|funds/i.test(msg)) setNoFunds(true);
+      else toast.error(msg);
     } finally {
       setBusy(false);
     }
@@ -219,6 +227,14 @@ function MembershipPage() {
           Se descuenta de tu saldo disponible ({money(balance)}). Puedes recargar en Billetera.
         </p>
       </div>
+
+      <InsufficientFundsDialog
+        open={noFunds}
+        onOpenChange={setNoFunds}
+        concept={`la membresía ${chosen.label}`}
+        price={chosen.price}
+        balance={balance}
+      />
     </div>
   );
 }
