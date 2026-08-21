@@ -35,12 +35,7 @@ import { getOddsMulti } from "@/lib/odds.functions";
 import type { NormalizedEvent, Outcome } from "@/lib/odds.server";
 import { ALL_LEAGUE_KEYS } from "@/lib/sports";
 import { marketName, orderOutcomes, outcomeLabel } from "@/lib/markets";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useApp } from "@/lib/store";
 import { MEMBERSHIP_PLANS } from "@/lib/vip";
 import { cn } from "@/lib/utils";
@@ -141,7 +136,6 @@ function AdminPage() {
       {tab === "users" && <Users onOpen={setOpenUser} />}
       {tab === "picks" && <Picks />}
 
-
       <UserDialog userId={openUser} onClose={() => setOpenUser(null)} />
     </div>
   );
@@ -241,8 +235,11 @@ function Withdrawals() {
 }
 
 function Deposits() {
-
-  const { data: rows = [], refetch, isLoading } = useQuery({
+  const {
+    data: rows = [],
+    refetch,
+    isLoading,
+  } = useQuery({
     queryKey: ["admin-deposits"],
     queryFn: () => adminListDeposits(),
     refetchInterval: 30_000,
@@ -311,9 +308,7 @@ function Deposits() {
                 <input
                   type="number"
                   defaultValue={Number(r.amount)}
-                  onChange={(e) =>
-                    setAmounts((p) => ({ ...p, [r.id]: Number(e.target.value) }))
-                  }
+                  onChange={(e) => setAmounts((p) => ({ ...p, [r.id]: Number(e.target.value) }))}
                   className="w-24 rounded-md border border-border bg-elevated px-2 py-2 text-sm outline-none focus:border-gold"
                 />
                 <button
@@ -341,7 +336,11 @@ function Deposits() {
 
 function Users({ onOpen }: { onOpen: (id: string) => void }) {
   const [filter, setFilter] = useState<"todos" | "activos" | "pendientes">("todos");
-  const { data: rows = [], isLoading } = useQuery({
+  const {
+    data: rows = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["admin-users"],
     queryFn: () => adminListUsers(),
   });
@@ -351,6 +350,13 @@ function Users({ onOpen }: { onOpen: (id: string) => void }) {
       <div className="flex justify-center py-10">
         <Loader2 className="size-5 animate-spin text-gold" />
       </div>
+    );
+
+  if (error)
+    return (
+      <p className="surface-card mt-3 rounded-xl px-3 py-8 text-center text-sm text-live">
+        {error instanceof Error ? error.message : "No se pudieron cargar los usuarios."}
+      </p>
     );
 
   const isActive = (u: { membership_status: string; membership_expires_at: string | null }) =>
@@ -373,7 +379,11 @@ function Users({ onOpen }: { onOpen: (id: string) => void }) {
               filter === f ? "border-gold text-gold" : "text-muted-foreground",
             )}
           >
-            {f} ({f === "todos" ? rows.length : rows.filter((u) => (f === "activos" ? isActive(u) : !isActive(u))).length})
+            {f} (
+            {f === "todos"
+              ? rows.length
+              : rows.filter((u) => (f === "activos" ? isActive(u) : !isActive(u))).length}
+            )
           </button>
         ))}
       </div>
@@ -390,7 +400,9 @@ function Users({ onOpen }: { onOpen: (id: string) => void }) {
           >
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">
-                {[u.first_name, u.last_name].filter(Boolean).join(" ") || u.display_name || "Usuario"}
+                {[u.first_name, u.last_name].filter(Boolean).join(" ") ||
+                  u.display_name ||
+                  "Usuario"}
               </p>
               <p className="truncate text-[11px] text-muted-foreground">{u.email ?? u.id}</p>
               <div className="mt-1 flex flex-wrap gap-1">
@@ -428,7 +440,11 @@ function StatusPill({ ok, label }: { ok: boolean; label: string }) {
 type Leg = PickLegInput & { key: string };
 
 function Picks() {
-  const { data: rows = [], refetch, isLoading } = useQuery({
+  const {
+    data: rows = [],
+    refetch,
+    isLoading,
+  } = useQuery({
     queryKey: ["admin-picks"],
     queryFn: () => adminListPicks(),
   });
@@ -448,9 +464,7 @@ function Picks() {
   const term = q.trim().toLowerCase();
   const results = term
     ? events
-        .filter((e) =>
-          `${e.home} ${e.away} ${e.league}`.toLowerCase().includes(term),
-        )
+        .filter((e) => `${e.home} ${e.away} ${e.league}`.toLowerCase().includes(term))
         .slice(0, 12)
     : [];
 
@@ -556,9 +570,7 @@ function Picks() {
                       {e.home} vs {e.away}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[10px] text-gold">
-                    {entries.length} mercados
-                  </span>
+                  <span className="shrink-0 text-[10px] text-gold">{entries.length} mercados</span>
                 </button>
                 {open && (
                   <div className="space-y-2 border-t border-border px-3 py-2">
@@ -606,7 +618,9 @@ function Picks() {
             <div className="border-b border-border px-3 py-3 text-center">
               <Ticket className="mx-auto size-8 text-gold" />
               <p className="mt-1 font-display text-base font-bold text-gold">BOLETO VIP</p>
-              <p className="text-[11px] text-muted-foreground">Vista previa como la verá el boleto del usuario</p>
+              <p className="text-[11px] text-muted-foreground">
+                Vista previa como la verá el boleto del usuario
+              </p>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                 <div>
                   <p className="text-[10px] uppercase text-muted-foreground">Tipo</p>
@@ -668,9 +682,7 @@ function Picks() {
             />
           </label>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              Nota
-            </span>
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Nota</span>
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -694,7 +706,10 @@ function Picks() {
         const groupId = (head as { group_id?: string }).group_id ?? head.id;
         const odds = g.reduce((a, r) => a * Number(r.odds), 1);
         return (
-          <div key={groupId} className="surface-card overflow-hidden rounded-xl border border-gold/40">
+          <div
+            key={groupId}
+            className="surface-card overflow-hidden rounded-xl border border-gold/40"
+          >
             <div className="flex items-start justify-between gap-2 border-b border-border px-3 py-2">
               <div className="min-w-0">
                 <p className="font-display text-sm font-bold text-gold">
@@ -758,7 +773,6 @@ function Picks() {
     </div>
   );
 }
-
 
 function UserDialog({ userId, onClose }: { userId: string | null; onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -850,7 +864,6 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
             </div>
 
             <VatSetter userId={p.id} current={p.vat_code ?? ""} onSaved={() => void refetch()} />
-
 
             <div className="flex flex-wrap gap-1">
               <StatusPill
@@ -1003,7 +1016,6 @@ function VatSetter({
 }
 
 function Row({ label, value }: { label: string; value: string }) {
-
   return (
     <div className="rounded-lg border border-border bg-elevated px-2 py-1.5">
       <p className="text-[9px] uppercase tracking-wider text-muted-foreground">{label}</p>

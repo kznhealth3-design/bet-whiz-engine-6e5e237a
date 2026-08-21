@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertAdmin, expirePending, listAdminProfiles } from "./admin.server";
 
 export const amIAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -11,30 +12,12 @@ export const amIAdmin = createServerFn({ method: "GET" })
     return { isAdmin: data === true };
   });
 
-async function assertAdmin(context: { supabase: any; userId: string }) {
-  const { data } = await context.supabase.rpc("has_role", {
-    _user_id: context.userId,
-    _role: "admin",
-  });
-  if (data !== true) throw new Error("No autorizado");
-}
-
-async function expirePending() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  await supabaseAdmin.rpc("expire_deposits");
-}
-
 export const adminListUsers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
     await expirePending();
-    const { data, error } = await context.supabase
-      .from("profiles")
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (error) throw new Error(error.message);
-    return data ?? [];
+    return listAdminProfiles();
   });
 
 export const adminGetUser = createServerFn({ method: "GET" })
@@ -93,19 +76,22 @@ export const adminDecideDeposit = createServerFn({ method: "POST" })
       .maybeSingle();
     if (row) {
       const { notifyUser } = await import("./email.server");
-      await notifyUser(row.user_id, data.approve
-        ? {
-            title: "Depósito aprobado",
-            body: `Tu depósito de ${row.amount} fue acreditado en tu saldo.`,
-            kind: "deposito",
-            html: `<p>Confirmamos tu depósito de <b>${row.amount}</b>. Ya está disponible en tu saldo.</p>`,
-          }
-        : {
-            title: "Depósito cancelado",
-            body: `Tu solicitud de depósito de ${row.amount} fue cancelada.`,
-            kind: "deposito",
-            html: `<p>Tu solicitud de depósito de <b>${row.amount}</b> fue cancelada.</p><p>Si crees que es un error, contacta con soporte.</p>`,
-          });
+      await notifyUser(
+        row.user_id,
+        data.approve
+          ? {
+              title: "Depósito aprobado",
+              body: `Tu depósito de ${row.amount} fue acreditado en tu saldo.`,
+              kind: "deposito",
+              html: `<p>Confirmamos tu depósito de <b>${row.amount}</b>. Ya está disponible en tu saldo.</p>`,
+            }
+          : {
+              title: "Depósito cancelado",
+              body: `Tu solicitud de depósito de ${row.amount} fue cancelada.`,
+              kind: "deposito",
+              html: `<p>Tu solicitud de depósito de <b>${row.amount}</b> fue cancelada.</p><p>Si crees que es un error, contacta con soporte.</p>`,
+            },
+      );
     }
     return { ok: true };
   });
@@ -120,19 +106,22 @@ export const adminSetVipMaintenance = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message);
     const { notifyUser } = await import("./email.server");
-    await notifyUser(data.userId, data.on
-      ? {
-          title: "Mantenimiento VIP activado",
-          body: "Tu cuenta entró en mantenimiento VIP: recibirás los pronósticos del equipo.",
-          kind: "mantenimiento",
-          html: `<p>Tu cuenta está ahora en <b>mantenimiento VIP</b>.</p><p>El equipo te enviará pronósticos con el monto mínimo recomendado. Revisa la sección VIP en la app.</p>`,
-        }
-      : {
-          title: "Mantenimiento VIP desactivado",
-          body: "Tu cuenta salió del modo mantenimiento VIP.",
-          kind: "mantenimiento",
-          html: `<p>El <b>mantenimiento VIP</b> de tu cuenta finalizó. Puedes seguir apostando con normalidad.</p>`,
-        });
+    await notifyUser(
+      data.userId,
+      data.on
+        ? {
+            title: "Mantenimiento VIP activado",
+            body: "Tu cuenta entró en mantenimiento VIP: recibirás los pronósticos del equipo.",
+            kind: "mantenimiento",
+            html: `<p>Tu cuenta está ahora en <b>mantenimiento VIP</b>.</p><p>El equipo te enviará pronósticos con el monto mínimo recomendado. Revisa la sección VIP en la app.</p>`,
+          }
+        : {
+            title: "Mantenimiento VIP desactivado",
+            body: "Tu cuenta salió del modo mantenimiento VIP.",
+            kind: "mantenimiento",
+            html: `<p>El <b>mantenimiento VIP</b> de tu cuenta finalizó. Puedes seguir apostando con normalidad.</p>`,
+          },
+    );
     return { ok: true };
   });
 
@@ -211,23 +200,25 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
       .maybeSingle();
     if (row) {
       const { notifyUser } = await import("./email.server");
-      await notifyUser(row.user_id, data.approve
-        ? {
-            title: "Retiro procesado",
-            body: `Tu retiro de ${row.amount} fue aprobado y enviado a ${row.bank}.`,
-            kind: "retiro",
-            html: `<p>Tu retiro de <b>${row.amount}</b> fue aprobado y enviado a <b>${row.bank}</b>.</p><p>El abono puede tardar hasta 24 horas hábiles.</p>`,
-          }
-        : {
-            title: "Retiro rechazado",
-            body: `Tu solicitud de retiro de ${row.amount} fue rechazada.`,
-            kind: "retiro",
-            html: `<p>Tu solicitud de retiro de <b>${row.amount}</b> fue rechazada.</p><p>Contacta con soporte para más detalles.</p>`,
-          });
+      await notifyUser(
+        row.user_id,
+        data.approve
+          ? {
+              title: "Retiro procesado",
+              body: `Tu retiro de ${row.amount} fue aprobado y enviado a ${row.bank}.`,
+              kind: "retiro",
+              html: `<p>Tu retiro de <b>${row.amount}</b> fue aprobado y enviado a <b>${row.bank}</b>.</p><p>El abono puede tardar hasta 24 horas hábiles.</p>`,
+            }
+          : {
+              title: "Retiro rechazado",
+              body: `Tu solicitud de retiro de ${row.amount} fue rechazada.`,
+              kind: "retiro",
+              html: `<p>Tu solicitud de retiro de <b>${row.amount}</b> fue rechazada.</p><p>Contacta con soporte para más detalles.</p>`,
+            },
+      );
     }
     return { ok: true };
   });
-
 
 export type PickLegInput = {
   eventId: string;
@@ -265,12 +256,12 @@ export const adminListPicks = createServerFn({ method: "GET" })
     return data ?? [];
   });
 
-
 /** Publica un pronóstico VIP (simple o combinado) tomado de los partidos reales de la app. */
 export const adminCreatePick = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: PickGroupInput) => {
-    if (!Array.isArray(d.legs) || d.legs.length === 0) throw new Error("Selecciona al menos un partido");
+    if (!Array.isArray(d.legs) || d.legs.length === 0)
+      throw new Error("Selecciona al menos un partido");
     if (!(d.minStakeUsd > 0)) throw new Error("Monto mínimo inválido");
     for (const l of d.legs) {
       if (!l.match?.trim()) throw new Error("Partido inválido");
@@ -317,7 +308,6 @@ export const adminCreatePick = createServerFn({ method: "POST" })
     return { ok: true, groupId };
   });
 
-
 export const adminSetPickActive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { groupId: string; active: boolean }) => d)
@@ -336,7 +326,10 @@ export const adminDeletePick = createServerFn({ method: "POST" })
   .inputValidator((d: { groupId: string }) => d)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { error } = await context.supabase.from("vip_picks").delete().eq("group_id", data.groupId);
+    const { error } = await context.supabase
+      .from("vip_picks")
+      .delete()
+      .eq("group_id", data.groupId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
