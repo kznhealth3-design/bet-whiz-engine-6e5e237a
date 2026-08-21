@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, ShieldAlert, Wrench } from "lucide-react";
-import { TELEGRAM_VIP_URL } from "@/lib/vip";
+import { openSmartsuppChat } from "@/lib/support";
 
 export const Route = createFileRoute("/vip-maintenance")({
   ssr: false,
