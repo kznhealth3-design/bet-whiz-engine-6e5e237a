@@ -92,11 +92,19 @@ function TicketPage() {
           <Cell
             label={bet.status === "ganada" ? "Pagado" : "Potencial"}
             value={
-              bet.status === "abierta" && bet.bet_selections.some((s) => isVipMarket(s.market))
-                ? "—"
-                : money(Number(bet.status === "ganada" ? bet.payout : bet.potential))
+              bet.status === "perdida"
+                ? ""
+                : bet.status === "abierta" && bet.bet_selections.some((s) => isVipMarket(s.market))
+                  ? "—"
+                  : money(Number(bet.status === "ganada" ? bet.payout : bet.potential))
             }
-            gold
+            colorClass={
+              bet.status === "ganada"
+                ? "text-success"
+                : bet.status === "perdida"
+                  ? ""
+                  : "text-foreground"
+            }
           />
         </div>
       </div>
@@ -175,11 +183,19 @@ function TicketPage() {
   );
 }
 
-function Cell({ label, value, gold }: { label: string; value: string; gold?: boolean }) {
+function Cell({
+  label,
+  value,
+  colorClass,
+}: {
+  label: string;
+  value: string;
+  colorClass?: string;
+}) {
   return (
     <div className="rounded-lg bg-elevated p-2">
       <p className="text-[10px] text-muted-foreground">{label}</p>
-      <p className={cn("mt-0.5 truncate text-sm font-bold", gold && "text-gold")}>{value}</p>
+      <p className={cn("mt-0.5 truncate text-sm font-bold", colorClass)}>{value}</p>
     </div>
   );
 }

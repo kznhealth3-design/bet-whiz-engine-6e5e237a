@@ -147,8 +147,21 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
             <Row label="Valor total" value={money(Number(bet.stake))} />
             <Row
               label={bet.status === "ganada" ? "Pagado" : "Ganancia potencial"}
-              value={money(Number(bet.status === "ganada" ? bet.payout : bet.potential))}
-              accent={st.text}
+              value={
+                bet.status === "perdida"
+                  ? ""
+                  : bet.status === "abierta" &&
+                      bet.bet_selections.some((s) => isVipMarket(s.market))
+                    ? "Oculta"
+                    : money(Number(bet.status === "ganada" ? bet.payout : bet.potential))
+              }
+              accent={
+                bet.status === "ganada"
+                  ? "text-success"
+                  : bet.status === "perdida"
+                    ? ""
+                    : "text-foreground"
+              }
             />
           </div>
 

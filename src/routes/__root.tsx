@@ -17,6 +17,7 @@ import { BottomNav } from "../components/vip/bottom-nav";
 import { BetSlip } from "../components/vip/bet-slip";
 import { Toaster } from "../components/ui/sonner";
 import { LoginPrompt } from "../components/vip/login-prompt";
+import { SMARTSUPP_LOADER_SCRIPT } from "../lib/smartsupp-script";
 
 function NotFoundComponent() {
   return (
@@ -127,6 +128,9 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Scripts />
+        <script
+          dangerouslySetInnerHTML={{ __html: SMARTSUPP_LOADER_SCRIPT }}
+        />
       </body>
     </html>
   );

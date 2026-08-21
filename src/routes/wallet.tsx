@@ -30,7 +30,8 @@ import {
 } from "@/components/ui/dialog";
 import { money } from "@/lib/sports";
 import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
-import { banksOf, MIN_WITHDRAW_USD, SUPPORT_WHATSAPP } from "@/lib/banks";
+import { banksOf, MIN_WITHDRAW_USD } from "@/lib/banks";
+import { openSmartsuppChat } from "@/lib/support";
 import { cn } from "@/lib/utils";
 import { formatAmountInput, parseAmount } from "@/lib/format";
 
@@ -435,14 +436,13 @@ function WalletPage() {
               automáticamente.
             </DialogDescription>
           </DialogHeader>
-          <a
-            href={SUPPORT_WHATSAPP}
-            target="_blank"
-            rel="noreferrer"
+          <button
+            type="button"
+            onClick={openSmartsuppChat}
             className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
           >
             CONTACTAR A SOPORTE
-          </a>
+          </button>
           <button
             onClick={() => setSupportOpen(false)}
             className="text-[11px] text-muted-foreground underline"
@@ -524,14 +524,13 @@ function WalletPage() {
                   </DialogDescription>
                 </DialogHeader>
                 {!done && (
-                  <a
-                    href={SUPPORT_WHATSAPP}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    type="button"
+                    onClick={openSmartsuppChat}
                     className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
                   >
                     CONTACTAR A SOPORTE
-                  </a>
+                  </button>
                 )}
                 <button
                   onClick={() => setDepositDetail(null)}
@@ -593,14 +592,13 @@ function WalletPage() {
           >
             VALIDAR Y RETIRAR
           </button>
-          <a
-            href={SUPPORT_WHATSAPP}
-            target="_blank"
-            rel="noreferrer"
+          <button
+            type="button"
+            onClick={openSmartsuppChat}
             className="flex h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 font-display text-sm font-bold tracking-wide text-gold"
           >
             <Headphones className="size-4" /> NO TENGO MI CÓDIGO VAT
-          </a>
+          </button>
           <button
             onClick={() => setVatOpen(false)}
             className="text-[11px] text-muted-foreground underline"
