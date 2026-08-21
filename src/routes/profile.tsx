@@ -371,7 +371,7 @@ function ResponsiblePanel({ onDone }: { onDone: () => void }) {
           Guardar límite
         </Button>
         <p className="text-[11px] text-muted-foreground">
-          Si necesitas ayuda con el juego compulsivo, contáctanos en soporte@vipbet.app.
+          Si necesitas ayuda con el juego compulsivo, abre el chat de soporte desde el menú de ayuda.
         </p>
       </div>
     </>
