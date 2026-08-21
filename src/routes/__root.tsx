@@ -4,8 +4,6 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
-  useRouterState,
-  useNavigate,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -13,11 +11,12 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { AppProvider, useApp } from "../lib/store";
+import { AppProvider } from "../lib/store";
 import { Header } from "../components/vip/header";
 import { BottomNav } from "../components/vip/bottom-nav";
 import { BetSlip } from "../components/vip/bet-slip";
 import { Toaster } from "../components/ui/sonner";
+import { LoginPrompt } from "../components/vip/login-prompt";
 
 function NotFoundComponent() {
   return (
@@ -84,14 +83,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "VIPBET — Apuestas deportivas de élite" },
+      { title: "APUESTAVIP — Apuestas deportivas de élite" },
       {
         name: "description",
         content:
           "Apuestas deportivas en vivo con cuotas premium, cashout instantáneo y membresía VIP.",
       },
       { name: "theme-color", content: "#0d0d0c" },
-      { property: "og:title", content: "VIPBET — Apuestas deportivas de élite" },
+      { property: "og:title", content: "APUESTAVIP — Apuestas deportivas de élite" },
       {
         property: "og:description",
         content: "Cuotas premium en vivo, cashout instantáneo y bono de bienvenida.",
@@ -133,30 +132,6 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-/** No guest browsing: everything except /auth requires a session. */
-function AuthGate({ children }: { children: ReactNode }) {
-  const { user, authReady } = useApp();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const navigate = useNavigate();
-  const isAuthRoute = pathname === "/auth";
-
-  useEffect(() => {
-    if (authReady && !user && !isAuthRoute) {
-      void navigate({ to: "/auth", search: { redirect: pathname }, replace: true });
-    }
-  }, [authReady, user, isAuthRoute, pathname, navigate]);
-
-  if (isAuthRoute) return <>{children}</>;
-  if (!authReady || !user) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center text-sm text-muted-foreground">
-        Cargando tu cuenta…
-      </div>
-    );
-  }
-  return <>{children}</>;
-}
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -164,16 +139,16 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AppProvider>
         <div className="app-shell min-h-screen overflow-x-hidden pb-24">
-          <AuthGate>
-            <Header />
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-            <BetSlip />
-            <BottomNav />
-          </AuthGate>
+          <Header />
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+          <BetSlip />
+          <BottomNav />
+          <LoginPrompt />
         </div>
         <Toaster position="top-center" />
       </AppProvider>
     </QueryClientProvider>
   );
 }
+

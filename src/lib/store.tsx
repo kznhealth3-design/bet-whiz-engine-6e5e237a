@@ -46,6 +46,7 @@ type Ctx = {
   insuranceActive: boolean;
   insuranceExpiresAt: string | null;
   vipMaintenance: boolean;
+  emailVerified: boolean;
   slip: Selection[];
   slipOpen: boolean;
   totalOdds: number;
@@ -151,6 +152,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     insuranceActive: profile?.insurance_status === "activa",
     insuranceExpiresAt: profile?.insurance_expires_at ?? null,
     vipMaintenance: profile?.vip_maintenance === true,
+    emailVerified: profile ? profile.email_verified !== false : true,
 
     slip,
     slipOpen,

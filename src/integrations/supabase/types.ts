@@ -157,6 +157,30 @@ export type Database = {
         }
         Relationships: []
       }
+      email_verifications: {
+        Row: {
+          attempts: number
+          code: string
+          created_at: string
+          expires_at: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          code: string
+          created_at?: string
+          expires_at?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          code?: string
+          created_at?: string
+          expires_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       feed_cache: {
         Row: {
           key: string
@@ -175,6 +199,36 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          read: boolean
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          read?: boolean
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          read?: boolean
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           balance: number
@@ -185,6 +239,7 @@ export type Database = {
           date_of_birth: string | null
           display_name: string | null
           email: string | null
+          email_verified: boolean
           first_name: string | null
           id: string
           insurance_activated_at: string | null
@@ -197,6 +252,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          terms_accepted_at: string | null
           vat_code: string | null
           vip_maintenance: boolean
         }
@@ -209,6 +265,7 @@ export type Database = {
           date_of_birth?: string | null
           display_name?: string | null
           email?: string | null
+          email_verified?: boolean
           first_name?: string | null
           id: string
           insurance_activated_at?: string | null
@@ -221,6 +278,7 @@ export type Database = {
           membership_status?: string
           middle_name?: string | null
           phone?: string | null
+          terms_accepted_at?: string | null
           vat_code?: string | null
           vip_maintenance?: boolean
         }
@@ -233,6 +291,7 @@ export type Database = {
           date_of_birth?: string | null
           display_name?: string | null
           email?: string | null
+          email_verified?: boolean
           first_name?: string | null
           id?: string
           insurance_activated_at?: string | null
@@ -245,6 +304,7 @@ export type Database = {
           membership_status?: string
           middle_name?: string | null
           phone?: string | null
+          terms_accepted_at?: string | null
           vat_code?: string | null
           vip_maintenance?: boolean
         }
@@ -425,6 +485,7 @@ export type Database = {
           date_of_birth: string | null
           display_name: string | null
           email: string | null
+          email_verified: boolean
           first_name: string | null
           id: string
           insurance_activated_at: string | null
@@ -437,6 +498,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          terms_accepted_at: string | null
           vat_code: string | null
           vip_maintenance: boolean
         }
@@ -458,6 +520,7 @@ export type Database = {
           date_of_birth: string | null
           display_name: string | null
           email: string | null
+          email_verified: boolean
           first_name: string | null
           id: string
           insurance_activated_at: string | null
@@ -470,6 +533,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          terms_accepted_at: string | null
           vat_code: string | null
           vip_maintenance: boolean
         }
@@ -491,6 +555,7 @@ export type Database = {
           date_of_birth: string | null
           display_name: string | null
           email: string | null
+          email_verified: boolean
           first_name: string | null
           id: string
           insurance_activated_at: string | null
@@ -503,6 +568,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          terms_accepted_at: string | null
           vat_code: string | null
           vip_maintenance: boolean
         }

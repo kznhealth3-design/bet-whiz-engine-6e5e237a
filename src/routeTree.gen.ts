@@ -10,16 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BetsRouteImport } from './routes/bets'
+import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as InsuranceRouteImport } from './routes/insurance'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PromotionsRouteImport } from './routes/promotions'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ResponsibleRouteImport } from './routes/responsible'
 import { Route as SportsRouteImport } from './routes/sports'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as VipMaintenanceRouteImport } from './routes/vip-maintenance'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as TicketIdRouteImport } from './routes/ticket.$id'
@@ -28,6 +36,11 @@ import { Route as ApiPublicWarmFeedRouteImport } from './routes/api/public/warm-
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -43,6 +56,16 @@ const AuthRoute = AuthRouteImport.update({
 const BetsRoute = BetsRouteImport.update({
   id: '/bets',
   path: '/bets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InsuranceRoute = InsuranceRouteImport.update({
@@ -65,6 +88,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -75,9 +103,29 @@ const PromotionsRoute = PromotionsRouteImport.update({
   path: '/promotions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResponsibleRoute = ResponsibleRouteImport.update({
+  id: '/responsible',
+  path: '/responsible',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SportsRoute = SportsRouteImport.update({
   id: '/sports',
   path: '/sports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyRoute = VerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VipMaintenanceRoute = VipMaintenanceRouteImport.update({
@@ -103,16 +151,24 @@ const ApiPublicWarmFeedRoute = ApiPublicWarmFeedRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
+  '/cookies': typeof CookiesRoute
+  '/help': typeof HelpRoute
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/responsible': typeof ResponsibleRoute
   '/sports': typeof SportsRoute
+  '/terms': typeof TermsRoute
+  '/verify': typeof VerifyRoute
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
@@ -120,16 +176,24 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
+  '/cookies': typeof CookiesRoute
+  '/help': typeof HelpRoute
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/responsible': typeof ResponsibleRoute
   '/sports': typeof SportsRoute
+  '/terms': typeof TermsRoute
+  '/verify': typeof VerifyRoute
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
@@ -138,16 +202,24 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/bets': typeof BetsRoute
+  '/cookies': typeof CookiesRoute
+  '/help': typeof HelpRoute
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/responsible': typeof ResponsibleRoute
   '/sports': typeof SportsRoute
+  '/terms': typeof TermsRoute
+  '/verify': typeof VerifyRoute
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
@@ -157,16 +229,24 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/admin'
     | '/auth'
     | '/bets'
+    | '/cookies'
+    | '/help'
     | '/insurance'
     | '/live'
     | '/membership'
     | '/notifications'
+    | '/privacy'
     | '/profile'
     | '/promotions'
+    | '/reset-password'
+    | '/responsible'
     | '/sports'
+    | '/terms'
+    | '/verify'
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
@@ -174,16 +254,24 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/admin'
     | '/auth'
     | '/bets'
+    | '/cookies'
+    | '/help'
     | '/insurance'
     | '/live'
     | '/membership'
     | '/notifications'
+    | '/privacy'
     | '/profile'
     | '/promotions'
+    | '/reset-password'
+    | '/responsible'
     | '/sports'
+    | '/terms'
+    | '/verify'
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
@@ -191,16 +279,24 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/admin'
     | '/auth'
     | '/bets'
+    | '/cookies'
+    | '/help'
     | '/insurance'
     | '/live'
     | '/membership'
     | '/notifications'
+    | '/privacy'
     | '/profile'
     | '/promotions'
+    | '/reset-password'
+    | '/responsible'
     | '/sports'
+    | '/terms'
+    | '/verify'
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
@@ -209,16 +305,24 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   BetsRoute: typeof BetsRoute
+  CookiesRoute: typeof CookiesRoute
+  HelpRoute: typeof HelpRoute
   InsuranceRoute: typeof InsuranceRoute
   LiveRoute: typeof LiveRoute
   MembershipRoute: typeof MembershipRoute
   NotificationsRoute: typeof NotificationsRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   PromotionsRoute: typeof PromotionsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  ResponsibleRoute: typeof ResponsibleRoute
   SportsRoute: typeof SportsRoute
+  TermsRoute: typeof TermsRoute
+  VerifyRoute: typeof VerifyRoute
   VipMaintenanceRoute: typeof VipMaintenanceRoute
   WalletRoute: typeof WalletRoute
   TicketIdRoute: typeof TicketIdRoute
@@ -232,6 +336,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -253,6 +364,20 @@ declare module '@tanstack/react-router' {
       path: '/bets'
       fullPath: '/bets'
       preLoaderRoute: typeof BetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/insurance': {
@@ -283,6 +408,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -297,11 +429,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PromotionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/responsible': {
+      id: '/responsible'
+      path: '/responsible'
+      fullPath: '/responsible'
+      preLoaderRoute: typeof ResponsibleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sports': {
       id: '/sports'
       path: '/sports'
       fullPath: '/sports'
       preLoaderRoute: typeof SportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify': {
+      id: '/verify'
+      path: '/verify'
+      fullPath: '/verify'
+      preLoaderRoute: typeof VerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vip-maintenance': {
@@ -337,16 +497,24 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   BetsRoute: BetsRoute,
+  CookiesRoute: CookiesRoute,
+  HelpRoute: HelpRoute,
   InsuranceRoute: InsuranceRoute,
   LiveRoute: LiveRoute,
   MembershipRoute: MembershipRoute,
   NotificationsRoute: NotificationsRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   PromotionsRoute: PromotionsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  ResponsibleRoute: ResponsibleRoute,
   SportsRoute: SportsRoute,
+  TermsRoute: TermsRoute,
+  VerifyRoute: VerifyRoute,
   VipMaintenanceRoute: VipMaintenanceRoute,
   WalletRoute: WalletRoute,
   TicketIdRoute: TicketIdRoute,

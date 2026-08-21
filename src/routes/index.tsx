@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import { TELEGRAM_VIP_URL } from "@/lib/vip";
 import { useApp } from "@/lib/store";
+import { SiteFooter } from "@/components/vip/site-footer";
 import { cn } from "@/lib/utils";
 
 
@@ -441,6 +442,7 @@ function Index() {
           RECLAMAR AHORA
         </span>
       </Link>
+      <SiteFooter />
     </div>
   );
 }
