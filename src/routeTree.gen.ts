@@ -17,6 +17,7 @@ import { Route as InsuranceRouteImport } from './routes/insurance'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PromotionsRouteImport } from './routes/promotions'
 import { Route as SportsRouteImport } from './routes/sports'
@@ -64,6 +65,11 @@ const MembershipRoute = MembershipRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
   '/sports': typeof SportsRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
   '/sports': typeof SportsRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
   '/sports': typeof SportsRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/live'
     | '/membership'
     | '/notifications'
+    | '/privacy'
     | '/profile'
     | '/promotions'
     | '/sports'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/live'
     | '/membership'
     | '/notifications'
+    | '/privacy'
     | '/profile'
     | '/promotions'
     | '/sports'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/live'
     | '/membership'
     | '/notifications'
+    | '/privacy'
     | '/profile'
     | '/promotions'
     | '/sports'
@@ -228,6 +240,7 @@ export interface RootRouteChildren {
   LiveRoute: typeof LiveRoute
   MembershipRoute: typeof MembershipRoute
   NotificationsRoute: typeof NotificationsRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   PromotionsRoute: typeof PromotionsRoute
   SportsRoute: typeof SportsRoute
@@ -294,6 +307,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -364,6 +384,7 @@ const rootRouteChildren: RootRouteChildren = {
   LiveRoute: LiveRoute,
   MembershipRoute: MembershipRoute,
   NotificationsRoute: NotificationsRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   PromotionsRoute: PromotionsRoute,
   SportsRoute: SportsRoute,
