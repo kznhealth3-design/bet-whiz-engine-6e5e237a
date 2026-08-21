@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { Bell, Menu, Plus, Search, X } from "lucide-react";
 import { Logo } from "./logo";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
+import { getNotifications } from "@/lib/notifications.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 const MENU = [
@@ -16,10 +18,25 @@ const MENU = [
   { to: "/profile", label: "Perfil" },
 ] as const;
 
+const LEGAL = [
+  { to: "/terms", label: "Términos y condiciones" },
+  { to: "/privacy", label: "Privacidad" },
+  { to: "/responsible", label: "Juego responsable" },
+  { to: "/help", label: "Ayuda" },
+] as const;
+
 export function Header() {
-  const { balance } = useApp();
+  const { balance, user } = useApp();
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
+
+  const { data: notifications } = useQuery({
+    queryKey: ["notifications", user?.id],
+    enabled: !!user,
+    queryFn: () => getNotifications(),
+    refetchInterval: 60_000,
+  });
+  const unread = (notifications ?? []).filter((n) => !n.read).length;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
@@ -43,19 +60,38 @@ export function Header() {
             <Search className="size-4" />
             <span className="hidden sm:inline">Buscar</span>
           </button>
-          <Link to="/notifications" aria-label="Notificaciones" className="relative shrink-0 p-1">
-            <Bell className="size-5 text-foreground" />
-            <span className="absolute right-0 top-0 size-2 rounded-full bg-gold" />
-          </Link>
-          <Link
-            to="/wallet"
-            className="flex min-w-0 items-center gap-1.5 rounded-md border border-gold/60 py-1 pl-2 pr-1"
-          >
-            <span className="whitespace-nowrap text-[11px] font-semibold sm:text-xs">{money(balance)}</span>
-            <span className="gold-gradient flex size-6 shrink-0 items-center justify-center rounded text-primary-foreground">
-              <Plus className="size-4" strokeWidth={3} />
-            </span>
-          </Link>
+
+          {user ? (
+            <>
+              <Link to="/notifications" aria-label="Notificaciones" className="relative shrink-0 p-1">
+                <Bell className="size-5 text-foreground" />
+                {unread > 0 && (
+                  <span className="absolute -right-1 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[9px] font-bold leading-4 text-primary-foreground">
+                    {unread > 99 ? "99+" : unread}
+                  </span>
+                )}
+              </Link>
+              <Link
+                to="/wallet"
+                className="flex min-w-0 items-center gap-1.5 rounded-md border border-gold/60 py-1 pl-2 pr-1"
+              >
+                <span className="whitespace-nowrap text-[11px] font-semibold sm:text-xs">
+                  {money(balance)}
+                </span>
+                <span className="gold-gradient flex size-6 shrink-0 items-center justify-center rounded text-primary-foreground">
+                  <Plus className="size-4" strokeWidth={3} />
+                </span>
+              </Link>
+            </>
+          ) : (
+            <Link
+              to="/auth"
+              search={{ redirect: "/" }}
+              className="gold-gradient shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-[11px] font-bold text-primary-foreground"
+            >
+              ENTRAR
+            </Link>
+          )}
         </div>
       </div>
 
@@ -74,7 +110,7 @@ export function Header() {
       )}
 
       <Sheet open={menu} onOpenChange={setMenu}>
-        <SheetContent side="left" className="w-72 border-border bg-card">
+        <SheetContent side="left" className="w-72 overflow-y-auto border-border bg-card">
           <SheetHeader>
             <SheetTitle asChild>
               <div>
@@ -90,6 +126,18 @@ export function Header() {
                 onClick={() => setMenu(false)}
                 className="border-b border-border/60 py-3.5 text-sm font-medium text-foreground"
                 activeProps={{ className: "text-gold" }}
+              >
+                {m.label}
+              </Link>
+            ))}
+          </nav>
+          <nav className="mt-5 flex flex-col gap-2">
+            {LEGAL.map((m) => (
+              <Link
+                key={m.to}
+                to={m.to}
+                onClick={() => setMenu(false)}
+                className="text-[11px] text-muted-foreground"
               >
                 {m.label}
               </Link>
