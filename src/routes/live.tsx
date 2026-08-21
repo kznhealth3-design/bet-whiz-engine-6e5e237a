@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getOddsMulti, getLiveScoresMulti } from "@/lib/odds.functions";
 import { SPORTS } from "@/lib/sports";
 import { EventCard } from "@/components/vip/event-card";
 import { ApiBanner } from "@/components/vip/api-banner";
+import { EventSearch } from "@/components/vip/event-search";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/live")({
@@ -26,8 +27,19 @@ export const Route = createFileRoute("/live")({
   component: LivePage,
 });
 
+function matchesQuery(e: { home: string; away: string; league: string }, q: string) {
+  const term = q.trim().toLowerCase();
+  if (!term) return true;
+  return (
+    e.home.toLowerCase().includes(term) ||
+    e.away.toLowerCase().includes(term) ||
+    e.league.toLowerCase().includes(term)
+  );
+}
+
 function LivePage() {
   const [sport, setSport] = useState(SPORTS[0]!);
+  const [query, setQuery] = useState("");
   const keys = sport.leagues.map((l) => l.key);
 
   const { data: events = [], isLoading } = useQuery({
@@ -44,8 +56,14 @@ function LivePage() {
   });
 
   const scoreMap = new Map(scores.map((s) => [s.id, s]));
-  const liveEvents = events.filter((e) => scoreMap.has(e.id));
-  const upcoming = events.filter((e) => !scoreMap.has(e.id));
+  const liveEvents = useMemo(
+    () => events.filter((e) => scoreMap.has(e.id) && matchesQuery(e, query)),
+    [events, scores, query],
+  );
+  const upcoming = useMemo(
+    () => events.filter((e) => !scoreMap.has(e.id) && matchesQuery(e, query)),
+    [events, scores, query],
+  );
 
   return (
     <div className="pb-4">
@@ -53,7 +71,10 @@ function LivePage() {
         {SPORTS.map((s) => (
           <button
             key={s.key}
-            onClick={() => setSport(s)}
+            onClick={() => {
+              setSport(s);
+              setQuery("");
+            }}
             className={cn(
               "shrink-0 rounded-full border border-border px-3.5 py-1.5 text-xs font-medium",
               sport.key === s.key
@@ -64,6 +85,14 @@ function LivePage() {
             {s.icon} {s.label}
           </button>
         ))}
+      </div>
+
+      <div className="px-3 pb-3">
+        <EventSearch
+          value={query}
+          onChange={setQuery}
+          placeholder={`Buscar en ${sport.label}...`}
+        />
       </div>
 
       <ApiBanner show={!isLoading && events.length === 0} />

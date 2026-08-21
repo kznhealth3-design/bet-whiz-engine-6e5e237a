@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SPORTS, type Sport } from "@/lib/sports";
 import { getOddsMulti } from "@/lib/odds.functions";
 import { EventCard } from "@/components/vip/event-card";
+import { EventSearch } from "@/components/vip/event-search";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/sports")({
@@ -22,9 +23,20 @@ export const Route = createFileRoute("/sports")({
   component: SportsPage,
 });
 
+function matchesQuery(e: { home: string; away: string; league: string }, q: string) {
+  const term = q.trim().toLowerCase();
+  if (!term) return true;
+  return (
+    e.home.toLowerCase().includes(term) ||
+    e.away.toLowerCase().includes(term) ||
+    e.league.toLowerCase().includes(term)
+  );
+}
+
 function SportsPage() {
   const [sport, setSport] = useState<Sport>(SPORTS[0]!);
   const [league, setLeague] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const keys = sport.leagues.map((l) => l.key);
 
   const { data: events = [], isLoading } = useQuery({
@@ -36,7 +48,10 @@ function SportsPage() {
 
   const counts = new Map<string, number>();
   for (const e of events) counts.set(e.sportKey, (counts.get(e.sportKey) ?? 0) + 1);
-  const list = league ? events.filter((e) => e.sportKey === league) : events;
+  const list = useMemo(() => {
+    const base = league ? events.filter((e) => e.sportKey === league) : events;
+    return base.filter((e) => matchesQuery(e, query));
+  }, [events, league, query]);
 
   return (
     <div className="px-3 pb-4 pt-3">
@@ -48,6 +63,7 @@ function SportsPage() {
             onClick={() => {
               setSport(s);
               setLeague(null);
+              setQuery("");
             }}
             className={cn(
               "surface-card flex flex-col items-center gap-2 rounded-xl py-4 text-xs",
@@ -59,6 +75,13 @@ function SportsPage() {
           </button>
         ))}
       </div>
+
+      <EventSearch
+        value={query}
+        onChange={setQuery}
+        placeholder={`Buscar en ${sport.label}...`}
+        className="mt-3"
+      />
 
       <h2 className="mt-5 font-display text-sm font-bold">LIGAS DE {sport.label.toUpperCase()}</h2>
       <div className="surface-card mt-2 divide-y divide-border rounded-xl">
