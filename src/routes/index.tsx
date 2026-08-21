@@ -50,17 +50,17 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function Countdown({ expiresAt }: { expiresAt: string }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const diff = Math.max(0, new Date(expiresAt).getTime() - now);
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+function CountdownField({
+  days,
+  hours,
+  minutes,
+  seconds,
+}: {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+}) {
   const units = [
     { v: days, l: "D" },
     { v: hours, l: "H" },
@@ -68,73 +68,96 @@ function Countdown({ expiresAt }: { expiresAt: string }) {
     { v: seconds, l: "S" },
   ];
   return (
-    <div className="grid grid-cols-4 gap-1">
-      {units.map(({ v, l }) => (
-        <div key={l} className="flex flex-col items-center rounded bg-elevated px-1 py-1">
-          <span className="font-display text-sm font-bold text-gold">
-            {String(v).padStart(2, "0")}
-          </span>
-          <span className="text-[8px] leading-none text-muted-foreground">{l}</span>
-        </div>
-      ))}
+    <div className="flex flex-col justify-center">
+      <p className="text-[8px] tracking-wider text-muted-foreground">RESTANTE</p>
+      <div className="mt-0.5 flex gap-0.5">
+        {units.map(({ v, l }) => (
+          <div
+            key={l}
+            className="flex flex-col items-center rounded bg-elevated px-[3px] py-0.5"
+          >
+            <span className="font-display text-[10px] font-bold leading-none text-gold">
+              {String(v).padStart(2, "0")}
+            </span>
+            <span className="text-[7px] leading-none text-muted-foreground">{l}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
 function MembershipCard() {
-  const { membershipActive, membershipExpiresAt, plan } = useApp();
+  const { membershipActive, membershipExpiresAt, fullName, plan } = useApp();
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    if (!membershipActive || !membershipExpiresAt) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [membershipActive, membershipExpiresAt]);
+
+  const expires = membershipExpiresAt ? new Date(membershipExpiresAt).getTime() : null;
+  const diff = expires ? Math.max(0, expires - now) : 0;
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+  const start = new Date();
   const fmt = (d: Date) =>
     d.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
+
   return (
-    <div className="mx-3 mt-3 rounded-xl border border-gold/70 bg-card p-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+    <div className="mx-3 mt-3 flex overflow-hidden rounded-xl border border-gold/70">
+      <div className="flex-1 p-2">
+        <div className="flex items-center gap-1.5 border-b border-border pb-1.5">
           <Crown className="size-4 text-gold" />
           <h2 className="font-display text-xs font-bold tracking-wide text-gold">MI MEMBRESÍA</h2>
         </div>
-        <span
-          className={cn(
-            "rounded px-2 py-0.5 text-[10px] font-bold",
-            membershipActive
-              ? "bg-success text-success-foreground"
-              : "bg-live/20 text-live ring-1 ring-live/50",
-          )}
-        >
-          {membershipActive ? "ACTIVA" : "PENDIENTE"}
-        </span>
-      </div>
-
-      <div className="mt-2 flex items-center gap-3">
-        {membershipActive && membershipExpiresAt ? (
-          <div className="flex-1">
-            <p className="mb-1 text-[9px] tracking-wider text-muted-foreground">TIEMPO RESTANTE</p>
-            <Countdown expiresAt={membershipExpiresAt} />
+        <div className="grid grid-cols-3 gap-1.5 py-2">
+          <Field label="NOMBRE" value={fullName} />
+          <Field label="PLAN" value={plan.label} />
+          <div>
+            <p className="text-[8px] tracking-wider text-muted-foreground">ESTADO</p>
+            <span
+              className={cn(
+                "mt-0.5 inline-block rounded px-1.5 py-0.5 text-[9px] font-bold",
+                membershipActive
+                  ? "bg-success text-success-foreground"
+                  : "bg-live/20 text-live ring-1 ring-live/50",
+              )}
+            >
+              {membershipActive ? "ACTIVA" : "PENDIENTE"}
+            </span>
           </div>
-        ) : (
-          <div className="flex-1">
-            <p className="text-[9px] tracking-wider text-muted-foreground">PLAN</p>
-            <p className="font-display text-sm font-bold">{plan.label}</p>
-            <p className="text-[10px] text-muted-foreground">{plan.days} días · ${plan.price}</p>
-          </div>
-        )}
-        <div className="text-right">
-          <p className="text-[9px] tracking-wider text-muted-foreground">VENCE</p>
-          <p className="text-xs font-medium">
-            {membershipExpiresAt ? fmt(new Date(membershipExpiresAt)) : "—"}
-          </p>
         </div>
-      </div>
-
-      <Link
-        to="/membership"
-        className="mt-2 flex items-center justify-between border-t border-border pt-2 text-[10px] text-gold"
-      >
-        <span className="flex items-center gap-1">
+        <div className="grid grid-cols-3 gap-1.5 border-t border-border py-2">
+          {membershipActive && membershipExpiresAt ? (
+            <CountdownField days={days} hours={hours} minutes={minutes} seconds={seconds} />
+          ) : (
+            <DateField label="INICIO" value={membershipActive ? fmt(start) : "—"} />
+          )}
+          <DateField label="DURACIÓN" value={`${plan.days} DÍAS`} />
+          <DateField
+            label="VENCIMIENTO"
+            value={membershipExpiresAt ? fmt(new Date(membershipExpiresAt)) : "—"}
+          />
+        </div>
+        <Link
+          to="/membership"
+          className="flex items-center gap-1.5 border-t border-border pt-1.5 text-[10px] text-gold"
+        >
           <FileText className="size-3" />
-          Ver beneficios
-        </span>
-        <ChevronRight className="size-3" />
-      </Link>
+          Ver beneficios de mi membresía
+          <ChevronRight className="ml-auto size-3" />
+        </Link>
+      </div>
+      <div className="gold-gradient flex w-[22%] shrink-0 flex-col items-center justify-center gap-0.5 text-primary-foreground">
+        <Crown className="size-7" />
+        <span className="font-display text-base font-bold">VIP</span>
+        <span className="text-[9px] font-semibold tracking-widest">{plan.label.toUpperCase()}</span>
+      </div>
     </div>
   );
 }
@@ -277,8 +300,8 @@ function MembershipDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[9px] tracking-wider text-muted-foreground">{label}</p>
-      <p className="mt-1 truncate text-sm">{value}</p>
+      <p className="text-[8px] tracking-wider text-muted-foreground">{label}</p>
+      <p className="mt-0.5 truncate text-xs">{value}</p>
     </div>
   );
 }
