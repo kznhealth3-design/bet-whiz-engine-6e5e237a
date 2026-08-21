@@ -14,15 +14,14 @@ export type SelectionInput = {
   commenceTime?: string | null;
 };
 
-const PROFILE_COLS =
-  "id, email, display_name, balance, bonus, first_name, middle_name, last_name, phone, date_of_birth, country, currency, membership_plan, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at, vip_maintenance, email_verified, terms_accepted_at";
-
 export const getProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const profileColumns =
+      "id, email, display_name, balance, bonus, first_name, middle_name, last_name, phone, date_of_birth, country, currency, membership_plan, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at, vip_maintenance, email_verified, terms_accepted_at";
     const { data, error } = await context.supabase
       .from("profiles")
-      .select(PROFILE_COLS)
+      .select(profileColumns)
       .eq("id", context.userId)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -53,7 +52,7 @@ export const getProfile = createServerFn({ method: "GET" })
         membership_plan:
           typeof metadata.membership_plan === "string" ? metadata.membership_plan : "estandar",
       })
-      .select(PROFILE_COLS)
+      .select(profileColumns)
       .single();
     if (createError) throw new Error(createError.message);
     return created;
