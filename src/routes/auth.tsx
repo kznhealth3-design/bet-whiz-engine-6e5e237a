@@ -113,12 +113,17 @@ function AuthPage() {
       toast.error("Escribe tu correo primero");
       return;
     }
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    if (error) toast.error("No se pudo enviar el correo");
-    else toast.success("Te enviamos un enlace para restablecer tu contraseña");
+    try {
+      const { sendPasswordResetEmail } = await import("@/lib/password.functions");
+      await sendPasswordResetEmail({
+        data: { email, redirectTo: `${window.location.origin}/reset-password` },
+      });
+      toast.success("Te enviamos un enlace para restablecer tu contraseña");
+    } catch {
+      toast.error("No se pudo enviar el correo");
+    }
   }
+
 
   return (
     <div className="px-4 pb-10 pt-8">
