@@ -60,11 +60,16 @@ const COVERAGE = [
 function InsurancePage() {
   const { insuranceActive, insuranceExpiresAt, balance, refresh, user } = useApp();
   const [busy, setBusy] = useState(false);
+  const [noFunds, setNoFunds] = useState(false);
   const navigate = useNavigate();
 
   const activate = async () => {
     if (!user) {
       void navigate({ to: "/auth", search: { redirect: "/insurance" } });
+      return;
+    }
+    if (balance < INSURANCE_PRICE) {
+      setNoFunds(true);
       return;
     }
     setBusy(true);
@@ -73,7 +78,9 @@ function InsurancePage() {
       refresh();
       toast.success("¡Seguro de apuestas activado por 1 año!");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "No se pudo activar el seguro");
+      const msg = e instanceof Error ? e.message : "No se pudo activar el seguro";
+      if (/saldo|insuficien|funds/i.test(msg)) setNoFunds(true);
+      else toast.error(msg);
     } finally {
       setBusy(false);
     }
