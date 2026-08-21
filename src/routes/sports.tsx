@@ -23,9 +23,20 @@ export const Route = createFileRoute("/sports")({
   component: SportsPage,
 });
 
+function matchesQuery(e: { home: string; away: string; league: string }, q: string) {
+  const term = q.trim().toLowerCase();
+  if (!term) return true;
+  return (
+    e.home.toLowerCase().includes(term) ||
+    e.away.toLowerCase().includes(term) ||
+    e.league.toLowerCase().includes(term)
+  );
+}
+
 function SportsPage() {
   const [sport, setSport] = useState<Sport>(SPORTS[0]!);
   const [league, setLeague] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const keys = sport.leagues.map((l) => l.key);
 
   const { data: events = [], isLoading } = useQuery({
@@ -37,7 +48,10 @@ function SportsPage() {
 
   const counts = new Map<string, number>();
   for (const e of events) counts.set(e.sportKey, (counts.get(e.sportKey) ?? 0) + 1);
-  const list = league ? events.filter((e) => e.sportKey === league) : events;
+  const list = useMemo(() => {
+    const base = league ? events.filter((e) => e.sportKey === league) : events;
+    return base.filter((e) => matchesQuery(e, query));
+  }, [events, league, query]);
 
   return (
     <div className="px-3 pb-4 pt-3">
