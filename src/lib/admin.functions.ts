@@ -189,6 +189,10 @@ export const adminListPicks = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
+    // Los pronósticos ya jugados (partido terminado hace más de 4 h) se borran
+    // solos para que el panel solo muestre lo vigente.
+    const cutoff = new Date(Date.now() - 4 * 3600_000).toISOString();
+    await context.supabase.from("vip_picks").delete().lt("commence_time", cutoff);
     const { data, error } = await context.supabase
       .from("vip_picks")
       .select("*")
@@ -197,6 +201,7 @@ export const adminListPicks = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     return data ?? [];
   });
+
 
 /** Publica un pronóstico VIP (simple o combinado) tomado de los partidos reales de la app. */
 export const adminCreatePick = createServerFn({ method: "POST" })
