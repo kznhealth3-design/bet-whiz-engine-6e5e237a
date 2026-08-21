@@ -28,7 +28,6 @@ import {
   adminListDeposits,
   adminListUsers,
   adminSetVipMaintenance,
-  amIAdmin,
 } from "@/lib/admin.functions";
 
 import type { PickLegInput } from "@/lib/admin.functions";
@@ -45,6 +44,7 @@ import {
 import { useApp } from "@/lib/store";
 import { MEMBERSHIP_PLANS } from "@/lib/vip";
 import { cn } from "@/lib/utils";
+import { useIsAdmin } from "@/lib/use-is-admin";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -79,11 +79,7 @@ function AdminPage() {
   const [tab, setTab] = useState<"users" | "deposits" | "withdrawals" | "picks">("deposits");
   const [openUser, setOpenUser] = useState<string | null>(null);
 
-  const { data: admin, isLoading: checking } = useQuery({
-    queryKey: ["is-admin", user?.id],
-    enabled: !!user,
-    queryFn: () => amIAdmin(),
-  });
+  const { data: isAdmin, isLoading: checking, error: adminError } = useIsAdmin(user?.id);
 
   if (!authReady || checking)
     return (
@@ -92,12 +88,14 @@ function AdminPage() {
       </div>
     );
 
-  if (!admin?.isAdmin)
+  if (!isAdmin)
     return (
       <div className="px-4 py-24 text-center">
         <p className="font-display text-sm font-bold">ACCESO RESTRINGIDO</p>
         <p className="mt-2 text-sm text-muted-foreground">
-          Esta sección es exclusiva del equipo de administración.
+          {adminError
+            ? "No se pudo verificar el acceso. Cierra sesión, vuelve a entrar e inténtalo de nuevo."
+            : "Esta sección es exclusiva del equipo de administración."}
         </p>
         <Link to="/" className="mt-4 inline-block text-xs text-gold underline">
           Volver al inicio

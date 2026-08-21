@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getMyBets } from "@/lib/betting.functions";
-import { amIAdmin } from "@/lib/admin.functions";
+import { useIsAdmin } from "@/lib/use-is-admin";
 import {
   BadgeCheck,
   Bell,
@@ -82,12 +82,7 @@ function writeLS(key: string, value: unknown) {
 function ProfilePage() {
   const { balance, user, signOut } = useApp();
   const navigate = useNavigate();
-  const { data: adminInfo } = useQuery({
-    queryKey: ["is-admin", user?.id],
-    enabled: !!user,
-    queryFn: () => amIAdmin(),
-  });
-  const isAdmin = adminInfo?.isAdmin === true;
+  const { data: isAdmin = false } = useIsAdmin(user?.id);
   const [panel, setPanel] = useState<PanelKey | null>(null);
   const { data: bets = [] } = useQuery({
     queryKey: ["bets", user?.id],
