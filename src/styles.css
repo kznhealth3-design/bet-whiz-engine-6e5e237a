@@ -27,6 +27,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-gold: var(--gold);
   --color-gold-deep: var(--gold-deep);
+  --color-telegram: var(--telegram);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -74,6 +75,7 @@
   --primary-foreground: oklch(0.16 0.02 80);
   --gold: oklch(0.82 0.16 85);
   --gold-deep: oklch(0.62 0.13 70);
+  --telegram: #0088cc;
   --secondary: oklch(0.315 0.009 90);
   --secondary-foreground: oklch(0.98 0.004 90);
   --muted: oklch(0.315 0.009 90);
