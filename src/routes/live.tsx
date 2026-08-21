@@ -29,6 +29,7 @@ export const Route = createFileRoute("/live")({
 
 function LivePage() {
   const [sport, setSport] = useState(SPORTS[0]!);
+  const [query, setQuery] = useState("");
   const keys = sport.leagues.map((l) => l.key);
 
   const { data: events = [], isLoading } = useQuery({
@@ -45,8 +46,14 @@ function LivePage() {
   });
 
   const scoreMap = new Map(scores.map((s) => [s.id, s]));
-  const liveEvents = events.filter((e) => scoreMap.has(e.id));
-  const upcoming = events.filter((e) => !scoreMap.has(e.id));
+  const liveEvents = useMemo(
+    () => events.filter((e) => scoreMap.has(e.id) && matchesQuery(e, query)),
+    [events, scores, query],
+  );
+  const upcoming = useMemo(
+    () => events.filter((e) => !scoreMap.has(e.id) && matchesQuery(e, query)),
+    [events, scores, query],
+  );
 
   return (
     <div className="pb-4">
