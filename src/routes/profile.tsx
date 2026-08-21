@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
+import { openSmartsuppChat } from "@/lib/support";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Dialog,
