@@ -24,6 +24,16 @@ function layout(title: string, bodyHtml: string) {
   </div></body></html>`;
 }
 
+/** Texto plano derivado del HTML: mejora la entrega en la bandeja principal. */
+function toText(html: string) {
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export async function sendEmail(to: string, subject: string, title: string, bodyHtml: string) {
   const key = process.env["RESEND_API_KEY"];
   if (!key || !to) return { ok: false };
@@ -31,7 +41,22 @@ export async function sendEmail(to: string, subject: string, title: string, body
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [to], subject, html: layout(title, bodyHtml) }),
+      body: JSON.stringify({
+        from: FROM,
+        to: [to],
+        reply_to: `soporte@${BRAND_DOMAIN}`,
+        subject,
+        html: layout(title, bodyHtml),
+        text: `${title}\n\n${toText(bodyHtml)}\n\n${BRAND} · ${BRAND_DOMAIN}`,
+        // Cabeceras transaccionales: evitan la pestaña "Promociones" de Gmail.
+        headers: {
+          "X-Entity-Ref-ID": crypto.randomUUID(),
+          "X-Priority": "1",
+          "Auto-Submitted": "auto-generated",
+          "List-Unsubscribe": `<mailto:soporte@${BRAND_DOMAIN}?subject=unsubscribe>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+      }),
     });
     if (!res.ok) {
       console.error("resend error", res.status, await res.text());
