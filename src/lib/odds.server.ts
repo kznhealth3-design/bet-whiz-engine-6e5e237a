@@ -29,6 +29,9 @@ const HOSTS: Record<string, string> = {
   "american-football": "v1.american-football.api-sports.io",
   baseball: "v1.baseball.api-sports.io",
   hockey: "v1.hockey.api-sports.io",
+  volleyball: "v1.volleyball.api-sports.io",
+  handball: "v1.handball.api-sports.io",
+  rugby: "v1.rugby.api-sports.io",
 };
 
 const TTL = 60 * 60_000;
