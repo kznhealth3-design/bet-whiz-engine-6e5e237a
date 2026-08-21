@@ -79,11 +79,44 @@ function writeLS(key: string, value: unknown) {
   }
 }
 
+function GuestProfile() {
+  return (
+    <div className="px-3 pb-6 pt-6">
+      <div className="surface-card rounded-2xl border border-gold/40 p-6 text-center">
+        <Crown className="mx-auto size-10 text-gold" />
+        <h1 className="mt-3 font-display text-lg font-bold">TU PERFIL VIP TE ESPERA</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Inicia sesión o crea tu cuenta para ver tu saldo, tus apuestas, tu membresía y los
+          pronósticos VIP.
+        </p>
+        <div className="mt-5 space-y-2">
+          <Link
+            to="/auth"
+            search={{ redirect: "/profile" }}
+            className="gold-gradient block rounded-lg py-3 font-display text-sm font-bold text-primary-foreground"
+          >
+            INICIAR SESIÓN
+          </Link>
+          <Link
+            to="/auth"
+            search={{ redirect: "/profile" }}
+            className="block rounded-lg border border-gold/60 py-3 font-display text-sm font-bold text-gold"
+          >
+            CREAR CUENTA
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProfilePage() {
-  const { balance, user, signOut } = useApp();
+  const { balance, user, signOut, authReady } = useApp();
   const navigate = useNavigate();
   const { data: isAdmin = false } = useIsAdmin(user?.id);
   const [panel, setPanel] = useState<PanelKey | null>(null);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const { data: bets = [] } = useQuery({
     queryKey: ["bets", user?.id],
     enabled: !!user,
