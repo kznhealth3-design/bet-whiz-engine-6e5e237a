@@ -55,6 +55,9 @@ type Ctx = {
   remove: (id: string) => void;
   setSlipOpen: (v: boolean) => void;
   placeBet: (stake: number) => Promise<{ ok: boolean; message: string; betId?: string }>;
+  placeSingles: (
+    stakes: Record<string, number>,
+  ) => Promise<{ ok: boolean; message: string; betId?: string }>;
   refresh: () => void;
   signOut: () => Promise<void>;
 };
