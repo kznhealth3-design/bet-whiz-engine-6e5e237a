@@ -1,9 +1,16 @@
-import { Crown } from "lucide-react";
+import logoMark from "@/assets/apuestavip-logo.png";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2">
-      <Crown className="size-7 shrink-0 text-gold" strokeWidth={2.2} />
+      <img
+        src={logoMark}
+        alt="APUESTAVIP"
+        width={64}
+        height={64}
+        loading="lazy"
+        className="size-8 shrink-0 object-contain drop-shadow"
+      />
       <div className="leading-none">
         <div className="font-display text-xl font-bold tracking-wide">
           <span className="gold-text">APUESTA</span>

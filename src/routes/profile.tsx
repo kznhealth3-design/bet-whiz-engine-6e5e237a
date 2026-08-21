@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getMyBets } from "@/lib/betting.functions";
 import { useIsAdmin } from "@/lib/use-is-admin";
@@ -79,11 +79,44 @@ function writeLS(key: string, value: unknown) {
   }
 }
 
+function GuestProfile() {
+  return (
+    <div className="px-3 pb-6 pt-6">
+      <div className="surface-card rounded-2xl border border-gold/40 p-6 text-center">
+        <Crown className="mx-auto size-10 text-gold" />
+        <h1 className="mt-3 font-display text-lg font-bold">TU PERFIL VIP TE ESPERA</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Inicia sesión o crea tu cuenta para ver tu saldo, tus apuestas, tu membresía y los
+          pronósticos VIP.
+        </p>
+        <div className="mt-5 space-y-2">
+          <Link
+            to="/auth"
+            search={{ redirect: "/profile" }}
+            className="gold-gradient block rounded-lg py-3 font-display text-sm font-bold text-primary-foreground"
+          >
+            INICIAR SESIÓN
+          </Link>
+          <Link
+            to="/auth"
+            search={{ redirect: "/profile" }}
+            className="block rounded-lg border border-gold/60 py-3 font-display text-sm font-bold text-gold"
+          >
+            CREAR CUENTA
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProfilePage() {
-  const { balance, user, signOut } = useApp();
+  const { balance, user, signOut, authReady } = useApp();
   const navigate = useNavigate();
   const { data: isAdmin = false } = useIsAdmin(user?.id);
   const [panel, setPanel] = useState<PanelKey | null>(null);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const { data: bets = [] } = useQuery({
     queryKey: ["bets", user?.id],
     enabled: !!user,
@@ -98,6 +131,8 @@ function ProfilePage() {
     { label: "Ajustes", Icon: Settings, onClick: () => setPanel("settings") },
     { label: "Ayuda y soporte", Icon: HelpCircle, onClick: () => setPanel("help") },
   ];
+
+  if (authReady && !user) return <GuestProfile />;
 
   return (
     <div className="px-3 pb-4 pt-3">
@@ -147,7 +182,7 @@ function ProfilePage() {
           </button>
         )}
         <button
-          onClick={() => void signOut()}
+          onClick={() => setConfirmLogout(true)}
           className="flex w-full items-center gap-3 px-3 py-3 text-left text-sm text-live"
         >
           <LogOut className="size-4" /> Cerrar sesión
@@ -165,6 +200,45 @@ function ProfilePage() {
           {panel === "responsible" && <ResponsiblePanel onDone={() => setPanel(null)} />}
           {panel === "settings" && <SettingsPanel />}
           {panel === "help" && <HelpPanel />}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={confirmLogout} onOpenChange={(o) => !o && !loggingOut && setConfirmLogout(false)}>
+        <DialogContent className="max-w-[88vw] rounded-xl">
+          <DialogHeader>
+            <DialogTitle className="font-display">¿CERRAR SESIÓN?</DialogTitle>
+            <DialogDescription>
+              Se cerrará tu sesión en este dispositivo. Tendrás que iniciar sesión de nuevo para
+              apostar o retirar.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              className="flex-1"
+              disabled={loggingOut}
+              onClick={() => setConfirmLogout(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              className="flex-1"
+              disabled={loggingOut}
+              onClick={async () => {
+                setLoggingOut(true);
+                try {
+                  await signOut();
+                  toast.success("Sesión cerrada");
+                  await navigate({ to: "/" });
+                } finally {
+                  setLoggingOut(false);
+                  setConfirmLogout(false);
+                }
+              }}
+            >
+              {loggingOut ? "Cerrando…" : "Sí, cerrar sesión"}
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

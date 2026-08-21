@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell } from "lucide-react";
+import { ArrowLeft, Bell, CheckCheck } from "lucide-react";
 import { getNotifications, markNotificationsRead } from "@/lib/notifications.functions";
 import { useApp } from "@/lib/store";
 
@@ -34,22 +34,54 @@ function when(iso: string) {
 function NotificationsPage() {
   const { user } = useApp();
   const qc = useQueryClient();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
   const { data, isLoading } = useQuery({
     queryKey: ["notifications", user?.id],
     enabled: !!user,
     queryFn: () => getNotifications(),
   });
 
-  useEffect(() => {
-    if (!user || !data?.some((n) => !n.read)) return;
-    void markNotificationsRead().then(() =>
-      qc.invalidateQueries({ queryKey: ["notifications"] }),
-    );
-  }, [user, data, qc]);
+  const unread = (data ?? []).filter((n) => !n.read).length;
+
+  async function markAll() {
+    setBusy(true);
+    try {
+      await markNotificationsRead();
+      await qc.invalidateQueries({ queryKey: ["notifications"] });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div className="px-3 pb-4 pt-3">
-      <h1 className="font-display text-lg font-bold">NOTIFICACIONES</h1>
+      <div className="flex items-center gap-2">
+        <button
+          aria-label="Volver"
+          onClick={() => router.history.back()}
+          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-foreground active:bg-muted"
+        >
+          <ArrowLeft className="size-4" />
+        </button>
+        <h1 className="font-display text-lg font-bold">
+          NOTIFICACIONES
+          {unread > 0 && (
+            <span className="ml-2 rounded-full bg-gold px-2 py-0.5 align-middle text-[10px] font-bold text-primary-foreground">
+              {unread}
+            </span>
+          )}
+        </h1>
+        {user && unread > 0 && (
+          <button
+            onClick={() => void markAll()}
+            disabled={busy}
+            className="ml-auto flex shrink-0 items-center gap-1 rounded-full border border-gold/60 px-3 py-1.5 text-[11px] font-bold text-gold disabled:opacity-60"
+          >
+            <CheckCheck className="size-3.5" /> Marcar todas
+          </button>
+        )}
+      </div>
       {!user ? (
         <p className="mt-4 text-sm text-muted-foreground">
           Inicia sesión para ver los avisos de tu cuenta.
@@ -61,13 +93,25 @@ function NotificationsPage() {
       ) : (
         <div className="surface-card mt-3 divide-y divide-border rounded-xl">
           {(data ?? []).map((n) => (
-            <div key={n.id} className="flex gap-3 px-3 py-3">
-              <Bell className={`mt-0.5 size-4 shrink-0 ${n.read ? "text-muted-foreground" : "text-gold"}`} />
-              <div className="min-w-0">
-                <p className="text-sm font-medium">{n.title}</p>
+            <div
+              key={n.id}
+              className={`flex gap-3 px-3 py-3 ${
+                n.read ? "opacity-70" : "border-l-2 border-l-gold bg-gold/5"
+              }`}
+            >
+              <Bell
+                className={`mt-0.5 size-4 shrink-0 ${n.read ? "text-muted-foreground" : "text-gold"}`}
+              />
+              <div className="min-w-0 flex-1">
+                <p
+                  className={`text-sm ${n.read ? "font-normal text-muted-foreground" : "font-bold text-foreground"}`}
+                >
+                  {n.title}
+                </p>
                 <p className="text-xs text-muted-foreground">{n.body}</p>
                 <p className="mt-1 text-[10px] text-muted-foreground">{when(n.created_at)}</p>
               </div>
+              {!n.read && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-gold" />}
             </div>
           ))}
         </div>
