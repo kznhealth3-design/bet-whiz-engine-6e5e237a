@@ -243,7 +243,7 @@ export function BetSlip() {
                 <span className="text-muted-foreground">
                   {asSingles ? "Total a apostar" : "Ganancia potencial"}
                 </span>
-                <span className="font-bold text-gold">
+                <span className="font-bold text-foreground">
                   {asSingles
                     ? money(singlesTotal)
                     : hasHidden
