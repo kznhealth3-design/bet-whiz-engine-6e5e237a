@@ -84,14 +84,13 @@ function VipMaintenancePage() {
         >
           APOSTAR EN LA PLATAFORMA
         </Link>
-        <a
-          href={TELEGRAM_VIP_URL}
-          target="_blank"
-          rel="noreferrer"
+        <button
+          type="button"
+          onClick={openSmartsuppChat}
           className="flex h-12 items-center justify-center rounded-xl border border-gold/60 bg-gold/10 font-display text-sm font-bold text-gold"
         >
           CONTACTAR AL SOPORTE VIP
-        </a>
+        </button>
       </div>
     </div>
   );
