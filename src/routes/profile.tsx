@@ -202,6 +202,45 @@ function ProfilePage() {
           {panel === "help" && <HelpPanel />}
         </DialogContent>
       </Dialog>
+
+      <Dialog open={confirmLogout} onOpenChange={(o) => !o && !loggingOut && setConfirmLogout(false)}>
+        <DialogContent className="max-w-[88vw] rounded-xl">
+          <DialogHeader>
+            <DialogTitle className="font-display">¿CERRAR SESIÓN?</DialogTitle>
+            <DialogDescription>
+              Se cerrará tu sesión en este dispositivo. Tendrás que iniciar sesión de nuevo para
+              apostar o retirar.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              className="flex-1"
+              disabled={loggingOut}
+              onClick={() => setConfirmLogout(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              className="flex-1"
+              disabled={loggingOut}
+              onClick={async () => {
+                setLoggingOut(true);
+                try {
+                  await signOut();
+                  toast.success("Sesión cerrada");
+                  await navigate({ to: "/" });
+                } finally {
+                  setLoggingOut(false);
+                  setConfirmLogout(false);
+                }
+              }}
+            >
+              {loggingOut ? "Cerrando…" : "Sí, cerrar sesión"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
