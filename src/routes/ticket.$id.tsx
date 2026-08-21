@@ -92,11 +92,19 @@ function TicketPage() {
           <Cell
             label={bet.status === "ganada" ? "Pagado" : "Potencial"}
             value={
-              bet.status === "abierta" && bet.bet_selections.some((s) => isVipMarket(s.market))
-                ? "—"
-                : money(Number(bet.status === "ganada" ? bet.payout : bet.potential))
+              bet.status === "perdida"
+                ? ""
+                : bet.status === "abierta" && bet.bet_selections.some((s) => isVipMarket(s.market))
+                  ? "—"
+                  : money(Number(bet.status === "ganada" ? bet.payout : bet.potential))
             }
-            gold
+            colorClass={
+              bet.status === "ganada"
+                ? "text-success"
+                : bet.status === "perdida"
+                  ? ""
+                  : "text-foreground"
+            }
           />
         </div>
       </div>
