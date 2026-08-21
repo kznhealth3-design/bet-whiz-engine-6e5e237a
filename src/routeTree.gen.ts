@@ -26,6 +26,7 @@ import { Route as PromotionsRouteImport } from './routes/promotions'
 import { Route as ResponsibleRouteImport } from './routes/responsible'
 import { Route as SportsRouteImport } from './routes/sports'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as VipMaintenanceRouteImport } from './routes/vip-maintenance'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as TicketIdRouteImport } from './routes/ticket.$id'
@@ -116,6 +117,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VerifyRoute = VerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VipMaintenanceRoute = VipMaintenanceRouteImport.update({
   id: '/vip-maintenance',
   path: '/vip-maintenance',
@@ -155,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/responsible': typeof ResponsibleRoute
   '/sports': typeof SportsRoute
   '/terms': typeof TermsRoute
+  '/verify': typeof VerifyRoute
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/responsible': typeof ResponsibleRoute
   '/sports': typeof SportsRoute
   '/terms': typeof TermsRoute
+  '/verify': typeof VerifyRoute
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
@@ -202,6 +210,7 @@ export interface FileRoutesById {
   '/responsible': typeof ResponsibleRoute
   '/sports': typeof SportsRoute
   '/terms': typeof TermsRoute
+  '/verify': typeof VerifyRoute
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
@@ -227,6 +236,7 @@ export interface FileRouteTypes {
     | '/responsible'
     | '/sports'
     | '/terms'
+    | '/verify'
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
@@ -250,6 +260,7 @@ export interface FileRouteTypes {
     | '/responsible'
     | '/sports'
     | '/terms'
+    | '/verify'
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
@@ -273,6 +284,7 @@ export interface FileRouteTypes {
     | '/responsible'
     | '/sports'
     | '/terms'
+    | '/verify'
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
@@ -297,6 +309,7 @@ export interface RootRouteChildren {
   ResponsibleRoute: typeof ResponsibleRoute
   SportsRoute: typeof SportsRoute
   TermsRoute: typeof TermsRoute
+  VerifyRoute: typeof VerifyRoute
   VipMaintenanceRoute: typeof VipMaintenanceRoute
   WalletRoute: typeof WalletRoute
   TicketIdRoute: typeof TicketIdRoute
@@ -424,6 +437,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/verify': {
+      id: '/verify'
+      path: '/verify'
+      fullPath: '/verify'
+      preLoaderRoute: typeof VerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vip-maintenance': {
       id: '/vip-maintenance'
       path: '/vip-maintenance'
@@ -473,6 +493,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResponsibleRoute: ResponsibleRoute,
   SportsRoute: SportsRoute,
   TermsRoute: TermsRoute,
+  VerifyRoute: VerifyRoute,
   VipMaintenanceRoute: VipMaintenanceRoute,
   WalletRoute: WalletRoute,
   TicketIdRoute: TicketIdRoute,
