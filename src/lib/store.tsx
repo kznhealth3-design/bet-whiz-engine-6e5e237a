@@ -192,6 +192,43 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return { ok: false, message: e instanceof Error ? e.message : "No se pudo apostar" };
       }
     },
+    placeSingles: async (stakes) => {
+      if (!user) return { ok: false, message: "Inicia sesión para apostar" };
+      const legs = slip.filter((s) => (stakes[s.id] ?? 0) > 0);
+      if (legs.length === 0) return { ok: false, message: "Ingresa el monto de cada apuesta" };
+      let firstId: string | undefined;
+      try {
+        for (const s of legs) {
+          const res = await placeBetFn({
+            data: {
+              stake: stakes[s.id]!,
+              selections: [
+                {
+                  eventId: s.eventId,
+                  sportKey: s.sportKey,
+                  league: s.league,
+                  match: s.match,
+                  market: s.market,
+                  marketKey: s.marketKey,
+                  pick: s.pick,
+                  point: s.point ?? null,
+                  odds: s.odds,
+                  commenceTime: s.commenceTime ?? null,
+                },
+              ],
+            },
+          });
+          firstId = firstId ?? res.betId;
+        }
+      } catch (e) {
+        refresh();
+        return { ok: false, message: e instanceof Error ? e.message : "No se pudo apostar" };
+      }
+      setSlip([]);
+      setSlipOpen(false);
+      refresh();
+      return { ok: true, message: `${legs.length} apuesta(s) simple(s) registradas`, betId: firstId };
+    },
     refresh,
     signOut: async () => {
       await supabase.auth.signOut();
