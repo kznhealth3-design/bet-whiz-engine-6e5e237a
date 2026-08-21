@@ -433,11 +433,12 @@ async function enrich(list: ScoreEvent[], cap = 10): Promise<NormalizedEvent[]> 
     const [sport, id] = f.id.split(":");
     if (sport && id) requestOdds(sport, id);
   }
-  // Give the queue a short window to deliver before responding.
-  const deadline = Date.now() + 9000;
+  // Respond fast: whatever the queue has not delivered arrives on the next poll.
+  const deadline = Date.now() + 3500;
   while (Date.now() < deadline && oddsInFlight.size > 0) {
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 250));
   }
+
   return list.map((f) => toNormalized(f, oddsReady.get(f.id)));
 }
 
