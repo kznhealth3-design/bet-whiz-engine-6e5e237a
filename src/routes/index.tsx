@@ -49,7 +49,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function CountdownTimer({ expiresAt }: { expiresAt: string }) {
+function CountdownTimer({ expiresAt, active }: { expiresAt: string; active: boolean }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -67,17 +67,26 @@ function CountdownTimer({ expiresAt }: { expiresAt: string }) {
     { v: seconds, l: "SEG" },
   ];
   return (
-    <div className="border-t border-border pt-2">
-      <p className="text-center text-[9px] font-bold tracking-wider text-gold">TIEMPO RESTANTE</p>
-      <div className="mt-1.5 flex justify-center gap-2">
+    <div className="border-t border-border bg-elevated/30 py-2">
+      <p className={cn("text-center text-[8px] font-bold tracking-wider", active ? "text-gold" : "text-sky")}>
+        TIEMPO RESTANTE
+      </p>
+      <div className="mt-1 flex justify-between px-2">
         {units.map(({ v, l }) => (
-          <div key={l} className="flex flex-col items-center">
-            <div className="gold-gradient flex h-10 w-10 items-center justify-center rounded-lg text-primary-foreground shadow-lg shadow-gold/20">
-              <span className="font-display text-lg font-bold">
-                {String(v).padStart(2, "0")}
-              </span>
+          <div key={l} className="flex flex-1 flex-col items-center">
+            <div
+              className={cn(
+                "flex h-7 w-full max-w-[46px] items-center justify-center rounded-md text-[13px] font-bold shadow-sm",
+                active
+                  ? "gold-gradient text-primary-foreground shadow-gold/20"
+                  : "bg-sky text-sky-foreground shadow-sky/20",
+              )}
+            >
+              <span className="font-display font-bold">{String(v).padStart(2, "0")}</span>
             </div>
-            <span className="mt-1 text-[9px] font-bold tracking-wider text-gold">{l}</span>
+            <span className={cn("mt-0.5 text-[7px] font-bold tracking-wider", active ? "text-gold" : "text-sky")}>
+              {l}
+            </span>
           </div>
         ))}
       </div>
