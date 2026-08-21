@@ -26,11 +26,17 @@ export const Route = createFileRoute("/ticket/$id")({
 });
 
 const STATUS_UI = {
-  abierta: { label: "EN JUEGO", Icon: Clock, cls: "text-gold" },
+  abierta: { label: "EN JUEGO", Icon: Clock, cls: "text-pending" },
+  pre: { label: "POR INICIAR", Icon: Clock, cls: "text-sky" },
   ganada: { label: "GANADA", Icon: CheckCircle2, cls: "text-success" },
   perdida: { label: "PERDIDA", Icon: XCircle, cls: "text-live" },
   anulada: { label: "ANULADA", Icon: XCircle, cls: "text-muted-foreground" },
 } as const;
+
+function hasKickedOff(selections: { commence_time?: string | null }[]) {
+  const now = Date.now();
+  return selections.some((s) => s.commence_time && new Date(s.commence_time).getTime() <= now);
+}
 
 function TicketPage() {
   const { id } = Route.useParams();
@@ -54,11 +60,14 @@ function TicketPage() {
   if (isLoading) return <p className="px-4 py-16 text-center text-sm">Cargando boleto…</p>;
   if (!bet) return <p className="px-4 py-16 text-center text-sm">Boleto no encontrado.</p>;
 
-  const st = STATUS_UI[bet.status as keyof typeof STATUS_UI] ?? STATUS_UI.abierta;
+  const effectiveStatus =
+    bet.status === "abierta" && !hasKickedOff(bet.bet_selections) ? "pre" : bet.status;
+  const st = STATUS_UI[effectiveStatus as keyof typeof STATUS_UI] ?? STATUS_UI.abierta;
+  const topBorder = effectiveStatus === "pre" ? "border-sky/50" : "border-gold/50";
 
   return (
     <div className="px-3 pb-6 pt-4">
-      <div className="surface-card rounded-xl border border-gold/50 p-4 text-center">
+      <div className={cn("surface-card rounded-xl border p-4 text-center", topBorder)}>
         <st.Icon className={cn("mx-auto size-10", st.cls)} />
         <p className={cn("mt-2 font-display text-lg font-bold", st.cls)}>{st.label}</p>
         <p className="mt-1 text-xs text-muted-foreground">
