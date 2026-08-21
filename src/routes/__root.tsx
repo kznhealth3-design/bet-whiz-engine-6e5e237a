@@ -163,7 +163,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AppProvider>
-        <div className="mx-auto min-h-screen max-w-lg pb-24">
+        <div className="app-shell min-h-screen overflow-x-hidden pb-24">
           <AuthGate>
             <Header />
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
