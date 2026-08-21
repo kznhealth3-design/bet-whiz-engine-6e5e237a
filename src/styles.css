@@ -39,6 +39,8 @@
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-live: var(--live);
+  --color-sky: var(--sky);
+  --color-sky-foreground: var(--sky-foreground);
   --color-cashout: var(--cashout);
   --color-pending: var(--pending);
   --color-border: var(--border);
@@ -87,6 +89,8 @@
   --success: oklch(0.6 0.16 150);
   --success-foreground: oklch(0.98 0 0);
   --live: oklch(0.62 0.23 25);
+  --sky: oklch(0.72 0.12 230);
+  --sky-foreground: oklch(0.18 0.03 230);
   --cashout: oklch(0.62 0.14 240);
   --pending: oklch(0.72 0.14 75);
   --border: oklch(0.37 0.009 90);

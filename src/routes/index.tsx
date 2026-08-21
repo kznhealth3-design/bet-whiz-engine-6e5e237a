@@ -49,7 +49,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function CountdownTimer({ expiresAt }: { expiresAt: string }) {
+function CountdownTimer({ expiresAt, active }: { expiresAt: string; active: boolean }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -67,17 +67,26 @@ function CountdownTimer({ expiresAt }: { expiresAt: string }) {
     { v: seconds, l: "SEG" },
   ];
   return (
-    <div className="border-t border-border pt-2">
-      <p className="text-center text-[9px] font-bold tracking-wider text-gold">TIEMPO RESTANTE</p>
-      <div className="mt-1.5 flex justify-center gap-2">
+    <div className="border-t border-border bg-elevated/30 py-2">
+      <p className={cn("text-center text-[8px] font-bold tracking-wider", active ? "text-gold" : "text-sky")}>
+        TIEMPO RESTANTE
+      </p>
+      <div className="mt-1 flex justify-between px-2">
         {units.map(({ v, l }) => (
-          <div key={l} className="flex flex-col items-center">
-            <div className="gold-gradient flex h-10 w-10 items-center justify-center rounded-lg text-primary-foreground shadow-lg shadow-gold/20">
-              <span className="font-display text-lg font-bold">
-                {String(v).padStart(2, "0")}
-              </span>
+          <div key={l} className="flex flex-1 flex-col items-center">
+            <div
+              className={cn(
+                "flex h-7 w-full max-w-[46px] items-center justify-center rounded-md text-[13px] font-bold shadow-sm",
+                active
+                  ? "gold-gradient text-primary-foreground shadow-gold/20"
+                  : "bg-sky text-sky-foreground shadow-sky/20",
+              )}
+            >
+              <span className="font-display font-bold">{String(v).padStart(2, "0")}</span>
             </div>
-            <span className="mt-1 text-[9px] font-bold tracking-wider text-gold">{l}</span>
+            <span className={cn("mt-0.5 text-[7px] font-bold tracking-wider", active ? "text-gold" : "text-sky")}>
+              {l}
+            </span>
           </div>
         ))}
       </div>
@@ -91,13 +100,30 @@ function MembershipCard() {
     d.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
 
   return (
-    <div className="mx-3 mt-3 flex overflow-hidden rounded-xl border border-gold/70">
-      <div className="flex-1 p-2">
-        <div className="flex items-center gap-1.5 border-b border-border pb-1.5">
-          <Crown className="size-4 text-gold" />
-          <h2 className="font-display text-xs font-bold tracking-wide text-gold">MI MEMBRESÍA</h2>
+    <div
+      className={cn(
+        "mx-3 mt-3 flex overflow-hidden rounded-xl border",
+        membershipActive ? "border-gold/70" : "border-sky/70",
+      )}
+    >
+      <div className="flex-1">
+        <div
+          className={cn(
+            "flex items-center gap-1.5 border-b border-border px-2 py-1.5",
+            membershipActive ? "bg-gold/10" : "bg-sky/10",
+          )}
+        >
+          <Crown className={cn("size-4", membershipActive ? "text-gold" : "text-sky")} />
+          <h2
+            className={cn(
+              "font-display text-xs font-bold tracking-wide",
+              membershipActive ? "text-gold" : "text-sky",
+            )}
+          >
+            MI MEMBRESÍA
+          </h2>
         </div>
-        <div className="grid grid-cols-3 gap-1.5 py-2">
+        <div className="grid grid-cols-3 gap-1.5 px-2 py-2">
           <Field label="NOMBRE" value={fullName} />
           <Field label="PLAN" value={plan.label} />
           <div>
@@ -107,14 +133,14 @@ function MembershipCard() {
                 "mt-0.5 inline-block rounded px-1.5 py-0.5 text-[9px] font-bold",
                 membershipActive
                   ? "bg-success text-success-foreground"
-                  : "bg-live/20 text-live ring-1 ring-live/50",
+                  : "bg-sky/20 text-sky ring-1 ring-sky/50",
               )}
             >
               {membershipActive ? "ACTIVA" : "PENDIENTE"}
             </span>
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-1.5 border-t border-border py-2">
+        <div className="grid grid-cols-3 gap-1.5 border-t border-border px-2 py-2">
           <DateField label="INICIO" value={membershipActive ? fmt(new Date()) : "—"} />
           <DateField label="DURACIÓN" value={`${plan.days} DÍAS`} />
           <DateField
@@ -123,9 +149,9 @@ function MembershipCard() {
           />
         </div>
         {membershipActive && membershipExpiresAt ? (
-          <CountdownTimer expiresAt={membershipExpiresAt} />
+          <CountdownTimer expiresAt={membershipExpiresAt} active={membershipActive} />
         ) : (
-          <div className="border-t border-border pt-1.5 text-center">
+          <div className="border-t border-border bg-elevated/30 px-2 py-2 text-center">
             <p className="text-[10px] text-muted-foreground">
               Activa tu membresía para ver el contador
             </p>
