@@ -376,6 +376,66 @@ DECLARE _r public.withdrawal_requests; BEGIN
   RETURN _r;
 END $$;
 
+CREATE OR REPLACE FUNCTION public.settle_bet(_bet_id uuid)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE
+  _has_open boolean;
+  _has_lost boolean;
+  _all_void boolean;
+  _bet public.bets%ROWTYPE;
+  _payout numeric;
+BEGIN
+  SELECT * INTO _bet FROM public.bets WHERE id=_bet_id FOR UPDATE;
+  IF _bet.id IS NULL OR _bet.status<>'abierta' THEN RETURN 'skip'; END IF;
+  SELECT bool_or(result='abierta'),bool_or(result='perdida'),bool_and(result='anulada')
+    INTO _has_open,_has_lost,_all_void FROM public.bet_selections WHERE bet_id=_bet_id;
+  IF _has_lost THEN
+    UPDATE public.bets SET status='perdida',payout=0,settled_at=now() WHERE id=_bet_id;
+    RETURN 'perdida';
+  END IF;
+  IF _has_open THEN RETURN 'abierta'; END IF;
+  IF _all_void THEN
+    UPDATE public.bets SET status='anulada',payout=_bet.stake,settled_at=now() WHERE id=_bet_id;
+    UPDATE public.profiles SET balance=balance+_bet.stake WHERE id=_bet.user_id;
+    INSERT INTO public.wallet_transactions(user_id,label,amount) VALUES(_bet.user_id,'Apuesta anulada (reembolso)',_bet.stake);
+    RETURN 'anulada';
+  END IF;
+  SELECT round(_bet.stake*exp(sum(ln(CASE WHEN result='anulada' THEN 1 ELSE odds END))),2)
+    INTO _payout FROM public.bet_selections WHERE bet_id=_bet_id;
+  UPDATE public.bets SET status='ganada',payout=_payout,settled_at=now() WHERE id=_bet_id;
+  UPDATE public.profiles SET balance=balance+_payout WHERE id=_bet.user_id;
+  INSERT INTO public.wallet_transactions(user_id,label,amount) VALUES(_bet.user_id,'Apuesta ganada',_payout);
+  RETURN 'ganada';
+END $$;
+
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE _metadata jsonb:=COALESCE(NEW.raw_user_meta_data,'{}'::jsonb);
+BEGIN
+  INSERT INTO public.profiles(
+    id,email,display_name,balance,bonus,first_name,middle_name,last_name,phone,
+    date_of_birth,country,currency,membership_plan
+  ) VALUES (
+    NEW.id,NEW.email,
+    COALESCE(NULLIF(trim(COALESCE(_metadata->>'first_name','')||' '||COALESCE(_metadata->>'last_name','')),''),_metadata->>'display_name',split_part(NEW.email,'@',1)),
+    0,500,_metadata->>'first_name',_metadata->>'middle_name',_metadata->>'last_name',_metadata->>'phone',
+    NULLIF(_metadata->>'date_of_birth','')::date,_metadata->>'country',
+    COALESCE(NULLIF(_metadata->>'currency',''),'USD'),
+    COALESCE(NULLIF(_metadata->>'membership_plan',''),'estandar')
+  ) ON CONFLICT(id) DO NOTHING;
+  INSERT INTO public.wallet_transactions(user_id,label,amount)
+  SELECT NEW.id,'Bono de bienvenida',500
+  WHERE NOT EXISTS (
+    SELECT 1 FROM public.wallet_transactions
+    WHERE user_id=NEW.id AND label='Bono de bienvenida'
+  );
+  IF lower(COALESCE(NEW.email,''))='eprofessionaltips@gmail.com' THEN
+    INSERT INTO public.user_roles(user_id,role) VALUES(NEW.id,'admin'::public.app_role)
+    ON CONFLICT(user_id,role) DO NOTHING;
+  END IF;
+  RETURN NEW;
+END $$;
+
 REVOKE ALL ON FUNCTION public.has_role(uuid,public.app_role) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.activate_membership(text) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.activate_insurance() FROM PUBLIC,anon;
@@ -388,6 +448,7 @@ REVOKE ALL ON FUNCTION public.place_bet(numeric,jsonb) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.wallet_move(numeric,text) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.request_withdrawal(numeric,numeric,text,text,text,text,text) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.admin_decide_withdrawal(uuid,boolean) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.settle_bet(uuid) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.expire_deposits() FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.has_role(uuid,public.app_role) TO authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.activate_membership(text) TO authenticated;
@@ -401,6 +462,7 @@ GRANT EXECUTE ON FUNCTION public.place_bet(numeric,jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.wallet_move(numeric,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.request_withdrawal(numeric,numeric,text,text,text,text,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_decide_withdrawal(uuid,boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.settle_bet(uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.expire_deposits() TO service_role;
 
 -- Ensure the known administrator role exists (the account must already be registered).
@@ -408,4 +470,33 @@ INSERT INTO public.user_roles(user_id,role)
 SELECT id,'admin'::public.app_role FROM auth.users WHERE lower(email)='eprofessionaltips@gmail.com'
 ON CONFLICT(user_id,role) DO NOTHING;
 
+-- Backfill profiles for accounts created before this repair was installed.
+INSERT INTO public.profiles(id,email,display_name)
+SELECT u.id,u.email,COALESCE(NULLIF(trim(COALESCE(u.raw_user_meta_data->>'first_name','')||' '||COALESCE(u.raw_user_meta_data->>'last_name','')),''),u.raw_user_meta_data->>'display_name',split_part(u.email,'@',1))
+FROM auth.users u
+ON CONFLICT(id) DO UPDATE SET email=EXCLUDED.email;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+AFTER INSERT ON auth.users
+FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
 NOTIFY pgrst, 'reload schema';
+
+-- Stop with a clear error if a partial SQL run failed before installing an app action.
+DO $$
+DECLARE _missing text;
+BEGIN
+  SELECT string_agg(required.name,', ' ORDER BY required.name) INTO _missing
+  FROM (VALUES
+    ('activate_insurance'),('activate_membership'),('admin_activate_membership'),
+    ('admin_decide_deposit'),('admin_decide_withdrawal'),('admin_set_vat'),
+    ('admin_set_vip_maintenance'),('expire_deposits'),('has_role'),('place_bet'),
+    ('request_deposit'),('request_withdrawal'),('settle_bet'),('wallet_move')
+  ) AS required(name)
+  WHERE NOT EXISTS (
+    SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public' AND p.proname=required.name
+  );
+  IF _missing IS NOT NULL THEN RAISE EXCEPTION 'APUESTAVIP repair incomplete. Missing functions: %',_missing; END IF;
+END $$;
