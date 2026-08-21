@@ -87,8 +87,8 @@
   --live: oklch(0.62 0.23 25);
   --cashout: oklch(0.62 0.14 240);
   --pending: oklch(0.72 0.14 75);
-  --border: oklch(0.28 0.008 90);
-  --input: oklch(0.28 0.008 90);
+  --border: oklch(0.37 0.009 90);
+  --input: oklch(0.37 0.009 90);
   --ring: oklch(0.82 0.16 85);
   --chart-1: oklch(0.82 0.16 85);
   --chart-2: oklch(0.6 0.16 150);
