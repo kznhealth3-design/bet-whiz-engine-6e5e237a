@@ -26,11 +26,17 @@ export const Route = createFileRoute("/ticket/$id")({
 });
 
 const STATUS_UI = {
-  abierta: { label: "EN JUEGO", Icon: Clock, cls: "text-gold" },
+  abierta: { label: "EN JUEGO", Icon: Clock, cls: "text-pending" },
+  pre: { label: "POR INICIAR", Icon: Clock, cls: "text-sky" },
   ganada: { label: "GANADA", Icon: CheckCircle2, cls: "text-success" },
   perdida: { label: "PERDIDA", Icon: XCircle, cls: "text-live" },
   anulada: { label: "ANULADA", Icon: XCircle, cls: "text-muted-foreground" },
 } as const;
+
+function hasKickedOff(selections: { commence_time?: string | null }[]) {
+  const now = Date.now();
+  return selections.some((s) => s.commence_time && new Date(s.commence_time).getTime() <= now);
+}
 
 function TicketPage() {
   const { id } = Route.useParams();
