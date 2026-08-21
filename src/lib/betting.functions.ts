@@ -20,12 +20,43 @@ const PROFILE_COLS =
 export const getProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data } = await context.supabase
+    const { data, error } = await context.supabase
       .from("profiles")
       .select(PROFILE_COLS)
       .eq("id", context.userId)
       .maybeSingle();
-    return data;
+    if (error) throw new Error(error.message);
+    if (data) return data;
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const metadata = (context.claims?.user_metadata ?? {}) as Record<string, unknown>;
+    const email = typeof context.claims?.email === "string" ? context.claims.email : null;
+    const firstName = typeof metadata.first_name === "string" ? metadata.first_name : null;
+    const lastName = typeof metadata.last_name === "string" ? metadata.last_name : null;
+    const { data: created, error: createError } = await supabaseAdmin
+      .from("profiles")
+      .upsert({
+        id: context.userId,
+        email,
+        display_name:
+          [firstName, lastName].filter(Boolean).join(" ") ||
+          (typeof metadata.display_name === "string" ? metadata.display_name : null) ||
+          email?.split("@")[0] ||
+          "Usuario",
+        first_name: firstName,
+        middle_name: typeof metadata.middle_name === "string" ? metadata.middle_name : null,
+        last_name: lastName,
+        phone: typeof metadata.phone === "string" ? metadata.phone : null,
+        date_of_birth: typeof metadata.date_of_birth === "string" ? metadata.date_of_birth : null,
+        country: typeof metadata.country === "string" ? metadata.country : null,
+        currency: typeof metadata.currency === "string" ? metadata.currency : "USD",
+        membership_plan:
+          typeof metadata.membership_plan === "string" ? metadata.membership_plan : "estandar",
+      })
+      .select(PROFILE_COLS)
+      .single();
+    if (createError) throw new Error(createError.message);
+    return created;
   });
 
 export const activateMembership = createServerFn({ method: "POST" })

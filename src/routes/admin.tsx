@@ -341,7 +341,7 @@ function Deposits() {
 
 function Users({ onOpen }: { onOpen: (id: string) => void }) {
   const [filter, setFilter] = useState<"todos" | "activos" | "pendientes">("todos");
-  const { data: rows = [], isLoading } = useQuery({
+  const { data: rows = [], isLoading, error } = useQuery({
     queryKey: ["admin-users"],
     queryFn: () => adminListUsers(),
   });
@@ -351,6 +351,13 @@ function Users({ onOpen }: { onOpen: (id: string) => void }) {
       <div className="flex justify-center py-10">
         <Loader2 className="size-5 animate-spin text-gold" />
       </div>
+    );
+
+  if (error)
+    return (
+      <p className="surface-card mt-3 rounded-xl px-3 py-8 text-center text-sm text-live">
+        {error instanceof Error ? error.message : "No se pudieron cargar los usuarios."}
+      </p>
     );
 
   const isActive = (u: { membership_status: string; membership_expires_at: string | null }) =>
