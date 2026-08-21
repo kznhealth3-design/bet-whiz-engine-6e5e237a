@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell } from "lucide-react";
+import { ArrowLeft, Bell, CheckCheck } from "lucide-react";
 import { getNotifications, markNotificationsRead } from "@/lib/notifications.functions";
 import { useApp } from "@/lib/store";
 
