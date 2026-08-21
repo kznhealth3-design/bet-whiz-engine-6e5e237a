@@ -30,5 +30,3 @@ export const banksOf = (country?: string | null): string[] =>
 
 /** Retiro mínimo expresado en USD. */
 export const MIN_WITHDRAW_USD = 3000;
-
-export const SUPPORT_WHATSAPP = "https://wa.me/584120000000";
