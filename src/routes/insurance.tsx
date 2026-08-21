@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { activateInsurance } from "@/lib/betting.functions";
+import { INSURANCE_PRICE } from "@/lib/vip";
+import { InsufficientFundsDialog } from "@/components/vip/insufficient-funds-dialog";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
 import { Button } from "@/components/ui/button";
@@ -194,6 +196,14 @@ function InsurancePage() {
           Se descuenta de tu saldo disponible ({money(balance)}).
         </p>
       </div>
+
+      <InsufficientFundsDialog
+        open={noFunds}
+        onOpenChange={setNoFunds}
+        concept="el seguro de apuestas"
+        price={INSURANCE_PRICE}
+        balance={balance}
+      />
     </div>
   );
 }
