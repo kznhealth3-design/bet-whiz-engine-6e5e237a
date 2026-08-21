@@ -182,7 +182,7 @@ function ProfilePage() {
           </button>
         )}
         <button
-          onClick={() => void signOut()}
+          onClick={() => setConfirmLogout(true)}
           className="flex w-full items-center gap-3 px-3 py-3 text-left text-sm text-live"
         >
           <LogOut className="size-4" /> Cerrar sesión
