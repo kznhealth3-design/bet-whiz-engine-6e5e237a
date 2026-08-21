@@ -21,6 +21,7 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PromotionsRouteImport } from './routes/promotions'
+import { Route as ResponsibleRouteImport } from './routes/responsible'
 import { Route as SportsRouteImport } from './routes/sports'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VipMaintenanceRouteImport } from './routes/vip-maintenance'
@@ -88,6 +89,11 @@ const PromotionsRoute = PromotionsRouteImport.update({
   path: '/promotions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResponsibleRoute = ResponsibleRouteImport.update({
+  id: '/responsible',
+  path: '/responsible',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SportsRoute = SportsRouteImport.update({
   id: '/sports',
   path: '/sports',
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
+  '/responsible': typeof ResponsibleRoute
   '/sports': typeof SportsRoute
   '/terms': typeof TermsRoute
   '/vip-maintenance': typeof VipMaintenanceRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
+  '/responsible': typeof ResponsibleRoute
   '/sports': typeof SportsRoute
   '/terms': typeof TermsRoute
   '/vip-maintenance': typeof VipMaintenanceRoute
@@ -173,6 +181,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
+  '/responsible': typeof ResponsibleRoute
   '/sports': typeof SportsRoute
   '/terms': typeof TermsRoute
   '/vip-maintenance': typeof VipMaintenanceRoute
@@ -195,6 +204,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/promotions'
+    | '/responsible'
     | '/sports'
     | '/terms'
     | '/vip-maintenance'
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/promotions'
+    | '/responsible'
     | '/sports'
     | '/terms'
     | '/vip-maintenance'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/promotions'
+    | '/responsible'
     | '/sports'
     | '/terms'
     | '/vip-maintenance'
@@ -256,6 +268,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   PromotionsRoute: typeof PromotionsRoute
+  ResponsibleRoute: typeof ResponsibleRoute
   SportsRoute: typeof SportsRoute
   TermsRoute: typeof TermsRoute
   VipMaintenanceRoute: typeof VipMaintenanceRoute
@@ -350,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PromotionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/responsible': {
+      id: '/responsible'
+      path: '/responsible'
+      fullPath: '/responsible'
+      preLoaderRoute: typeof ResponsibleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sports': {
       id: '/sports'
       path: '/sports'
@@ -408,6 +428,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   PromotionsRoute: PromotionsRoute,
+  ResponsibleRoute: ResponsibleRoute,
   SportsRoute: SportsRoute,
   TermsRoute: TermsRoute,
   VipMaintenanceRoute: VipMaintenanceRoute,
