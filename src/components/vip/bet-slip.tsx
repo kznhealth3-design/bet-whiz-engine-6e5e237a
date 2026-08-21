@@ -90,7 +90,7 @@ export function BetSlip() {
       {slip.length > 0 && !slipOpen && (
         <button
           onClick={() => setSlipOpen(true)}
-          className="gold-gradient fixed inset-x-4 bottom-20 z-40 flex items-center justify-between rounded-xl px-4 py-3 text-primary-foreground shadow-[var(--shadow-gold)]"
+          className="gold-gradient fixed bottom-20 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-[30rem] -translate-x-1/2 items-center justify-between rounded-xl px-4 py-3 text-primary-foreground shadow-[var(--shadow-gold)] md:max-w-[38rem] lg:max-w-[46rem]"
         >
           <span className="flex items-center gap-2 text-sm font-bold">
             <Ticket className="size-4" /> Boleto ({slip.length})
