@@ -63,6 +63,7 @@ function SportsPage() {
             onClick={() => {
               setSport(s);
               setLeague(null);
+              setQuery("");
             }}
             className={cn(
               "surface-card flex flex-col items-center gap-2 rounded-xl py-4 text-xs",
@@ -74,6 +75,13 @@ function SportsPage() {
           </button>
         ))}
       </div>
+
+      <EventSearch
+        value={query}
+        onChange={setQuery}
+        placeholder={`Buscar en ${sport.label}...`}
+        className="mt-3"
+      />
 
       <h2 className="mt-5 font-display text-sm font-bold">LIGAS DE {sport.label.toUpperCase()}</h2>
       <div className="surface-card mt-2 divide-y divide-border rounded-xl">
