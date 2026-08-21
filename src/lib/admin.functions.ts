@@ -86,6 +86,27 @@ export const adminDecideDeposit = createServerFn({ method: "POST" })
       ...(typeof data.amount === "number" ? { _amount: data.amount } : {}),
     });
     if (error) throw new Error(error.message);
+    const { data: row } = await context.supabase
+      .from("deposit_requests")
+      .select("user_id, amount")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (row) {
+      const { notifyUser } = await import("./email.server");
+      await notifyUser(row.user_id, data.approve
+        ? {
+            title: "Depósito aprobado",
+            body: `Tu depósito de ${row.amount} fue acreditado en tu saldo.`,
+            kind: "deposito",
+            html: `<p>Confirmamos tu depósito de <b>${row.amount}</b>. Ya está disponible en tu saldo.</p>`,
+          }
+        : {
+            title: "Depósito cancelado",
+            body: `Tu solicitud de depósito de ${row.amount} fue cancelada.`,
+            kind: "deposito",
+            html: `<p>Tu solicitud de depósito de <b>${row.amount}</b> fue cancelada.</p><p>Si crees que es un error, contacta con soporte.</p>`,
+          });
+    }
     return { ok: true };
   });
 
@@ -98,6 +119,20 @@ export const adminSetVipMaintenance = createServerFn({ method: "POST" })
       _on: data.on,
     });
     if (error) throw new Error(error.message);
+    const { notifyUser } = await import("./email.server");
+    await notifyUser(data.userId, data.on
+      ? {
+          title: "Mantenimiento VIP activado",
+          body: "Tu cuenta entró en mantenimiento VIP: recibirás los pronósticos del equipo.",
+          kind: "mantenimiento",
+          html: `<p>Tu cuenta está ahora en <b>mantenimiento VIP</b>.</p><p>El equipo te enviará pronósticos con el monto mínimo recomendado. Revisa la sección VIP en la app.</p>`,
+        }
+      : {
+          title: "Mantenimiento VIP desactivado",
+          body: "Tu cuenta salió del modo mantenimiento VIP.",
+          kind: "mantenimiento",
+          html: `<p>El <b>mantenimiento VIP</b> de tu cuenta finalizó. Puedes seguir apostando con normalidad.</p>`,
+        });
     return { ok: true };
   });
 
@@ -122,6 +157,13 @@ export const adminActivateMembership = createServerFn({ method: "POST" })
       ...(data.plan ? { _plan: data.plan } : {}),
     });
     if (error) throw new Error(error.message);
+    const { notifyUser } = await import("./email.server");
+    await notifyUser(data.userId, {
+      title: "Membresía VIP activada",
+      body: "Tu membresía VIP fue activada por el equipo.",
+      kind: "membresia",
+      html: `<p>Tu <b>membresía VIP</b> fue activada. Ya tienes acceso completo a los pronósticos VIP.</p>`,
+    });
     return { ok: true };
   });
 
@@ -162,6 +204,27 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
       _approve: data.approve,
     });
     if (error) throw new Error(error.message);
+    const { data: row } = await context.supabase
+      .from("withdrawal_requests")
+      .select("user_id, amount, bank")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (row) {
+      const { notifyUser } = await import("./email.server");
+      await notifyUser(row.user_id, data.approve
+        ? {
+            title: "Retiro procesado",
+            body: `Tu retiro de ${row.amount} fue aprobado y enviado a ${row.bank}.`,
+            kind: "retiro",
+            html: `<p>Tu retiro de <b>${row.amount}</b> fue aprobado y enviado a <b>${row.bank}</b>.</p><p>El abono puede tardar hasta 24 horas hábiles.</p>`,
+          }
+        : {
+            title: "Retiro rechazado",
+            body: `Tu solicitud de retiro de ${row.amount} fue rechazada.`,
+            kind: "retiro",
+            html: `<p>Tu solicitud de retiro de <b>${row.amount}</b> fue rechazada.</p><p>Contacta con soporte para más detalles.</p>`,
+          });
+    }
     return { ok: true };
   });
 
@@ -237,6 +300,20 @@ export const adminCreatePick = createServerFn({ method: "POST" })
     }));
     const { error } = await context.supabase.from("vip_picks").insert(rows);
     if (error) throw new Error(error.message);
+    const { data: targets } = await context.supabase
+      .from("profiles")
+      .select("id")
+      .eq("vip_maintenance", true);
+    const { notifyUser } = await import("./email.server");
+    const detail = data.legs.map((l) => `${l.match} — ${l.pick} (${l.odds})`).join("<br/>");
+    for (const t of targets ?? []) {
+      await notifyUser(t.id, {
+        title: "Nuevo pronóstico VIP disponible",
+        body: `El equipo VIP publicó un nuevo pronóstico (mínimo ${data.minStakeUsd} USD).`,
+        kind: "vip",
+        html: `<p>El equipo VIP acaba de enviarte un nuevo pronóstico.</p><p>${detail}</p><p>Monto mínimo recomendado: <b>${data.minStakeUsd} USD</b>.</p><p>Entra en la app para jugarlo antes del cierre.</p>`,
+      });
+    }
     return { ok: true, groupId };
   });
 
