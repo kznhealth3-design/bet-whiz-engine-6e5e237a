@@ -592,14 +592,13 @@ function WalletPage() {
           >
             VALIDAR Y RETIRAR
           </button>
-          <a
-            href={SUPPORT_WHATSAPP}
-            target="_blank"
-            rel="noreferrer"
-            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 font-display text-sm font-bold tracking-wide text-gold"
+          <button
+            type="button"
+            onClick={openSmartsuppChat}
+            className="flex h-11 items-center-center gap-2 rounded-xl border border-gold/60 font-display text-sm font-bold tracking-wide text-gold"
           >
             <Headphones className="size-4" /> NO TENGO MI CÓDIGO VAT
-          </a>
+          </button>
           <button
             onClick={() => setVatOpen(false)}
             className="text-[11px] text-muted-foreground underline"
