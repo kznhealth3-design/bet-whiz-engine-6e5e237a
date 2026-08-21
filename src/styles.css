@@ -186,3 +186,17 @@
     opacity: 0.25;
   }
 }
+
+/* Fluid app shell: phones → tablets → laptops. */
+@utility app-shell {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 32rem;
+
+  @media (min-width: 768px) {
+    max-width: 40rem;
+  }
+  @media (min-width: 1024px) {
+    max-width: 48rem;
+  }
+}
