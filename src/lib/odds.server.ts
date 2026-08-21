@@ -29,6 +29,9 @@ const HOSTS: Record<string, string> = {
   "american-football": "v1.american-football.api-sports.io",
   baseball: "v1.baseball.api-sports.io",
   hockey: "v1.hockey.api-sports.io",
+  volleyball: "v1.volleyball.api-sports.io",
+  handball: "v1.handball.api-sports.io",
+  rugby: "v1.rugby.api-sports.io",
 };
 
 const TTL = 60 * 60_000;
@@ -58,7 +61,7 @@ export function seasonFor(sport: string): string {
   const now = new Date();
   const y = now.getUTCFullYear();
   const m = now.getUTCMonth() + 1;
-  if (sport === "basketball") {
+  if (["basketball", "hockey", "volleyball", "handball", "rugby"].includes(sport)) {
     const start = m >= 8 ? y : y - 1;
     return `${start}-${start + 1}`;
   }
@@ -409,6 +412,44 @@ function toNormalized(f: ScoreEvent, row: RawOdds | undefined): NormalizedEvent 
  */
 const oddsReady = new Map<string, RawOdds>();
 const oddsInFlight = new Set<string>();
+const bulkInFlight = new Set<string>();
+
+function oddsFixtureId(row: RawOdds): string | null {
+  const id = row.fixture?.id ?? row.game?.id;
+  return id ? String(id) : null;
+}
+
+/**
+ * One request per page of `odds?date=` returns the odds of many games at once,
+ * which is far cheaper than asking fixture by fixture. Runs in the background
+ * and feeds the same in-memory map used by the per-fixture path.
+ */
+function requestBulkOdds(sport: string) {
+  const day = new Date().toISOString().slice(0, 10);
+  const k = `${sport}:${day}`;
+  if (bulkInFlight.has(k)) return;
+  bulkInFlight.add(k);
+  void cached(
+    `odds:day:${k}`,
+    async () => {
+      const rows: RawOdds[] = [];
+      for (let page = 1; page <= 6; page++) {
+        const res = await apiGet<RawOdds>(sport, `odds?date=${day}&page=${page}`);
+        rows.push(...res);
+        if (res.length === 0 || !apiState.ok) break;
+      }
+      return rows;
+    },
+    6 * 3600_000,
+  )
+    .then((rows) => {
+      for (const row of rows ?? []) {
+        const id = oddsFixtureId(row);
+        if (id) oddsReady.set(`${sport}:${id}`, row);
+      }
+    })
+    .finally(() => bulkInFlight.delete(k));
+}
 
 function requestOdds(sport: string, id: string) {
   const key = `${sport}:${id}`;
@@ -428,14 +469,17 @@ function requestOdds(sport: string, id: string) {
     .finally(() => oddsInFlight.delete(key));
 }
 
-async function enrich(list: ScoreEvent[], cap = 10): Promise<NormalizedEvent[]> {
+async function enrich(list: ScoreEvent[], cap = 40): Promise<NormalizedEvent[]> {
+  for (const sport of new Set(list.map((f) => f.id.split(":")[0]!))) {
+    if (sport) requestBulkOdds(sport);
+  }
   for (const f of list.slice(0, cap)) {
     const [sport, id] = f.id.split(":");
-    if (sport && id) requestOdds(sport, id);
+    if (sport && id && !oddsReady.has(`${sport}:${id}`)) requestOdds(sport, id);
   }
   // Respond fast: whatever the queue has not delivered arrives on the next poll.
   const deadline = Date.now() + 3500;
-  while (Date.now() < deadline && oddsInFlight.size > 0) {
+  while (Date.now() < deadline && (oddsInFlight.size > 0 || bulkInFlight.size > 0)) {
     await new Promise((r) => setTimeout(r, 250));
   }
 
@@ -452,7 +496,9 @@ function upcoming(fixtures: ScoreEvent[]) {
 export async function fetchOdds(sportKey: string, limit = 40): Promise<NormalizedEvent[]> {
   const { sport, leagueId } = parseKey(sportKey);
   const fixtures = await sportFixtures(sport);
-  const list = upcoming(fixtures.filter((f) => f.leagueId === leagueId)).slice(0, limit);
+  // Empty league id = "all games of this sport".
+  const scoped = leagueId ? fixtures.filter((f) => f.leagueId === leagueId) : fixtures;
+  const list = upcoming(scoped).slice(0, limit);
   return enrich(list);
 }
 

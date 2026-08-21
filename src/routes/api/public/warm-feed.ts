@@ -9,7 +9,16 @@ export const Route = createFileRoute("/api/public/warm-feed")({
     handlers: {
       GET: async () => {
         const { fetchScoresRaw } = await import("@/lib/odds.server");
-        const sports = ["football", "basketball", "american-football", "baseball", "hockey"];
+        const sports = [
+          "football",
+          "basketball",
+          "american-football",
+          "baseball",
+          "hockey",
+          "volleyball",
+          "handball",
+          "rugby",
+        ];
         const counts: Record<string, number> = {};
         for (const s of sports) {
           try {
