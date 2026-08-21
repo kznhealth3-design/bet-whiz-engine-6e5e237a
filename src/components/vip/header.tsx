@@ -31,7 +31,7 @@ export function Header() {
         >
           <Menu className="size-6" />
         </button>
-        <Link to="/" className="min-w-0 shrink">
+        <Link to="/" className="min-w-0 shrink overflow-hidden">
           <Logo />
         </Link>
         <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
@@ -51,7 +51,7 @@ export function Header() {
             to="/wallet"
             className="flex min-w-0 items-center gap-1.5 rounded-md border border-gold/60 py-1 pl-2 pr-1"
           >
-            <span className="truncate text-[11px] font-semibold sm:text-xs">{money(balance)}</span>
+            <span className="whitespace-nowrap text-[11px] font-semibold sm:text-xs">{money(balance)}</span>
             <span className="gold-gradient flex size-6 shrink-0 items-center justify-center rounded text-primary-foreground">
               <Plus className="size-4" strokeWidth={3} />
             </span>
