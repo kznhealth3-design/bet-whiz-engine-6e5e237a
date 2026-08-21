@@ -27,6 +27,16 @@ export const Route = createFileRoute("/live")({
   component: LivePage,
 });
 
+function matchesQuery(e: { home: string; away: string; league: string }, q: string) {
+  const term = q.trim().toLowerCase();
+  if (!term) return true;
+  return (
+    e.home.toLowerCase().includes(term) ||
+    e.away.toLowerCase().includes(term) ||
+    e.league.toLowerCase().includes(term)
+  );
+}
+
 function LivePage() {
   const [sport, setSport] = useState(SPORTS[0]!);
   const [query, setQuery] = useState("");
