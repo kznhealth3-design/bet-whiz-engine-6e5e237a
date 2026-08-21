@@ -25,12 +25,6 @@ export const Route = createFileRoute("/bets")({
 });
 
 const TABS = ["abiertas", "liquidadas", "todas"] as const;
-const STATUS_CLS: Record<string, string> = {
-  abierta: "text-gold",
-  ganada: "text-success",
-  perdida: "text-live",
-  anulada: "text-muted-foreground",
-};
 
 function BetsPage() {
   const { user, refresh } = useApp();
