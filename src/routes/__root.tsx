@@ -17,6 +17,7 @@ import { BottomNav } from "../components/vip/bottom-nav";
 import { BetSlip } from "../components/vip/bet-slip";
 import { Toaster } from "../components/ui/sonner";
 import { LoginPrompt } from "../components/vip/login-prompt";
+import { SMARTSUPP_LOADER_SCRIPT } from "../lib/support";
 
 function NotFoundComponent() {
   return (
