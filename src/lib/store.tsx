@@ -227,7 +227,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setSlip([]);
       setSlipOpen(false);
       refresh();
-      return { ok: true, message: `${legs.length} apuesta(s) simple(s) registradas`, betId: firstId };
+      return {
+        ok: true,
+        message: `${legs.length} apuesta(s) simple(s) registradas`,
+        ...(firstId ? { betId: firstId } : {}),
+      };
     },
     refresh,
     signOut: async () => {
