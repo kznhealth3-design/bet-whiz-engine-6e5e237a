@@ -420,19 +420,18 @@ function HelpPanel() {
         <DialogTitle>Ayuda y soporte</DialogTitle>
         <DialogDescription>Estamos disponibles 24/7 para clientes VIP.</DialogDescription>
       </DialogHeader>
-      <div className="space-y-2 text-sm">
-        <p>
-          Correo:{" "}
-          <a className="text-gold" href="mailto:soporte@vipbet.app">
-            soporte@vipbet.app
-          </a>
+      <div className="space-y-3 text-sm">
+        <p className="text-muted-foreground">
+          Nuestro equipo de soporte atiende por chat en vivo. Toca el botón para iniciar la
+          conversación.
         </p>
-        <p>
-          WhatsApp:{" "}
-          <a className="text-gold" href="https://wa.me/584120000000" target="_blank" rel="noreferrer">
-            +58 412 000 0000
-          </a>
-        </p>
+        <button
+          type="button"
+          onClick={openSmartsuppChat}
+          className="gold-gradient w-full rounded-xl py-3 font-display text-sm font-bold text-primary-foreground"
+        >
+          ABRIR CHAT DE SOPORTE
+        </button>
         <p className="text-[11px] text-muted-foreground">
           Tiempo de respuesta promedio: menos de 10 minutos.
         </p>
