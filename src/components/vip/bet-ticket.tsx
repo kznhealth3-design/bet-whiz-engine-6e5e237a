@@ -73,7 +73,7 @@ const dt = (iso: string) =>
 
 export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
-  const st = STATUS_UI[bet.status] ?? STATUS_UI.abierta!;
+  const st = STATUS_UI[bet.status] ?? STATUS_UI['abierta']!;
   const isMulti = bet.bet_selections.length > 1;
 
   return (
@@ -94,7 +94,7 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
           <div className="space-y-1.5 bg-card p-1.5">
             {bet.bet_selections.map((s) => {
               const masked = isVipMarket(s.market) && s.result === "abierta";
-              const leg = STATUS_UI[s.result] ?? STATUS_UI.abierta!;
+              const leg = STATUS_UI[s.result] ?? STATUS_UI['abierta']!;
               return (
                 <div key={s.id} className="rounded-lg bg-elevated p-3">
                   <div className="flex items-start justify-between gap-3">
