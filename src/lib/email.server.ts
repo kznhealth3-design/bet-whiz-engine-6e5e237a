@@ -8,21 +8,18 @@ export const BRAND_DOMAIN = "apuestavip.site";
 const FROM = `APUESTAVIP <no-reply@apuestavip.site>`;
 
 function layout(title: string, bodyHtml: string) {
-  return `<!doctype html><html lang="es"><body style="margin:0;background:#0d0d0c;font-family:Inter,Arial,sans-serif;color:#f5f2ea">
-  <div style="max-width:560px;margin:0 auto;padding:28px 20px">
-    <div style="text-align:center;margin-bottom:22px">
-      <span style="font-size:24px;font-weight:800;letter-spacing:1px;color:#d4af37">APUESTA</span><span style="font-size:24px;font-weight:800;letter-spacing:1px;color:#f5f2ea">VIP</span>
-      <div style="font-size:9px;letter-spacing:4px;color:#8b8778;margin-top:4px">APUESTAS DE ÉLITE</div>
-    </div>
-    <div style="background:#16150f;border:1px solid #2a2820;border-radius:14px;padding:22px">
-      <h1 style="margin:0 0 12px;font-size:18px;color:#d4af37">${title}</h1>
-      <div style="font-size:14px;line-height:1.6;color:#ddd8c8">${bodyHtml}</div>
-    </div>
-    <p style="margin-top:18px;font-size:11px;color:#7d7a6d;text-align:center">
-      ${BRAND} · ${BRAND_DOMAIN}<br/>Juega con responsabilidad. Prohibido para menores de 18 años.
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${title}</title></head>
+  <body style="margin:0;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a">
+  <div style="max-width:560px;margin:0 auto;padding:24px 20px">
+    <p style="margin:0 0 14px;font-size:15px;font-weight:bold;color:#1a1a1a">${title}</p>
+    <div style="font-size:14px;line-height:1.6;color:#1a1a1a">${bodyHtml}</div>
+    <p style="margin-top:22px;font-size:12px;line-height:1.5;color:#666666">
+      ${BRAND} · ${BRAND_DOMAIN}<br/>
+      Este es un mensaje automático de tu cuenta. Juega con responsabilidad. Prohibido para menores de 18 años.
     </p>
   </div></body></html>`;
 }
+
 
 /** Texto plano derivado del HTML: mejora la entrega en la bandeja principal. */
 function toText(html: string) {
