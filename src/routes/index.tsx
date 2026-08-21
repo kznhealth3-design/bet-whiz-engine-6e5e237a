@@ -6,7 +6,6 @@ import {
   Calendar,
   ChevronRight,
   Crown,
-  FileText,
   Gift,
   Shield,
 } from "lucide-react";
@@ -50,36 +49,35 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function CountdownField({
-  days,
-  hours,
-  minutes,
-  seconds,
-}: {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-}) {
+function CountdownTimer({ expiresAt }: { expiresAt: string }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const diff = Math.max(0, new Date(expiresAt).getTime() - now);
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
   const units = [
-    { v: days, l: "D" },
-    { v: hours, l: "H" },
-    { v: minutes, l: "M" },
-    { v: seconds, l: "S" },
+    { v: days, l: "DÍAS" },
+    { v: hours, l: "HORAS" },
+    { v: minutes, l: "MIN" },
+    { v: seconds, l: "SEG" },
   ];
   return (
-    <div className="flex flex-col justify-center">
-      <p className="text-[8px] tracking-wider text-muted-foreground">RESTANTE</p>
-      <div className="mt-0.5 flex gap-0.5">
+    <div className="border-t border-border pt-2">
+      <p className="text-center text-[9px] font-bold tracking-wider text-gold">TIEMPO RESTANTE</p>
+      <div className="mt-1.5 flex justify-center gap-2">
         {units.map(({ v, l }) => (
-          <div
-            key={l}
-            className="flex flex-col items-center rounded bg-elevated px-[3px] py-0.5"
-          >
-            <span className="font-display text-[10px] font-bold leading-none text-gold">
-              {String(v).padStart(2, "0")}
-            </span>
-            <span className="text-[7px] leading-none text-muted-foreground">{l}</span>
+          <div key={l} className="flex flex-col items-center">
+            <div className="gold-gradient flex h-10 w-10 items-center justify-center rounded-lg text-primary-foreground shadow-lg shadow-gold/20">
+              <span className="font-display text-lg font-bold">
+                {String(v).padStart(2, "0")}
+              </span>
+            </div>
+            <span className="mt-1 text-[9px] font-bold tracking-wider text-gold">{l}</span>
           </div>
         ))}
       </div>
@@ -89,22 +87,6 @@ function CountdownField({
 
 function MembershipCard() {
   const { membershipActive, membershipExpiresAt, fullName, plan } = useApp();
-  const [now, setNow] = useState(Date.now());
-
-  useEffect(() => {
-    if (!membershipActive || !membershipExpiresAt) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [membershipActive, membershipExpiresAt]);
-
-  const expires = membershipExpiresAt ? new Date(membershipExpiresAt).getTime() : null;
-  const diff = expires ? Math.max(0, expires - now) : 0;
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-  const start = new Date();
   const fmt = (d: Date) =>
     d.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
 
@@ -133,25 +115,22 @@ function MembershipCard() {
           </div>
         </div>
         <div className="grid grid-cols-3 gap-1.5 border-t border-border py-2">
-          {membershipActive && membershipExpiresAt ? (
-            <CountdownField days={days} hours={hours} minutes={minutes} seconds={seconds} />
-          ) : (
-            <DateField label="INICIO" value={membershipActive ? fmt(start) : "—"} />
-          )}
+          <DateField label="INICIO" value={membershipActive ? fmt(new Date()) : "—"} />
           <DateField label="DURACIÓN" value={`${plan.days} DÍAS`} />
           <DateField
             label="VENCIMIENTO"
             value={membershipExpiresAt ? fmt(new Date(membershipExpiresAt)) : "—"}
           />
         </div>
-        <Link
-          to="/membership"
-          className="flex items-center gap-1.5 border-t border-border pt-1.5 text-[10px] text-gold"
-        >
-          <FileText className="size-3" />
-          Ver beneficios de mi membresía
-          <ChevronRight className="ml-auto size-3" />
-        </Link>
+        {membershipActive && membershipExpiresAt ? (
+          <CountdownTimer expiresAt={membershipExpiresAt} />
+        ) : (
+          <div className="border-t border-border pt-1.5 text-center">
+            <p className="text-[10px] text-muted-foreground">
+              Activa tu membresía para ver el contador
+            </p>
+          </div>
+        )}
       </div>
       <div className="gold-gradient flex w-[22%] shrink-0 flex-col items-center justify-center gap-0.5 text-primary-foreground">
         <Crown className="size-7" />
@@ -176,9 +155,9 @@ function TelegramVipButton() {
       href={TELEGRAM_VIP_URL}
       target="_blank"
       rel="noreferrer"
-      className="mx-3 mt-2 flex h-9 items-center justify-center gap-2 rounded-lg bg-telegram font-display text-[11px] font-bold tracking-wide text-white"
+      className="telegram-live mx-3 mt-2 flex h-10 items-center justify-center gap-2 rounded-lg bg-telegram font-display text-[12px] font-bold tracking-wide text-white shadow-lg shadow-telegram/30"
     >
-      <TelegramIcon className="size-4" />
+      <TelegramIcon className="size-5" />
       UNIRME AL GRUPO VIP
     </a>
   );
