@@ -30,7 +30,8 @@ import {
 } from "@/components/ui/dialog";
 import { money } from "@/lib/sports";
 import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
-import { banksOf, MIN_WITHDRAW_USD, SUPPORT_WHATSAPP } from "@/lib/banks";
+import { banksOf, MIN_WITHDRAW_USD } from "@/lib/banks";
+import { openSmartsuppChat } from "@/lib/support";
 import { cn } from "@/lib/utils";
 import { formatAmountInput, parseAmount } from "@/lib/format";
 
