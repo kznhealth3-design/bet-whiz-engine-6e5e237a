@@ -89,7 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Apuestas deportivas en vivo con cuotas premium, cashout instantáneo y membresía VIP.",
       },
-      { name: "theme-color", content: "#0d0d0c" },
+      { name: "theme-color", content: "#232220" },
       { property: "og:title", content: "APUESTAVIP — Apuestas deportivas de élite" },
       {
         property: "og:description",
