@@ -93,13 +93,25 @@ function NotificationsPage() {
       ) : (
         <div className="surface-card mt-3 divide-y divide-border rounded-xl">
           {(data ?? []).map((n) => (
-            <div key={n.id} className="flex gap-3 px-3 py-3">
-              <Bell className={`mt-0.5 size-4 shrink-0 ${n.read ? "text-muted-foreground" : "text-gold"}`} />
-              <div className="min-w-0">
-                <p className="text-sm font-medium">{n.title}</p>
+            <div
+              key={n.id}
+              className={`flex gap-3 px-3 py-3 ${
+                n.read ? "opacity-70" : "border-l-2 border-l-gold bg-gold/5"
+              }`}
+            >
+              <Bell
+                className={`mt-0.5 size-4 shrink-0 ${n.read ? "text-muted-foreground" : "text-gold"}`}
+              />
+              <div className="min-w-0 flex-1">
+                <p
+                  className={`text-sm ${n.read ? "font-normal text-muted-foreground" : "font-bold text-foreground"}`}
+                >
+                  {n.title}
+                </p>
                 <p className="text-xs text-muted-foreground">{n.body}</p>
                 <p className="mt-1 text-[10px] text-muted-foreground">{when(n.created_at)}</p>
               </div>
+              {!n.read && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-gold" />}
             </div>
           ))}
         </div>
