@@ -524,14 +524,13 @@ function WalletPage() {
                   </DialogDescription>
                 </DialogHeader>
                 {!done && (
-                  <a
-                    href={SUPPORT_WHATSAPP}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    type="button"
+                    onClick={openSmartsuppChat}
                     className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
                   >
                     CONTACTAR A SOPORTE
-                  </a>
+                  </button>
                 )}
                 <button
                   onClick={() => setDepositDetail(null)}
