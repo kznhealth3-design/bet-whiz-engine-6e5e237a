@@ -8,7 +8,6 @@ import {
   Crown,
   FileText,
   Gift,
-  Send,
   Shield,
 } from "lucide-react";
 import heroImage from "@/assets/hero-sports.jpg";
@@ -51,66 +50,114 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+function Countdown({ expiresAt }: { expiresAt: string }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const diff = Math.max(0, new Date(expiresAt).getTime() - now);
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+  const units = [
+    { v: days, l: "D" },
+    { v: hours, l: "H" },
+    { v: minutes, l: "M" },
+    { v: seconds, l: "S" },
+  ];
+  return (
+    <div className="grid grid-cols-4 gap-1">
+      {units.map(({ v, l }) => (
+        <div key={l} className="flex flex-col items-center rounded bg-elevated px-1 py-1">
+          <span className="font-display text-sm font-bold text-gold">
+            {String(v).padStart(2, "0")}
+          </span>
+          <span className="text-[8px] leading-none text-muted-foreground">{l}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function MembershipCard() {
-  const { membershipActive, membershipExpiresAt, fullName, plan } = useApp();
-  const start = new Date();
+  const { membershipActive, membershipExpiresAt, plan } = useApp();
   const fmt = (d: Date) =>
     d.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
   return (
-    <div className="mx-3 mt-3 flex overflow-hidden rounded-xl border border-gold/70">
-      <div className="flex-1 p-3">
-        <div className="flex items-center gap-2 border-b border-border pb-2">
-          <Crown className="size-5 text-gold" />
-          <h2 className="font-display text-sm font-bold tracking-wide text-gold">MI MEMBRESÍA</h2>
+    <div className="mx-3 mt-3 rounded-xl border border-gold/70 bg-card p-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Crown className="size-4 text-gold" />
+          <h2 className="font-display text-xs font-bold tracking-wide text-gold">MI MEMBRESÍA</h2>
         </div>
-        <div className="grid grid-cols-3 gap-2 py-3">
-          <Field label="NOMBRE" value={fullName} />
-          <Field label="PLAN" value={plan.label} />
-          <div>
-            <p className="text-[9px] tracking-wider text-muted-foreground">ESTADO</p>
-            <span
-              className={cn(
-                "mt-1 inline-block rounded px-2 py-0.5 text-[10px] font-bold",
-                membershipActive
-                  ? "bg-success text-success-foreground"
-                  : "bg-live/20 text-live ring-1 ring-live/50",
-              )}
-            >
-              {membershipActive ? "ACTIVA" : "PENDIENTE"}
-            </span>
+        <span
+          className={cn(
+            "rounded px-2 py-0.5 text-[10px] font-bold",
+            membershipActive
+              ? "bg-success text-success-foreground"
+              : "bg-live/20 text-live ring-1 ring-live/50",
+          )}
+        >
+          {membershipActive ? "ACTIVA" : "PENDIENTE"}
+        </span>
+      </div>
+
+      <div className="mt-2 flex items-center gap-3">
+        {membershipActive && membershipExpiresAt ? (
+          <div className="flex-1">
+            <p className="mb-1 text-[9px] tracking-wider text-muted-foreground">TIEMPO RESTANTE</p>
+            <Countdown expiresAt={membershipExpiresAt} />
           </div>
+        ) : (
+          <div className="flex-1">
+            <p className="text-[9px] tracking-wider text-muted-foreground">PLAN</p>
+            <p className="font-display text-sm font-bold">{plan.label}</p>
+            <p className="text-[10px] text-muted-foreground">{plan.days} días · ${plan.price}</p>
+          </div>
+        )}
+        <div className="text-right">
+          <p className="text-[9px] tracking-wider text-muted-foreground">VENCE</p>
+          <p className="text-xs font-medium">
+            {membershipExpiresAt ? fmt(new Date(membershipExpiresAt)) : "—"}
+          </p>
         </div>
-        <div className="grid grid-cols-3 gap-2 border-t border-border py-3">
-          <DateField label="DURACIÓN" value={`${plan.days} DÍAS`} />
-          <DateField label="INICIO" value={membershipActive ? fmt(start) : "—"} />
-          <DateField
-            label="VENCIMIENTO"
-            value={membershipExpiresAt ? fmt(new Date(membershipExpiresAt)) : "—"}
-          />
-        </div>
-        <Link
-          to="/membership"
-          className="flex items-center gap-2 border-t border-border pt-2 text-xs text-gold"
-        >
-          <FileText className="size-4" />
-          Ver beneficios de mi membresía
-          <ChevronRight className="ml-auto size-4" />
-        </Link>
-        <a
-          href={TELEGRAM_VIP_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-gold/60 bg-gold/10 py-2 font-display text-[11px] font-bold tracking-wide text-gold"
-        >
-          <Send className="size-4" /> UNIRME AL GRUPO VIP DE TELEGRAM
-        </a>
       </div>
-      <div className="gold-gradient flex w-[26%] shrink-0 flex-col items-center justify-center gap-1 text-primary-foreground">
-        <Crown className="size-9" />
-        <span className="font-display text-lg font-bold">VIP</span>
-        <span className="text-[10px] font-semibold tracking-widest">{plan.label.toUpperCase()}</span>
-      </div>
+
+      <Link
+        to="/membership"
+        className="mt-2 flex items-center justify-between border-t border-border pt-2 text-[10px] text-gold"
+      >
+        <span className="flex items-center gap-1">
+          <FileText className="size-3" />
+          Ver beneficios
+        </span>
+        <ChevronRight className="size-3" />
+      </Link>
     </div>
+  );
+}
+
+function TelegramIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.273c-.15.675-.537.844-1.088.525l-3.014-2.22-1.455 1.397c-.14.18-.357.223-.548.223l.188-2.623 5.59-5.052c.242-.213-.054-.334-.373-.121l-6.899 4.346-2.974-.932c-.64-.203-.657-.64.135-.954l11.619-4.48c.534-.196 1.002.147.789.938z" />
+    </svg>
+  );
+}
+
+function TelegramVipButton() {
+  return (
+    <a
+      href={TELEGRAM_VIP_URL}
+      target="_blank"
+      rel="noreferrer"
+      className="mx-3 mt-2 flex h-9 items-center justify-center gap-2 rounded-lg bg-telegram font-display text-[11px] font-bold tracking-wide text-white"
+    >
+      <TelegramIcon className="size-4" />
+      UNIRME AL GRUPO VIP
+    </a>
   );
 }
 
@@ -385,6 +432,7 @@ function Index() {
       {user && vipMaintenance && <VipMaintenanceNotice />}
       {user && vipMaintenance && <VipPicks />}
       {user && <MembershipCard />}
+      {user && <TelegramVipButton />}
       {user && <InsuranceBanner />}
       <PromoCarousel />
       <SportChips active={sport} setActive={setSport} />
