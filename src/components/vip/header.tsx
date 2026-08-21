@@ -23,32 +23,36 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-      <div className="flex items-center gap-2 px-3 py-3">
-        <button aria-label="Menú" onClick={() => setMenu(true)} className="p-1 text-foreground">
+      <div className="flex w-full items-center gap-1.5 px-2 py-3 sm:gap-2 sm:px-3">
+        <button
+          aria-label="Menú"
+          onClick={() => setMenu(true)}
+          className="shrink-0 p-1 text-foreground"
+        >
           <Menu className="size-6" />
         </button>
-        <Link to="/" className="shrink-0">
+        <Link to="/" className="min-w-0 shrink overflow-hidden">
           <Logo />
         </Link>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
           <button
             aria-label="Buscar"
             onClick={() => setSearch((s) => !s)}
-            className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground"
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-border p-1.5 text-xs text-muted-foreground sm:px-3 sm:py-1.5"
           >
             <Search className="size-4" />
-            <span className="hidden xs:inline">Buscar</span>
+            <span className="hidden sm:inline">Buscar</span>
           </button>
-          <Link to="/notifications" aria-label="Notificaciones" className="relative p-1">
+          <Link to="/notifications" aria-label="Notificaciones" className="relative shrink-0 p-1">
             <Bell className="size-5 text-foreground" />
             <span className="absolute right-0 top-0 size-2 rounded-full bg-gold" />
           </Link>
           <Link
             to="/wallet"
-            className="flex items-center gap-2 rounded-md border border-gold/60 py-1 pl-2.5 pr-1"
+            className="flex min-w-0 items-center gap-1.5 rounded-md border border-gold/60 py-1 pl-2 pr-1"
           >
-            <span className="text-xs font-semibold">{money(balance)}</span>
-            <span className="gold-gradient flex size-6 items-center justify-center rounded text-primary-foreground">
+            <span className="whitespace-nowrap text-[11px] font-semibold sm:text-xs">{money(balance)}</span>
+            <span className="gold-gradient flex size-6 shrink-0 items-center justify-center rounded text-primary-foreground">
               <Plus className="size-4" strokeWidth={3} />
             </span>
           </Link>
