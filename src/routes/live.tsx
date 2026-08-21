@@ -71,7 +71,10 @@ function LivePage() {
         {SPORTS.map((s) => (
           <button
             key={s.key}
-            onClick={() => setSport(s)}
+            onClick={() => {
+              setSport(s);
+              setQuery("");
+            }}
             className={cn(
               "shrink-0 rounded-full border border-border px-3.5 py-1.5 text-xs font-medium",
               sport.key === s.key
@@ -82,6 +85,14 @@ function LivePage() {
             {s.icon} {s.label}
           </button>
         ))}
+      </div>
+
+      <div className="px-3 pb-3">
+        <EventSearch
+          value={query}
+          onChange={setQuery}
+          placeholder={`Buscar en ${sport.label}...`}
+        />
       </div>
 
       <ApiBanner show={!isLoading && events.length === 0} />
