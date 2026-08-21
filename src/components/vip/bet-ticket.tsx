@@ -77,9 +77,15 @@ const dt = (iso: string) =>
     minute: "2-digit",
   });
 
+function hasKickedOff(selections: Selection[]) {
+  const now = Date.now();
+  return selections.some((s) => s.commence_time && new Date(s.commence_time).getTime() <= now);
+}
+
 export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
-  const st = STATUS_UI[bet.status] ?? STATUS_UI['abierta']!;
+  const effectiveStatus = bet.status === "abierta" && !hasKickedOff(bet.bet_selections) ? "pre" : bet.status;
+  const st = STATUS_UI[effectiveStatus] ?? STATUS_UI['abierta']!;
   const isMulti = bet.bet_selections.length > 1;
 
   return (
