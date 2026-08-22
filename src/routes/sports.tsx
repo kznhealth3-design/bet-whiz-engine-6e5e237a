@@ -5,6 +5,13 @@ import { SPORTS, type Sport } from "@/lib/sports";
 import { getOddsMulti } from "@/lib/odds.functions";
 import { EventCard } from "@/components/vip/event-card";
 import { EventSearch } from "@/components/vip/event-search";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/sports")({
@@ -84,33 +91,24 @@ function SportsPage() {
       />
 
       <h2 className="mt-5 font-display text-sm font-bold">LIGAS DE {sport.label.toUpperCase()}</h2>
-      <div className="surface-card mt-2 divide-y divide-border rounded-xl">
-        <button
-          onClick={() => setLeague(null)}
-          className={cn(
-            "flex w-full items-center justify-between px-3 py-3 text-left text-sm",
-            league === null && "text-gold",
-          )}
-        >
-          Todas las ligas
-          <span className="text-xs text-muted-foreground">{events.length} eventos</span>
-        </button>
-        {sport.leagues.map((l) => (
-          <button
-            key={l.key}
-            onClick={() => setLeague(l.key)}
-            className={cn(
-              "flex w-full items-center justify-between px-3 py-3 text-left text-sm",
-              league === l.key && "text-gold",
-            )}
-          >
-            {l.label}
-            <span className="text-xs text-muted-foreground">
-              {counts.get(l.key) ?? 0} eventos
-            </span>
-          </button>
-        ))}
-      </div>
+      <Select
+        value={league ?? "all"}
+        onValueChange={(v) => setLeague(v === "all" ? null : v)}
+      >
+        <SelectTrigger className="mt-2 w-full border-border bg-elevated text-sm">
+          <SelectValue placeholder="Todas las ligas" />
+        </SelectTrigger>
+        <SelectContent className="max-h-80">
+          <SelectItem value="all" className="text-sm">
+            Todas las ligas ({events.length})
+          </SelectItem>
+          {sport.leagues.map((l) => (
+            <SelectItem key={l.key} value={l.key} className="text-sm">
+              {l.label} ({counts.get(l.key) ?? 0})
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
       <h2 className="mt-5 font-display text-sm font-bold">MERCADOS DISPONIBLES</h2>
       <div className="surface-card mt-2 overflow-hidden rounded-xl">
