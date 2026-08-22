@@ -85,7 +85,12 @@ function hasKickedOff(selections: Selection[]) {
 
 export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
-  const effectiveStatus = bet.status === "abierta" && !hasKickedOff(bet.bet_selections) ? "pre" : bet.status;
+  const states = useEventStates(
+    bet.status === "abierta" ? bet.bet_selections.map((s) => s.event_id) : [],
+  );
+  const anyLive = bet.bet_selections.some((s) => s.event_id && states.get(s.event_id)?.live);
+  const kicked = hasKickedOff(bet.bet_selections) || anyLive;
+  const effectiveStatus = bet.status === "abierta" && !kicked ? "pre" : bet.status;
   const st = STATUS_UI[effectiveStatus] ?? STATUS_UI['abierta']!;
   const isMulti = bet.bet_selections.length > 1;
 
