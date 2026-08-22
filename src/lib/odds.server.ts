@@ -412,7 +412,13 @@ async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
   const live = await cached(
     `fxlive:${sport}`,
     async () => {
-      const path = sport === "football" ? "fixtures?live=all" : "games?live=all";
+      // Only these hosts expose a "live" filter; the rest re-read today's card.
+      const path =
+        sport === "football"
+          ? "fixtures?live=all"
+          : sport === "american-football"
+            ? "games?live=all"
+            : `games?date=${day}`;
       const rows = await apiGet<RawFixture>(sport, path);
       return rows.map((r) => toEvent(r, sport)).filter((e) => e.home && e.away);
     },
