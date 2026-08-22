@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { getBet, settleMyBets } from "@/lib/betting.functions";
 import { money } from "@/lib/sports";
 import { isVipMarket } from "@/lib/markets";
+import { useEventStates } from "@/lib/use-event-states";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,14 @@ function TicketPage() {
     enabled: !!user,
     queryFn: () => getBet({ data: { id } }),
   });
+  const states = useEventStates(
+    bet?.status === "abierta"
+      ? (bet.bet_selections ?? []).map((s: { event_id?: string | null }) => s.event_id)
+      : [],
+  );
+  const anyLive = (bet?.bet_selections ?? []).some(
+    (s: { event_id?: string | null }) => s.event_id && states.get(s.event_id)?.live,
+  );
 
   if (!user)
     return (
@@ -61,7 +70,9 @@ function TicketPage() {
   if (!bet) return <p className="px-4 py-16 text-center text-sm">Boleto no encontrado.</p>;
 
   const effectiveStatus =
-    bet.status === "abierta" && !hasKickedOff(bet.bet_selections) ? "pre" : bet.status;
+    bet.status === "abierta" && !hasKickedOff(bet.bet_selections) && !anyLive
+      ? "pre"
+      : bet.status;
   const st = STATUS_UI[effectiveStatus as keyof typeof STATUS_UI] ?? STATUS_UI.abierta;
   const topBorder = effectiveStatus === "pre" ? "border-sky/50" : "border-gold/50";
 
@@ -69,7 +80,9 @@ function TicketPage() {
     <div className="px-3 pb-6 pt-4">
       <div className={cn("surface-card rounded-xl border p-4 text-center", topBorder)}>
         <st.Icon className={cn("mx-auto size-10", st.cls)} />
-        <p className={cn("mt-2 font-display text-lg font-bold", st.cls)}>{st.label}</p>
+        <p className={cn("mt-2 font-display text-lg font-bold", anyLive && bet.status === "abierta" ? "text-live" : st.cls)}>
+          {anyLive && bet.status === "abierta" ? "EN VIVO" : st.label}
+        </p>
         <p className="mt-1 text-xs text-muted-foreground">
           Boleto {bet.code} ·{" "}
           {new Date(bet.created_at).toLocaleString("es", {
@@ -116,9 +129,18 @@ function TicketPage() {
       <div className="surface-card mt-2 divide-y divide-border rounded-xl">
         {bet.bet_selections.map((s) => {
           const masked = isVipMarket(s.market) && s.result === "abierta";
+          const live = s.event_id ? states.get(s.event_id) : undefined;
+          const liveScore =
+            live && (live.live || live.completed) && live.homeScore !== null
+              ? `${live.homeScore}:${live.awayScore ?? 0}`
+              : null;
           return (
           <div key={s.id} className="px-3 py-3">
-            <p className="text-[11px] text-muted-foreground">{s.league}</p>
+            <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              {live?.live && <span className="live-dot size-1.5 rounded-full bg-live" />}
+              {s.league}
+              {live?.live ? " · EN VIVO" : ""}
+            </p>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{s.match_name}</p>
@@ -126,8 +148,15 @@ function TicketPage() {
                   {s.market}
                   {masked ? "" : `: ${s.pick}${s.point !== null ? ` ${s.point}` : ""}`}
                 </p>
-                {s.score_summary && (
-                  <p className="text-[11px] text-muted-foreground">{s.score_summary}</p>
+                {(liveScore ?? s.score_summary) && (
+                  <p
+                    className={cn(
+                      "text-[11px]",
+                      live?.live ? "font-bold text-live" : "text-muted-foreground",
+                    )}
+                  >
+                    {liveScore ?? s.score_summary}
+                  </p>
                 )}
               </div>
               <div className="text-right">
