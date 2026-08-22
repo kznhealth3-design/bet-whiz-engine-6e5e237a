@@ -504,7 +504,8 @@ async function growBulkOdds(sport: string, pages = 3) {
   bulkInFlight.add(k);
   try {
     await loadOddsStore(sport, day);
-    let added = false;
+    // Whole card already walked today: don't spend quota crawling it again.
+    if ((crawlDone.get(k) ?? 0) > Date.now() - 4 * 3600_000) return;
     for (let i = 0; i < pages; i++) {
       const next = (oddsCursor.get(k) ?? 0) + 1;
       const res = await apiGet<RawOdds>(sport, `odds?date=${day}&page=${next}`);
@@ -512,14 +513,15 @@ async function growBulkOdds(sport: string, pages = 3) {
       oddsCursor.set(k, res.length === 0 ? 0 : next);
       for (const row of res) {
         const id = oddsFixtureId(row);
-        if (id) {
-          oddsReady.set(`${sport}:${id}`, row);
-          added = true;
-        }
+        if (id) oddsReady.set(`${sport}:${id}`, row);
       }
-      if (res.length === 0) break;
+      // Persist after every page so progress survives a cold start.
+      await saveOddsStore(sport, day);
+      if (res.length === 0) {
+        crawlDone.set(k, Date.now());
+        break;
+      }
     }
-    if (added) await saveOddsStore(sport, day);
   } finally {
     bulkInFlight.delete(k);
   }
