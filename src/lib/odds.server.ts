@@ -385,24 +385,44 @@ function dayList() {
 }
 
 async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
-  return cached(`fx:${sport}:${new Date().toISOString().slice(0, 10)}`, async () => {
-    const path = sport === "football" ? "fixtures" : "games";
-    const lists: RawFixture[][] = [];
-    // Today first so the app always has games even when the quota is tight.
-    for (const d of dayList()) {
-      lists.push(await apiGet<RawFixture>(sport, `${path}?date=${d}`));
-    }
-    if (sport === "football" && apiState.ok) {
-      lists.push(await apiGet<RawFixture>(sport, "fixtures?live=all"));
-    }
-    const map = new Map<string, ScoreEvent>();
-    for (const list of lists) for (const raw of list) {
-      const ev = toEvent(raw, sport);
-      if (!ev.home || !ev.away) continue;
-      map.set(ev.id, ev);
-    }
-    return [...map.values()];
-  });
+  const day = new Date().toISOString().slice(0, 10);
+  // Schedules barely change, so they are cached for hours; in-play data is
+  // refreshed separately and much more often.
+  const base = await cached(
+    `fx:${sport}:${day}`,
+    async () => {
+      const path = sport === "football" ? "fixtures" : "games";
+      const lists: RawFixture[][] = [];
+      // Today first so the app always has games even when the quota is tight.
+      for (const d of dayList()) {
+        lists.push(await apiGet<RawFixture>(sport, `${path}?date=${d}`));
+      }
+      const map = new Map<string, ScoreEvent>();
+      for (const list of lists)
+        for (const raw of list) {
+          const ev = toEvent(raw, sport);
+          if (!ev.home || !ev.away) continue;
+          map.set(ev.id, ev);
+        }
+      return [...map.values()];
+    },
+    3 * 3600_000,
+  );
+
+  const live = await cached(
+    `fxlive:${sport}`,
+    async () => {
+      const path = sport === "football" ? "fixtures?live=all" : "games?live=all";
+      const rows = await apiGet<RawFixture>(sport, path);
+      return rows.map((r) => toEvent(r, sport)).filter((e) => e.home && e.away);
+    },
+    10 * 60_000,
+  );
+
+  const map = new Map(base.map((e) => [e.id, e]));
+  // Live rows carry the current score/status and win over the cached schedule.
+  for (const e of live) map.set(e.id, e);
+  return [...map.values()];
 }
 
 
