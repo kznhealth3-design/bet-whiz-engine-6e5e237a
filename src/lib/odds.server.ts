@@ -340,9 +340,18 @@ function num(v: unknown): number | null {
 }
 
 function toEvent(raw: RawFixture, sport: string): ScoreEvent {
-  const id = String(raw.fixture?.id ?? raw.id ?? "");
-  const status = raw.fixture?.status?.short ?? raw.status?.short ?? "NS";
-  const date = raw.fixture?.date ?? raw.date ?? new Date().toISOString();
+  const id = String(raw.fixture?.id ?? raw.game?.id ?? raw.id ?? "");
+  const status =
+    raw.fixture?.status?.short ?? raw.game?.status?.short ?? raw.status?.short ?? "NS";
+  const gameDate = raw.game?.date;
+  const date =
+    raw.fixture?.date ??
+    raw.date ??
+    (gameDate?.timestamp
+      ? new Date(gameDate.timestamp * 1000).toISOString()
+      : gameDate?.date
+        ? `${gameDate.date}T${gameDate.time ?? "00:00"}:00Z`
+        : new Date().toISOString());
   const homeScore = num(raw.goals?.home) ?? num(raw.scores?.home);
   const awayScore = num(raw.goals?.away) ?? num(raw.scores?.away);
   return {
