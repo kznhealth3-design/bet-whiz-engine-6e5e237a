@@ -5,6 +5,13 @@ import { SPORTS, type Sport } from "@/lib/sports";
 import { getOddsMulti } from "@/lib/odds.functions";
 import { EventCard } from "@/components/vip/event-card";
 import { EventSearch } from "@/components/vip/event-search";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/sports")({
