@@ -547,3 +547,39 @@ export async function fetchScoresMulti(sportKeys: string[]) {
 export async function fetchSportsCatalog() {
   return [] as Array<{ key: string; title: string; group: string }>;
 }
+
+export type EventState = {
+  id: string;
+  live: boolean;
+  completed: boolean;
+  homeScore: number | null;
+  awayScore: number | null;
+  commenceTime: string;
+  home: string;
+  away: string;
+};
+
+/** Current live/finished state + score for specific event ids ("sport:fixtureId"). */
+export async function fetchEventStates(eventIds: string[]): Promise<EventState[]> {
+  const ids = [...new Set(eventIds.filter(Boolean))];
+  if (ids.length === 0) return [];
+  const sports = [...new Set(ids.map((i) => i.split(":")[0] ?? "football"))];
+  const all = (await Promise.all(sports.map((s) => sportFixtures(s)))).flat();
+  const map = new Map(all.map((e) => [e.id, e]));
+  const out: EventState[] = [];
+  for (const id of ids) {
+    const e = map.get(id);
+    if (!e) continue;
+    out.push({
+      id: e.id,
+      live: e.live,
+      completed: e.completed,
+      homeScore: e.homeScore,
+      awayScore: e.awayScore,
+      commenceTime: e.commenceTime,
+      home: e.home,
+      away: e.away,
+    });
+  }
+  return out;
+}

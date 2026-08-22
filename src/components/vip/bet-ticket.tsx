@@ -4,10 +4,12 @@ import { Minus, Plus, Printer, Share2, CheckCircle2, XCircle, Clock } from "luci
 import { toast } from "sonner";
 import { money } from "@/lib/sports";
 import { isVipMarket } from "@/lib/markets";
+import { useEventStates } from "@/lib/use-event-states";
 import { cn } from "@/lib/utils";
 
 type Selection = {
   id: string;
+  event_id?: string | null;
   league: string | null;
   match_name: string;
   market: string;
@@ -84,7 +86,12 @@ function hasKickedOff(selections: Selection[]) {
 
 export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
-  const effectiveStatus = bet.status === "abierta" && !hasKickedOff(bet.bet_selections) ? "pre" : bet.status;
+  const states = useEventStates(
+    bet.status === "abierta" ? bet.bet_selections.map((s) => s.event_id) : [],
+  );
+  const anyLive = bet.bet_selections.some((s) => s.event_id && states.get(s.event_id)?.live);
+  const kicked = hasKickedOff(bet.bet_selections) || anyLive;
+  const effectiveStatus = bet.status === "abierta" && !kicked ? "pre" : bet.status;
   const st = STATUS_UI[effectiveStatus] ?? STATUS_UI['abierta']!;
   const isMulti = bet.bet_selections.length > 1;
 
@@ -98,7 +105,12 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
           {open ? <Minus className="size-4" /> : <Plus className="size-4" />}
           {isMulti ? "Múltiple" : "Simple"}
         </span>
-        <span className="text-xs font-bold tracking-wide">{st.label}</span>
+        <span className="flex items-center gap-1.5 text-xs font-bold tracking-wide">
+          {anyLive && bet.status === "abierta" && (
+            <span className="live-dot size-1.5 rounded-full bg-current" />
+          )}
+          {anyLive && bet.status === "abierta" ? "EN VIVO" : st.label}
+        </span>
       </button>
 
       {open && (
@@ -107,6 +119,11 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
             {bet.bet_selections.map((s) => {
               const masked = isVipMarket(s.market) && s.result === "abierta";
               const leg = STATUS_UI[s.result] ?? STATUS_UI['abierta']!;
+              const live = s.event_id ? states.get(s.event_id) : undefined;
+              const liveScore =
+                live && (live.live || live.completed) && live.homeScore !== null
+                  ? `${live.homeScore}:${live.awayScore ?? 0}`
+                  : null;
               return (
                 <div key={s.id} className="rounded-lg bg-elevated p-3">
                   <div className="flex items-start justify-between gap-3">
@@ -121,13 +138,23 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
                   <p className="text-xs text-muted-foreground">{s.market}</p>
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm font-semibold">{s.match_name}</p>
-                    <span className="whitespace-nowrap text-sm font-bold">
-                      {s.score_summary ?? "-:-"}
+                    <span
+                      className={cn(
+                        "whitespace-nowrap text-sm font-bold",
+                        live?.live && "text-live",
+                      )}
+                    >
+                      {liveScore ?? s.score_summary ?? "-:-"}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    {live?.live && <span className="live-dot size-1.5 rounded-full bg-live" />}
                     {s.league}
-                    {s.commence_time ? ` · ${dt(s.commence_time)}` : ""}
+                    {live?.live
+                      ? " · EN VIVO"
+                      : s.commence_time
+                        ? ` · ${dt(s.commence_time)}`
+                        : ""}
                   </p>
                 </div>
               );
