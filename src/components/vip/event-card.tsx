@@ -88,7 +88,7 @@ export function EventCard({
           </div>
         </div>
         <div className="flex w-[52%] shrink-0 gap-1.5">
-          {main ? (
+          {main &&
             orderOutcomes(main[1], e)
               .slice(0, 3)
               .map((o) => (
@@ -97,14 +97,8 @@ export function EventCard({
                   label={pickLabel(main[0], o, e)}
                   selection={makeSel(main[0], o)}
                 />
-              ))
-          ) : (
-            <span className="flex h-11 flex-1 items-center justify-center rounded-md border border-dashed border-border bg-elevated text-[10px] text-muted-foreground">
-              Cuotas próximamente
-            </span>
-          )}
+              ))}
         </div>
-
       </div>
 
       {extra.length > 0 && (
