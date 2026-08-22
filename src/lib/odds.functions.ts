@@ -35,3 +35,10 @@ export const getOddsApiStatus = createServerFn({ method: "GET" }).handler(async 
     return { ok: false, remaining: 0, message: "Falta la clave de la API de datos deportivos." };
   return state;
 });
+
+export const getEventStates = createServerFn({ method: "GET" })
+  .inputValidator((data: { eventIds: string[] }) => data)
+  .handler(async ({ data }) => {
+    const { fetchEventStates } = await import("./odds.server");
+    return fetchEventStates(data.eventIds);
+  });
