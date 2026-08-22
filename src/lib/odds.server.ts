@@ -555,7 +555,10 @@ async function enrich(list: ScoreEvent[], cap = 40): Promise<NormalizedEvent[]> 
     lastGrowAt = Date.now();
     for (const sport of sports) {
       // Football has a bulk odds feed; the other hosts only answer per game.
-      if (sport === "football") void growBulkOdds(sport);
+      if (sport === "football") {
+        const left = apiState.remaining;
+        void growBulkOdds(sport, left === null || left > 40 ? 4 : left > 15 ? 2 : 1);
+      }
       else
         for (const f of list.filter((e) => e.id.startsWith(`${sport}:`)).slice(0, 6)) {
           const id = f.id.split(":")[1];
