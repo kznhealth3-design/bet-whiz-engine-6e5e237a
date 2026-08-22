@@ -550,14 +550,14 @@ async function enrich(list: ScoreEvent[], cap = 40): Promise<NormalizedEvent[]> 
   // Load whatever was already fetched today before deciding what is missing.
   await Promise.all(sports.map((s) => loadOddsStore(s, new Date().toISOString().slice(0, 10))));
 
-  const throttled = Date.now() - lastGrowAt < 60_000;
+  const throttled = Date.now() - lastGrowAt < 45_000;
   if (!throttled && apiState.ok) {
     lastGrowAt = Date.now();
     for (const sport of sports) {
       // Football has a bulk odds feed; the other hosts only answer per game.
       if (sport === "football") {
         const left = apiState.remaining;
-        void growBulkOdds(sport, left === null || left > 40 ? 4 : left > 15 ? 2 : 1);
+        void growBulkOdds(sport, left === null || left > 40 ? 6 : left > 15 ? 3 : 1);
       }
       else
         for (const f of list.filter((e) => e.id.startsWith(`${sport}:`)).slice(0, 6)) {
