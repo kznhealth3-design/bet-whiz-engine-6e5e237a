@@ -32,6 +32,13 @@ import { money } from "@/lib/sports";
 import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
 import { banksOf, MIN_WITHDRAW_USD } from "@/lib/banks";
 import { openSmartsuppChat } from "@/lib/support";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { formatAmountInput, parseAmount } from "@/lib/format";
 
