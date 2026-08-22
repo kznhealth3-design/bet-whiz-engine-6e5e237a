@@ -307,11 +307,18 @@ export type ScoreEvent = {
 
 type RawFixture = {
   fixture?: { id: number; date: string; status?: { short?: string } };
+  // american-football nests everything under `game`
+  game?: {
+    id?: number;
+    date?: { date?: string; time?: string; timestamp?: number };
+    status?: { short?: string };
+  };
   id?: number;
   date?: string;
   time?: string;
   status?: { short?: string; long?: string };
   league?: { id?: number; name?: string; country?: string };
+  country?: { name?: string };
   teams?: { home?: { name?: string }; away?: { name?: string } };
   goals?: { home?: number | null; away?: number | null };
   scores?: {
