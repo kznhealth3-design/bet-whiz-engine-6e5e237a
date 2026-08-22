@@ -242,21 +242,18 @@ function WalletPage() {
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               <Building2 className="size-3.5" /> Banco receptor
             </p>
-            <div className="grid grid-cols-1 gap-2">
-              {banks.map((b) => (
-                <button
-                  key={b}
-                  onClick={() => setBank(b)}
-                  className={cn(
-                    "flex items-center justify-between rounded-lg border border-border bg-elevated px-3 py-2.5 text-xs",
-                    bank === b && "border-gold text-gold",
-                  )}
-                >
-                  {b}
-                  {bank === b && <BadgeCheck className="size-4" />}
-                </button>
-              ))}
-            </div>
+            <Select value={bank} onValueChange={setBank}>
+              <SelectTrigger className="w-full border-border bg-elevated text-sm">
+                <SelectValue placeholder="Selecciona tu banco" />
+              </SelectTrigger>
+              <SelectContent className="max-h-72">
+                {banks.map((b) => (
+                  <SelectItem key={b} value={b} className="text-sm">
+                    {b}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <input
               value={accountNumber}
               onChange={(e) => setAccountNumber(e.target.value)}
