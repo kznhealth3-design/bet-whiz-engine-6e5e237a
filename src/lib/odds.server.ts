@@ -458,6 +458,7 @@ const bulkInFlight = new Set<string>();
 /** Page cursor per sport+day so every poll covers new games instead of the same ones. */
 const oddsCursor = new Map<string, number>();
 const storeLoaded = new Set<string>();
+const crawlDone = new Map<string, number>();
 let lastGrowAt = 0;
 
 function oddsFixtureId(row: RawOdds): string | null {
