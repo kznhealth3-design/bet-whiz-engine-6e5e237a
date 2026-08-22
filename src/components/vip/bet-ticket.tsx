@@ -4,6 +4,7 @@ import { Minus, Plus, Printer, Share2, CheckCircle2, XCircle, Clock } from "luci
 import { toast } from "sonner";
 import { money } from "@/lib/sports";
 import { isVipMarket } from "@/lib/markets";
+import { useEventStates } from "@/lib/use-event-states";
 import { cn } from "@/lib/utils";
 
 type Selection = {
