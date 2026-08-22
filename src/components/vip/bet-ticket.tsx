@@ -104,7 +104,12 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
           {open ? <Minus className="size-4" /> : <Plus className="size-4" />}
           {isMulti ? "Múltiple" : "Simple"}
         </span>
-        <span className="text-xs font-bold tracking-wide">{st.label}</span>
+        <span className="flex items-center gap-1.5 text-xs font-bold tracking-wide">
+          {anyLive && bet.status === "abierta" && (
+            <span className="live-dot size-1.5 rounded-full bg-current" />
+          )}
+          {anyLive && bet.status === "abierta" ? "EN VIVO" : st.label}
+        </span>
       </button>
 
       {open && (
