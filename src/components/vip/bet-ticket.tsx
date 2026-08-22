@@ -137,13 +137,23 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
                   <p className="text-xs text-muted-foreground">{s.market}</p>
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm font-semibold">{s.match_name}</p>
-                    <span className="whitespace-nowrap text-sm font-bold">
-                      {s.score_summary ?? "-:-"}
+                    <span
+                      className={cn(
+                        "whitespace-nowrap text-sm font-bold",
+                        live?.live && "text-live",
+                      )}
+                    >
+                      {liveScore ?? s.score_summary ?? "-:-"}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    {live?.live && <span className="live-dot size-1.5 rounded-full bg-live" />}
                     {s.league}
-                    {s.commence_time ? ` · ${dt(s.commence_time)}` : ""}
+                    {live?.live
+                      ? " · EN VIVO"
+                      : s.commence_time
+                        ? ` · ${dt(s.commence_time)}`
+                        : ""}
                   </p>
                 </div>
               );
