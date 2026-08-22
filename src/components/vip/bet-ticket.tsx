@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 type Selection = {
   id: string;
+  event_id?: string | null;
   league: string | null;
   match_name: string;
   market: string;
