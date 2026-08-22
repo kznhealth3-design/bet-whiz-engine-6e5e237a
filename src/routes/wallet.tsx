@@ -291,10 +291,8 @@ function WalletPage() {
         </div>
         <p className="text-[11px] text-muted-foreground">
           {mode === "deposit"
-            ? `Depósito mínimo: ${money(minDeposit)} (≈ ${MIN_DEPOSIT_USD} USD`
-            : `Retiro mínimo: ${money(minWithdraw)} (≈ ${MIN_WITHDRAW_USD} USD`}
-          {currency !== "USD" ? `, tasa 1 USD = ${rate.toLocaleString("es-ES")} ${currency}` : ""}
-          ).
+            ? `Depósito mínimo: ${money(minDeposit)}.`
+            : `Retiro mínimo: ${money(minWithdraw)}.`}
         </p>
 
         <button
