@@ -118,6 +118,11 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
             {bet.bet_selections.map((s) => {
               const masked = isVipMarket(s.market) && s.result === "abierta";
               const leg = STATUS_UI[s.result] ?? STATUS_UI['abierta']!;
+              const live = s.event_id ? states.get(s.event_id) : undefined;
+              const liveScore =
+                live && (live.live || live.completed) && live.homeScore !== null
+                  ? `${live.homeScore}:${live.awayScore ?? 0}`
+                  : null;
               return (
                 <div key={s.id} className="rounded-lg bg-elevated p-3">
                   <div className="flex items-start justify-between gap-3">
