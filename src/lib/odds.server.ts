@@ -404,6 +404,9 @@ async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
           if (!ev.home || !ev.away) continue;
           map.set(ev.id, ev);
         }
+      // Same pass: pull the odds catalogue for the day and store it, so games
+      // and odds arrive together instead of trickling in later.
+      await growBulkOdds(sport, 40);
       return [...map.values()];
     },
     3 * 3600_000,
@@ -422,8 +425,10 @@ async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
       const rows = await apiGet<RawFixture>(sport, path);
       return rows.map((r) => toEvent(r, sport)).filter((e) => e.home && e.away);
     },
-    10 * 60_000,
+    // Live/score refresh once per hour: the rest of the quota goes to odds.
+    60 * 60_000,
   );
+
 
   const map = new Map(base.map((e) => [e.id, e]));
   // Live rows carry the current score/status and win over the cached schedule.
