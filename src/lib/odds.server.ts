@@ -577,16 +577,12 @@ async function enrich(list: ScoreEvent[], cap = 40): Promise<NormalizedEvent[]> 
   }
 
   const events = list.slice(0, Math.max(cap, list.length)).map((f) => toNormalized(f, oddsReady.get(f.id)));
-  const bettable = events.filter((e) => e.marketCount > 0);
-  // Only show games you can actually bet on; fall back to the schedule if no
-  // odds arrived yet so the page is never empty.
-  const shown = bettable.length > 0 ? bettable : events;
-  return shown.sort((a, b) => {
+  // Games with odds first so the user always sees bettable events at the top.
+  return events.sort((a, b) => {
     if (!!a.marketCount !== !!b.marketCount) return b.marketCount ? 1 : -1;
     return +new Date(a.commenceTime) - +new Date(b.commenceTime);
   });
 }
-
 
 function upcoming(fixtures: ScoreEvent[]) {
   const now = Date.now();
