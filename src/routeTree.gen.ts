@@ -31,6 +31,7 @@ import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as VipMaintenanceRouteImport } from './routes/vip-maintenance'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as TicketIdRouteImport } from './routes/ticket.$id'
+import { Route as ApiPublicSettleBetsRouteImport } from './routes/api/public/settle-bets'
 import { Route as ApiPublicWarmFeedRouteImport } from './routes/api/public/warm-feed'
 
 const IndexRoute = IndexRouteImport.update({
@@ -143,6 +144,11 @@ const TicketIdRoute = TicketIdRouteImport.update({
   path: '/ticket/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSettleBetsRoute = ApiPublicSettleBetsRouteImport.update({
+  id: '/api/public/settle-bets',
+  path: '/api/public/settle-bets',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWarmFeedRoute = ApiPublicWarmFeedRouteImport.update({
   id: '/api/public/warm-feed',
   path: '/api/public/warm-feed',
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
+  '/api/public/settle-bets': typeof ApiPublicSettleBetsRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
 }
 export interface FileRoutesByTo {
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
+  '/api/public/settle-bets': typeof ApiPublicSettleBetsRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
 }
 export interface FileRoutesById {
@@ -223,6 +231,7 @@ export interface FileRoutesById {
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
+  '/api/public/settle-bets': typeof ApiPublicSettleBetsRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
 }
 export interface FileRouteTypes {
@@ -250,6 +259,7 @@ export interface FileRouteTypes {
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
+    | '/api/public/settle-bets'
     | '/api/public/warm-feed'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -275,6 +285,7 @@ export interface FileRouteTypes {
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
+    | '/api/public/settle-bets'
     | '/api/public/warm-feed'
   id:
     | '__root__'
@@ -300,6 +311,7 @@ export interface FileRouteTypes {
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
+    | '/api/public/settle-bets'
     | '/api/public/warm-feed'
   fileRoutesById: FileRoutesById
 }
@@ -326,6 +338,7 @@ export interface RootRouteChildren {
   VipMaintenanceRoute: typeof VipMaintenanceRoute
   WalletRoute: typeof WalletRoute
   TicketIdRoute: typeof TicketIdRoute
+  ApiPublicSettleBetsRoute: typeof ApiPublicSettleBetsRoute
   ApiPublicWarmFeedRoute: typeof ApiPublicWarmFeedRoute
 }
 
@@ -485,6 +498,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TicketIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/settle-bets': {
+      id: '/api/public/settle-bets'
+      path: '/api/public/settle-bets'
+      fullPath: '/api/public/settle-bets'
+      preLoaderRoute: typeof ApiPublicSettleBetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/warm-feed': {
       id: '/api/public/warm-feed'
       path: '/api/public/warm-feed'
@@ -518,6 +538,7 @@ const rootRouteChildren: RootRouteChildren = {
   VipMaintenanceRoute: VipMaintenanceRoute,
   WalletRoute: WalletRoute,
   TicketIdRoute: TicketIdRoute,
+  ApiPublicSettleBetsRoute: ApiPublicSettleBetsRoute,
   ApiPublicWarmFeedRoute: ApiPublicWarmFeedRoute,
 }
 export const routeTree = rootRouteImport
