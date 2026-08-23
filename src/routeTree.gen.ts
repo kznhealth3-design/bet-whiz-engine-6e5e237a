@@ -18,6 +18,7 @@ import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as InsuranceRouteImport } from './routes/insurance'
 import { Route as LiveRouteImport } from './routes/live'
+import { Route as MarcadoresRouteImport } from './routes/marcadores'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -77,6 +78,11 @@ const InsuranceRoute = InsuranceRouteImport.update({
 const LiveRoute = LiveRouteImport.update({
   id: '/live',
   path: '/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarcadoresRoute = MarcadoresRouteImport.update({
+  id: '/marcadores',
+  path: '/marcadores',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MembershipRoute = MembershipRouteImport.update({
@@ -165,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
+  '/marcadores': typeof MarcadoresRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
@@ -191,6 +198,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
+  '/marcadores': typeof MarcadoresRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
@@ -218,6 +226,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
+  '/marcadores': typeof MarcadoresRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
@@ -246,6 +255,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/insurance'
     | '/live'
+    | '/marcadores'
     | '/membership'
     | '/notifications'
     | '/privacy'
@@ -272,6 +282,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/insurance'
     | '/live'
+    | '/marcadores'
     | '/membership'
     | '/notifications'
     | '/privacy'
@@ -298,6 +309,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/insurance'
     | '/live'
+    | '/marcadores'
     | '/membership'
     | '/notifications'
     | '/privacy'
@@ -325,6 +337,7 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   InsuranceRoute: typeof InsuranceRoute
   LiveRoute: typeof LiveRoute
+  MarcadoresRoute: typeof MarcadoresRoute
   MembershipRoute: typeof MembershipRoute
   NotificationsRoute: typeof NotificationsRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -405,6 +418,13 @@ declare module '@tanstack/react-router' {
       path: '/live'
       fullPath: '/live'
       preLoaderRoute: typeof LiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marcadores': {
+      id: '/marcadores'
+      path: '/marcadores'
+      fullPath: '/marcadores'
+      preLoaderRoute: typeof MarcadoresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/membership': {
@@ -525,6 +545,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   InsuranceRoute: InsuranceRoute,
   LiveRoute: LiveRoute,
+  MarcadoresRoute: MarcadoresRoute,
   MembershipRoute: MembershipRoute,
   NotificationsRoute: NotificationsRoute,
   PrivacyRoute: PrivacyRoute,
