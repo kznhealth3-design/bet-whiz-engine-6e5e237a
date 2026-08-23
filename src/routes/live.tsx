@@ -93,7 +93,14 @@ function LivePage() {
           onChange={setQuery}
           placeholder={`Buscar en ${sport.label}...`}
         />
+        <Link
+          to="/marcadores"
+          className="mt-2 flex items-center justify-center gap-2 rounded-lg border border-border py-2 text-[11px] font-bold uppercase tracking-wide text-gold"
+        >
+          <Globe className="size-3.5" /> Ver todos los partidos y cuotas del mundo
+        </Link>
       </div>
+
 
       <ApiBanner show={!isLoading && events.length === 0} />
 
