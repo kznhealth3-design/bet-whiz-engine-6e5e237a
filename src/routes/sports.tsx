@@ -1,7 +1,6 @@
 import { useState, useMemo } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Globe } from "lucide-react";
 import { SPORTS, type Sport } from "@/lib/sports";
 import { getOddsMulti } from "@/lib/odds.functions";
 import { EventCard } from "@/components/vip/event-card";
@@ -90,13 +89,6 @@ function SportsPage() {
         placeholder={`Buscar en ${sport.label}...`}
         className="mt-3"
       />
-
-      <Link
-        to="/marcadores"
-        className="mt-2 flex items-center justify-center gap-2 rounded-lg border border-border py-2 text-[11px] font-bold uppercase tracking-wide text-gold"
-      >
-        <Globe className="size-3.5" /> Ver todos los partidos y cuotas del mundo
-      </Link>
 
       <h2 className="mt-5 font-display text-sm font-bold">LIGAS DE {sport.label.toUpperCase()}</h2>
       <Select

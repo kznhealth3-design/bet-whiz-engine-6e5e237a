@@ -307,18 +307,11 @@ export type ScoreEvent = {
 
 type RawFixture = {
   fixture?: { id: number; date: string; status?: { short?: string } };
-  // american-football nests everything under `game`
-  game?: {
-    id?: number;
-    date?: { date?: string; time?: string; timestamp?: number };
-    status?: { short?: string };
-  };
   id?: number;
   date?: string;
   time?: string;
   status?: { short?: string; long?: string };
   league?: { id?: number; name?: string; country?: string };
-  country?: { name?: string };
   teams?: { home?: { name?: string }; away?: { name?: string } };
   goals?: { home?: number | null; away?: number | null };
   scores?: {
@@ -340,18 +333,9 @@ function num(v: unknown): number | null {
 }
 
 function toEvent(raw: RawFixture, sport: string): ScoreEvent {
-  const id = String(raw.fixture?.id ?? raw.game?.id ?? raw.id ?? "");
-  const status =
-    raw.fixture?.status?.short ?? raw.game?.status?.short ?? raw.status?.short ?? "NS";
-  const gameDate = raw.game?.date;
-  const date =
-    raw.fixture?.date ??
-    raw.date ??
-    (gameDate?.timestamp
-      ? new Date(gameDate.timestamp * 1000).toISOString()
-      : gameDate?.date
-        ? `${gameDate.date}T${gameDate.time ?? "00:00"}:00Z`
-        : new Date().toISOString());
+  const id = String(raw.fixture?.id ?? raw.id ?? "");
+  const status = raw.fixture?.status?.short ?? raw.status?.short ?? "NS";
+  const date = raw.fixture?.date ?? raw.date ?? new Date().toISOString();
   const homeScore = num(raw.goals?.home) ?? num(raw.scores?.home);
   const awayScore = num(raw.goals?.away) ?? num(raw.scores?.away);
   return {
@@ -385,50 +369,24 @@ function dayList() {
 }
 
 async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
-  const day = new Date().toISOString().slice(0, 10);
-  // Schedules barely change, so they are cached for hours; in-play data is
-  // refreshed separately and much more often.
-  const base = await cached(
-    `fx:${sport}:${day}`,
-    async () => {
-      const path = sport === "football" ? "fixtures" : "games";
-      const lists: RawFixture[][] = [];
-      // Today first so the app always has games even when the quota is tight.
-      for (const d of dayList()) {
-        lists.push(await apiGet<RawFixture>(sport, `${path}?date=${d}`));
-      }
-      const map = new Map<string, ScoreEvent>();
-      for (const list of lists)
-        for (const raw of list) {
-          const ev = toEvent(raw, sport);
-          if (!ev.home || !ev.away) continue;
-          map.set(ev.id, ev);
-        }
-      return [...map.values()];
-    },
-    3 * 3600_000,
-  );
-
-  const live = await cached(
-    `fxlive:${sport}`,
-    async () => {
-      // Only these hosts expose a "live" filter; the rest re-read today's card.
-      const path =
-        sport === "football"
-          ? "fixtures?live=all"
-          : sport === "american-football"
-            ? "games?live=all"
-            : `games?date=${day}`;
-      const rows = await apiGet<RawFixture>(sport, path);
-      return rows.map((r) => toEvent(r, sport)).filter((e) => e.home && e.away);
-    },
-    10 * 60_000,
-  );
-
-  const map = new Map(base.map((e) => [e.id, e]));
-  // Live rows carry the current score/status and win over the cached schedule.
-  for (const e of live) map.set(e.id, e);
-  return [...map.values()];
+  return cached(`fx:${sport}:${new Date().toISOString().slice(0, 10)}`, async () => {
+    const path = sport === "football" ? "fixtures" : "games";
+    const lists: RawFixture[][] = [];
+    // Today first so the app always has games even when the quota is tight.
+    for (const d of dayList()) {
+      lists.push(await apiGet<RawFixture>(sport, `${path}?date=${d}`));
+    }
+    if (sport === "football" && apiState.ok) {
+      lists.push(await apiGet<RawFixture>(sport, "fixtures?live=all"));
+    }
+    const map = new Map<string, ScoreEvent>();
+    for (const list of lists) for (const raw of list) {
+      const ev = toEvent(raw, sport);
+      if (!ev.home || !ev.away) continue;
+      map.set(ev.id, ev);
+    }
+    return [...map.values()];
+  });
 }
 
 
@@ -455,89 +413,52 @@ function toNormalized(f: ScoreEvent, row: RawOdds | undefined): NormalizedEvent 
 const oddsReady = new Map<string, RawOdds>();
 const oddsInFlight = new Set<string>();
 const bulkInFlight = new Set<string>();
-/** Page cursor per sport+day so every poll covers new games instead of the same ones. */
-const oddsCursor = new Map<string, number>();
-const storeLoaded = new Set<string>();
-const crawlDone = new Map<string, number>();
-let lastGrowAt = 0;
 
 function oddsFixtureId(row: RawOdds): string | null {
   const id = row.fixture?.id ?? row.game?.id;
   return id ? String(id) : null;
 }
 
-type OddsStore = { page: number; rows: Record<string, RawOdds> };
-
-function storeKey(sport: string, day: string) {
-  return `odds:store:${sport}:${day}`;
-}
-
-/** Merge the persisted odds catalogue for a sport/day into memory (once per instance). */
-async function loadOddsStore(sport: string, day: string) {
-  const k = storeKey(sport, day);
-  if (storeLoaded.has(k)) return;
-  storeLoaded.add(k);
-  const hit = await dbRead(k);
-  const store = hit?.data as OddsStore | undefined;
-  if (!store) return;
-  oddsCursor.set(k, store.page ?? 0);
-  for (const [id, row] of Object.entries(store.rows ?? {})) {
-    if (!oddsReady.has(id)) oddsReady.set(id, row);
-  }
-}
-
-async function saveOddsStore(sport: string, day: string) {
-  const k = storeKey(sport, day);
-  const rows: Record<string, RawOdds> = {};
-  for (const [id, row] of oddsReady) if (id.startsWith(`${sport}:`)) rows[id] = row;
-  await dbWrite(k, { page: oddsCursor.get(k) ?? 0, rows } satisfies OddsStore);
-}
-
 /**
- * `odds?date=` returns the odds of ten games per page. The free plan only allows
- * a handful of calls, so each poll walks a few new pages and everything fetched
- * is stored permanently for the day: coverage keeps growing instead of resetting.
+ * One request per page of `odds?date=` returns the odds of many games at once,
+ * which is far cheaper than asking fixture by fixture. Runs in the background
+ * and feeds the same in-memory map used by the per-fixture path.
  */
-async function growBulkOdds(sport: string, pages = 3) {
+function requestBulkOdds(sport: string) {
   const day = new Date().toISOString().slice(0, 10);
-  const k = storeKey(sport, day);
+  const k = `${sport}:${day}`;
   if (bulkInFlight.has(k)) return;
   bulkInFlight.add(k);
-  try {
-    await loadOddsStore(sport, day);
-    // Whole card already walked today: don't spend quota crawling it again.
-    if ((crawlDone.get(k) ?? 0) > Date.now() - 4 * 3600_000) return;
-    for (let i = 0; i < pages; i++) {
-      const next = (oddsCursor.get(k) ?? 0) + 1;
-      const res = await apiGet<RawOdds>(sport, `odds?date=${day}&page=${next}`);
-      if (!apiState.ok) break;
-      oddsCursor.set(k, res.length === 0 ? 0 : next);
-      for (const row of res) {
+  void cached(
+    `odds:day:${k}`,
+    async () => {
+      const rows: RawOdds[] = [];
+      for (let page = 1; page <= 6; page++) {
+        const res = await apiGet<RawOdds>(sport, `odds?date=${day}&page=${page}`);
+        rows.push(...res);
+        if (res.length === 0 || !apiState.ok) break;
+      }
+      return rows;
+    },
+    6 * 3600_000,
+  )
+    .then((rows) => {
+      for (const row of rows ?? []) {
         const id = oddsFixtureId(row);
         if (id) oddsReady.set(`${sport}:${id}`, row);
       }
-      // Persist after every page so progress survives a cold start.
-      await saveOddsStore(sport, day);
-      if (res.length === 0) {
-        crawlDone.set(k, Date.now());
-        break;
-      }
-    }
-  } finally {
-    bulkInFlight.delete(k);
-  }
+    })
+    .finally(() => bulkInFlight.delete(k));
 }
 
-/** Per-game odds. Football uses `fixture=`, the other api-sports hosts use `game=`. */
 function requestOdds(sport: string, id: string) {
   const key = `${sport}:${id}`;
   if (oddsReady.has(key) || oddsInFlight.has(key)) return;
   oddsInFlight.add(key);
-  const param = sport === "football" ? "fixture" : "game";
   void cached(
     `odds:fx:${key}`,
     async () => {
-      const res = await apiGet<RawOdds>(sport, `odds?${param}=${id}`);
+      const res = await apiGet<RawOdds>(sport, `odds?fixture=${id}`);
       return res[0] ?? null;
     },
     12 * 3600_000,
@@ -549,39 +470,20 @@ function requestOdds(sport: string, id: string) {
 }
 
 async function enrich(list: ScoreEvent[], cap = 40): Promise<NormalizedEvent[]> {
-  const sports = [...new Set(list.map((f) => f.id.split(":")[0]!))].filter(Boolean);
-  // Load whatever was already fetched today before deciding what is missing.
-  await Promise.all(sports.map((s) => loadOddsStore(s, new Date().toISOString().slice(0, 10))));
-
-  const throttled = Date.now() - lastGrowAt < 45_000;
-  if (!throttled && apiState.ok) {
-    lastGrowAt = Date.now();
-    for (const sport of sports) {
-      // Football has a bulk odds feed; the other hosts only answer per game.
-      if (sport === "football") {
-        const left = apiState.remaining;
-        void growBulkOdds(sport, left === null || left > 40 ? 6 : left > 15 ? 3 : 1);
-      }
-      else
-        for (const f of list.filter((e) => e.id.startsWith(`${sport}:`)).slice(0, 6)) {
-          const id = f.id.split(":")[1];
-          if (id) requestOdds(sport, id);
-        }
-    }
+  for (const sport of new Set(list.map((f) => f.id.split(":")[0]!))) {
+    if (sport) requestBulkOdds(sport);
   }
-
+  for (const f of list.slice(0, cap)) {
+    const [sport, id] = f.id.split(":");
+    if (sport && id && !oddsReady.has(`${sport}:${id}`)) requestOdds(sport, id);
+  }
   // Respond fast: whatever the queue has not delivered arrives on the next poll.
   const deadline = Date.now() + 3500;
   while (Date.now() < deadline && (oddsInFlight.size > 0 || bulkInFlight.size > 0)) {
     await new Promise((r) => setTimeout(r, 250));
   }
 
-  const events = list.slice(0, Math.max(cap, list.length)).map((f) => toNormalized(f, oddsReady.get(f.id)));
-  // Games with odds first so the user always sees bettable events at the top.
-  return events.sort((a, b) => {
-    if (!!a.marketCount !== !!b.marketCount) return b.marketCount ? 1 : -1;
-    return +new Date(a.commenceTime) - +new Date(b.commenceTime);
-  });
+  return list.map((f) => toNormalized(f, oddsReady.get(f.id)));
 }
 
 function upcoming(fixtures: ScoreEvent[]) {
@@ -678,44 +580,6 @@ export async function fetchEventStates(eventIds: string[]): Promise<EventState[]
       home: e.home,
       away: e.away,
     });
-  }
-  return out;
-}
-
-/**
- * Batched final-score lookup used by the automatic settlement job.
- * API-Football accepts up to 20 fixture ids per call (`fixtures?ids=1-2-3`),
- * so a whole settlement round usually costs a single request instead of one
- * request per bet. Non-football hosts have no batch filter, so those fall back
- * to the already-cached day card (zero extra requests).
- */
-export async function fetchFixturesByIds(eventIds: string[]): Promise<ScoreEvent[]> {
-  const ids = [...new Set(eventIds.filter(Boolean))];
-  if (ids.length === 0) return [];
-
-  const bySport = new Map<string, string[]>();
-  for (const full of ids) {
-    const [sport, raw] = full.split(":");
-    if (!sport || !raw) continue;
-    const list = bySport.get(sport) ?? [];
-    list.push(raw);
-    bySport.set(sport, list);
-  }
-
-  const out: ScoreEvent[] = [];
-  for (const [sport, rawIds] of bySport) {
-    if (sport !== "football") {
-      const all = await sportFixtures(sport);
-      const wanted = new Set(rawIds.map((r) => `${sport}:${r}`));
-      out.push(...all.filter((e) => wanted.has(e.id)));
-      continue;
-    }
-    for (let i = 0; i < rawIds.length; i += 20) {
-      const chunk = rawIds.slice(i, i + 20);
-      const rows = await apiGet<RawFixture>(sport, `fixtures?ids=${chunk.join("-")}`);
-      if (!apiState.ok) break;
-      out.push(...rows.map((r) => toEvent(r, sport)).filter((e) => e.home && e.away));
-    }
   }
   return out;
 }
