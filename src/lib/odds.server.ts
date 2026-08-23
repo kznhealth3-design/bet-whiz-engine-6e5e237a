@@ -681,3 +681,41 @@ export async function fetchEventStates(eventIds: string[]): Promise<EventState[]
   }
   return out;
 }
+
+/**
+ * Batched final-score lookup used by the automatic settlement job.
+ * API-Football accepts up to 20 fixture ids per call (`fixtures?ids=1-2-3`),
+ * so a whole settlement round usually costs a single request instead of one
+ * request per bet. Non-football hosts have no batch filter, so those fall back
+ * to the already-cached day card (zero extra requests).
+ */
+export async function fetchFixturesByIds(eventIds: string[]): Promise<ScoreEvent[]> {
+  const ids = [...new Set(eventIds.filter(Boolean))];
+  if (ids.length === 0) return [];
+
+  const bySport = new Map<string, string[]>();
+  for (const full of ids) {
+    const [sport, raw] = full.split(":");
+    if (!sport || !raw) continue;
+    const list = bySport.get(sport) ?? [];
+    list.push(raw);
+    bySport.set(sport, list);
+  }
+
+  const out: ScoreEvent[] = [];
+  for (const [sport, rawIds] of bySport) {
+    if (sport !== "football") {
+      const all = await sportFixtures(sport);
+      const wanted = new Set(rawIds.map((r) => `${sport}:${r}`));
+      out.push(...all.filter((e) => wanted.has(e.id)));
+      continue;
+    }
+    for (let i = 0; i < rawIds.length; i += 20) {
+      const chunk = rawIds.slice(i, i + 20);
+      const rows = await apiGet<RawFixture>(sport, `fixtures?ids=${chunk.join("-")}`);
+      if (!apiState.ok) break;
+      out.push(...rows.map((r) => toEvent(r, sport)).filter((e) => e.home && e.away));
+    }
+  }
+  return out;
+}

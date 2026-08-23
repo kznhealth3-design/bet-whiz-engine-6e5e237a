@@ -18,6 +18,7 @@ import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as InsuranceRouteImport } from './routes/insurance'
 import { Route as LiveRouteImport } from './routes/live'
+import { Route as MarcadoresRouteImport } from './routes/marcadores'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -31,6 +32,7 @@ import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as VipMaintenanceRouteImport } from './routes/vip-maintenance'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as TicketIdRouteImport } from './routes/ticket.$id'
+import { Route as ApiPublicSettleBetsRouteImport } from './routes/api/public/settle-bets'
 import { Route as ApiPublicWarmFeedRouteImport } from './routes/api/public/warm-feed'
 
 const IndexRoute = IndexRouteImport.update({
@@ -76,6 +78,11 @@ const InsuranceRoute = InsuranceRouteImport.update({
 const LiveRoute = LiveRouteImport.update({
   id: '/live',
   path: '/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarcadoresRoute = MarcadoresRouteImport.update({
+  id: '/marcadores',
+  path: '/marcadores',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MembershipRoute = MembershipRouteImport.update({
@@ -143,6 +150,11 @@ const TicketIdRoute = TicketIdRouteImport.update({
   path: '/ticket/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSettleBetsRoute = ApiPublicSettleBetsRouteImport.update({
+  id: '/api/public/settle-bets',
+  path: '/api/public/settle-bets',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWarmFeedRoute = ApiPublicWarmFeedRouteImport.update({
   id: '/api/public/warm-feed',
   path: '/api/public/warm-feed',
@@ -159,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
+  '/marcadores': typeof MarcadoresRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
@@ -172,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
+  '/api/public/settle-bets': typeof ApiPublicSettleBetsRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
 }
 export interface FileRoutesByTo {
@@ -184,6 +198,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
+  '/marcadores': typeof MarcadoresRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
@@ -197,6 +212,7 @@ export interface FileRoutesByTo {
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
+  '/api/public/settle-bets': typeof ApiPublicSettleBetsRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
 }
 export interface FileRoutesById {
@@ -210,6 +226,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
+  '/marcadores': typeof MarcadoresRoute
   '/membership': typeof MembershipRoute
   '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
@@ -223,6 +240,7 @@ export interface FileRoutesById {
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/ticket/$id': typeof TicketIdRoute
+  '/api/public/settle-bets': typeof ApiPublicSettleBetsRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
 }
 export interface FileRouteTypes {
@@ -237,6 +255,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/insurance'
     | '/live'
+    | '/marcadores'
     | '/membership'
     | '/notifications'
     | '/privacy'
@@ -250,6 +269,7 @@ export interface FileRouteTypes {
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
+    | '/api/public/settle-bets'
     | '/api/public/warm-feed'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -262,6 +282,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/insurance'
     | '/live'
+    | '/marcadores'
     | '/membership'
     | '/notifications'
     | '/privacy'
@@ -275,6 +296,7 @@ export interface FileRouteTypes {
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
+    | '/api/public/settle-bets'
     | '/api/public/warm-feed'
   id:
     | '__root__'
@@ -287,6 +309,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/insurance'
     | '/live'
+    | '/marcadores'
     | '/membership'
     | '/notifications'
     | '/privacy'
@@ -300,6 +323,7 @@ export interface FileRouteTypes {
     | '/vip-maintenance'
     | '/wallet'
     | '/ticket/$id'
+    | '/api/public/settle-bets'
     | '/api/public/warm-feed'
   fileRoutesById: FileRoutesById
 }
@@ -313,6 +337,7 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   InsuranceRoute: typeof InsuranceRoute
   LiveRoute: typeof LiveRoute
+  MarcadoresRoute: typeof MarcadoresRoute
   MembershipRoute: typeof MembershipRoute
   NotificationsRoute: typeof NotificationsRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -326,6 +351,7 @@ export interface RootRouteChildren {
   VipMaintenanceRoute: typeof VipMaintenanceRoute
   WalletRoute: typeof WalletRoute
   TicketIdRoute: typeof TicketIdRoute
+  ApiPublicSettleBetsRoute: typeof ApiPublicSettleBetsRoute
   ApiPublicWarmFeedRoute: typeof ApiPublicWarmFeedRoute
 }
 
@@ -392,6 +418,13 @@ declare module '@tanstack/react-router' {
       path: '/live'
       fullPath: '/live'
       preLoaderRoute: typeof LiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marcadores': {
+      id: '/marcadores'
+      path: '/marcadores'
+      fullPath: '/marcadores'
+      preLoaderRoute: typeof MarcadoresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/membership': {
@@ -485,6 +518,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TicketIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/settle-bets': {
+      id: '/api/public/settle-bets'
+      path: '/api/public/settle-bets'
+      fullPath: '/api/public/settle-bets'
+      preLoaderRoute: typeof ApiPublicSettleBetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/warm-feed': {
       id: '/api/public/warm-feed'
       path: '/api/public/warm-feed'
@@ -505,6 +545,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   InsuranceRoute: InsuranceRoute,
   LiveRoute: LiveRoute,
+  MarcadoresRoute: MarcadoresRoute,
   MembershipRoute: MembershipRoute,
   NotificationsRoute: NotificationsRoute,
   PrivacyRoute: PrivacyRoute,
@@ -518,6 +559,7 @@ const rootRouteChildren: RootRouteChildren = {
   VipMaintenanceRoute: VipMaintenanceRoute,
   WalletRoute: WalletRoute,
   TicketIdRoute: TicketIdRoute,
+  ApiPublicSettleBetsRoute: ApiPublicSettleBetsRoute,
   ApiPublicWarmFeedRoute: ApiPublicWarmFeedRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { Globe } from "lucide-react";
 import { getOddsMulti, getLiveScoresMulti } from "@/lib/odds.functions";
 import { SPORTS } from "@/lib/sports";
 import { EventCard } from "@/components/vip/event-card";
@@ -93,7 +94,14 @@ function LivePage() {
           onChange={setQuery}
           placeholder={`Buscar en ${sport.label}...`}
         />
+        <Link
+          to="/marcadores"
+          className="mt-2 flex items-center justify-center gap-2 rounded-lg border border-border py-2 text-[11px] font-bold uppercase tracking-wide text-gold"
+        >
+          <Globe className="size-3.5" /> Ver todos los partidos y cuotas del mundo
+        </Link>
       </div>
+
 
       <ApiBanner show={!isLoading && events.length === 0} />
 
