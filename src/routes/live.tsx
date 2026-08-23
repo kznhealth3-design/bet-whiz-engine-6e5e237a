@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { Globe } from "lucide-react";
 import { getOddsMulti, getLiveScoresMulti } from "@/lib/odds.functions";
 import { SPORTS } from "@/lib/sports";
 import { EventCard } from "@/components/vip/event-card";
