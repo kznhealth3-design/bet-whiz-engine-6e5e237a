@@ -656,7 +656,7 @@ export async function fetchEventDetail(eventId: string): Promise<ScoreEvent | nu
   return direct ?? null;
 }
 
-
+/** Live (in-play) games only. */
 export async function fetchScores(sportKey: string) {
   const { sport, leagueId } = parseKey(sportKey);
   const all = await sportFixtures(sport, leagueId ? [leagueId] : undefined);
