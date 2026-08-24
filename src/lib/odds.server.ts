@@ -3,10 +3,19 @@ export type MarketKey =
   | "h2h"
   | "spreads"
   | "totals"
+  | "totals_alt"
   | "btts"
   | "draw_no_bet"
   | "double_chance"
-  | "h2h_3_way";
+  | "h2h_3_way"
+  | "odd_even"
+  | "correct_score"
+  | "team_total_home"
+  | "team_total_away"
+  | "clean_sheet_home"
+  | "clean_sheet_away"
+  | "winning_margin";
+
 export type NormalizedEvent = {
   id: string;
   sportKey: string;
