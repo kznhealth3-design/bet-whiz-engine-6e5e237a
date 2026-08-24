@@ -14,22 +14,13 @@ export const Route = createFileRoute("/api/public/warm-feed")({
           return new Response("Unauthorized", { status: 401 });
         }
         const { fetchScoresRaw } = await import("@/lib/odds.server");
-        const sports = [
-          "football",
-          "basketball",
-          "american-football",
-          "baseball",
-          "hockey",
-          "volleyball",
-          "handball",
-          "rugby",
-        ];
+        const sports = ["soccer", "basketball", "football", "baseball", "hockey"];
         const counts: Record<string, number> = {};
-        // Football refreshes every hour; one additional sport rotates per run.
-        // This keeps the request under serverless time limits.
+        // Soccer refreshes every run; one additional sport rotates per run so
+        // the request always stays under the serverless time limit.
         const hour = new Date().getUTCHours();
-        const selected = sports[hour % sports.length] ?? "football";
-        for (const s of [...new Set(["football", selected])]) {
+        const selected = sports[hour % sports.length] ?? "soccer";
+        for (const s of [...new Set(["soccer", selected])]) {
           try {
             counts[s] = (await fetchScoresRaw(`${s}:`)).length;
           } catch {
