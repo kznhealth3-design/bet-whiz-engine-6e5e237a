@@ -629,6 +629,62 @@ function WalletPage() {
           </button>
         </DialogContent>
       </Dialog>
+
+      {/* Comprobante de retiro */}
+      <Dialog open={!!receipt} onOpenChange={(v) => !v && setReceipt(null)}>
+        <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60">
+          <DialogHeader className="items-center text-center">
+            <span className="gold-gradient mb-2 flex size-12 items-center justify-center rounded-full text-primary-foreground">
+              <ShieldCheck className="size-6" />
+            </span>
+            <DialogTitle className="font-display tracking-wide">COMPROBANTE DE RETIRO</DialogTitle>
+            <DialogDescription>
+              Guarda este comprobante. También lo enviamos a tu correo.
+            </DialogDescription>
+          </DialogHeader>
+          {receipt && (
+            <div className="divide-y divide-border rounded-xl border border-border">
+              {[
+                ["Referencia", `RT-${receipt.row.id.slice(0, 8).toUpperCase()}`],
+                ["Monto", money(Number(receipt.row.amount))],
+                ["Banco", receipt.row.bank],
+                ["Cuenta", `****${String(receipt.row.account_number).slice(-4)}`],
+                ["Titular", receipt.row.account_holder],
+                [
+                  "Fecha",
+                  new Date(receipt.row.created_at).toLocaleString("es", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                ],
+                [
+                  "Estado",
+                  receipt.row.status === "pagada"
+                    ? "PAGADO"
+                    : receipt.row.status === "cancelada"
+                      ? "CANCELADO"
+                      : "EN PROCESO",
+                ],
+              ].map(([k, v]) => (
+                <div key={k} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                  <span className="text-[11px] text-muted-foreground">{k}</span>
+                  <span className="text-right text-xs font-semibold">{v}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.withdrawal?.() ?? "")}
+            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-xs font-bold"
+          >
+            <Headphones className="size-4" /> CONSULTAR CON SOPORTE
+          </button>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
