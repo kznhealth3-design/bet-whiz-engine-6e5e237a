@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { OddsButton } from "./odds-button";
 import type { NormalizedEvent, Outcome } from "@/lib/odds.server";

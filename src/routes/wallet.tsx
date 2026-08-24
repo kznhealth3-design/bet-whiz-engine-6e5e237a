@@ -59,7 +59,7 @@ export const Route = createFileRoute("/wallet")({
   component: WalletPage,
 });
 
-const METHODS = ["Pago Móvil", "Transferencia", "Tarjeta", "Cripto (USDT)"];
+const METHODS = ["Transferencia", "Cripto (USDT)"];
 
 type DepositRow = Awaited<ReturnType<typeof getMyDeposits>>[number];
 
