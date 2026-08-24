@@ -10,7 +10,13 @@ export const Route = createFileRoute("/api/public/warm-feed")({
       GET: async ({ request }) => {
         const expected = process.env["CRON_SECRET"] ?? process.env["LOVABLE_CRON_SECRET"];
         const supplied = request?.headers.get("authorization");
-        if (!expected || supplied !== `Bearer ${expected}`) {
+        const apiKey = request?.headers.get("apikey");
+        const publishable =
+          process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ??
+          import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+        const bearerOk = !!expected && supplied === `Bearer ${expected}`;
+        const apiKeyOk = !!publishable && !!apiKey && apiKey === publishable;
+        if (!bearerOk && !apiKeyOk) {
           return new Response("Unauthorized", { status: 401 });
         }
         const { fetchScoresRaw } = await import("@/lib/odds.server");
