@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getMyBets } from "@/lib/betting.functions";
+import { getMyKyc, submitKyc } from "@/lib/kyc.functions";
 import { useIsAdmin } from "@/lib/use-is-admin";
 import {
   BadgeCheck,
@@ -247,41 +248,89 @@ function ProfilePage() {
 }
 
 function KycPanel({ onDone }: { onDone: () => void }) {
-  const saved = readLS(LS.kyc, { fullName: "", docId: "", status: "pendiente" as string });
-  const [fullName, setFullName] = useState(saved.fullName);
-  const [docId, setDocId] = useState(saved.docId);
+  const { user } = useApp();
+  const { data: kyc, refetch } = useQuery({
+    queryKey: ["kyc", user?.id],
+    enabled: !!user,
+    queryFn: () => getMyKyc(),
+  });
+  const [fullName, setFullName] = useState("");
+  const [docType, setDocType] = useState("cedula");
+  const [docId, setDocId] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const status = kyc?.status ?? "no_verificado";
+  const label =
+    status === "aprobada"
+      ? "Verificada"
+      : status === "pendiente"
+        ? "En revisión"
+        : status === "rechazada"
+          ? "Rechazada"
+          : "Sin verificar";
+
   return (
     <>
       <DialogHeader>
         <DialogTitle>Verificación de identidad</DialogTitle>
         <DialogDescription>
-          Estado actual: {saved.status === "enviada" ? "En revisión" : "Pendiente"}
+          Estado actual: <b>{label}</b>
+          {status === "rechazada" && kyc?.admin_note ? ` · ${kyc.admin_note}` : ""}
         </DialogDescription>
       </DialogHeader>
-      <div className="space-y-3">
-        <div className="space-y-1">
-          <Label htmlFor="kyc-name">Nombre completo</Label>
-          <Input id="kyc-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+      {status === "aprobada" ? (
+        <p className="text-sm text-muted-foreground">
+          Tu identidad ya fue verificada por el equipo. No necesitas enviar nada más.
+        </p>
+      ) : status === "pendiente" ? (
+        <p className="text-sm text-muted-foreground">
+          Tus datos están en revisión. Te avisaremos por correo y en tus notificaciones en un
+          máximo de 24 horas.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <Label htmlFor="kyc-name">Nombre completo</Label>
+            <Input id="kyc-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="kyc-type">Tipo de documento</Label>
+            <select
+              id="kyc-type"
+              value={docType}
+              onChange={(e) => setDocType(e.target.value)}
+              className="w-full rounded-lg border border-border bg-elevated px-3 py-2 text-sm outline-none"
+            >
+              <option value="cedula">Cédula / DNI</option>
+              <option value="pasaporte">Pasaporte</option>
+              <option value="licencia">Licencia de conducir</option>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="kyc-doc">Número de documento</Label>
+            <Input id="kyc-doc" value={docId} onChange={(e) => setDocId(e.target.value)} />
+          </div>
+          <Button
+            className="w-full"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await submitKyc({ data: { fullName, docType, docId } });
+                await refetch();
+                toast.success("Documentos enviados. Revisión en 24 h.");
+                onDone();
+              } catch (e) {
+                toast.error(e instanceof Error ? e.message : "No se pudo enviar");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {busy ? "Enviando…" : "Enviar verificación"}
+          </Button>
         </div>
-        <div className="space-y-1">
-          <Label htmlFor="kyc-doc">Cédula o pasaporte</Label>
-          <Input id="kyc-doc" value={docId} onChange={(e) => setDocId(e.target.value)} />
-        </div>
-        <Button
-          className="w-full"
-          onClick={() => {
-            if (fullName.trim().length < 3 || docId.trim().length < 5) {
-              toast.error("Completa tus datos correctamente");
-              return;
-            }
-            writeLS(LS.kyc, { fullName, docId, status: "enviada" });
-            toast.success("Documentos enviados. Revisión en 24 h.");
-            onDone();
-          }}
-        >
-          Enviar verificación
-        </Button>
-      </div>
+      )}
     </>
   );
 }
