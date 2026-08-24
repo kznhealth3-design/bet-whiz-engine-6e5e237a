@@ -1,4 +1,4 @@
-# BetRight Companion
+# APUESTAVIP
 
 Build app exactly like this image . This is a real world betting app every single detail and future betting apps like bet365 has should be on this app makes it 100% this image I sent you note this image is just an example of what I want . This is ODDS_API_KEY 94e4121a4f0f51f28d5edd53ddcfaa3d
 
