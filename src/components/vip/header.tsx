@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, Menu, Plus, Search, X } from "lucide-react";
@@ -38,6 +38,30 @@ export function Header() {
   });
   const unread = (notifications ?? []).filter((n) => !n.read).length;
 
+  // Aviso emergente: la notificación nueva "sale" de la campana y se oculta sola.
+  type Toast = { id: string; title: string; body: string };
+  const [popup, setPopup] = useState<Toast | null>(null);
+  const seen = useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    const list = notifications ?? [];
+    if (!user) {
+      seen.current = null;
+      setPopup(null);
+      return;
+    }
+    if (seen.current === null) {
+      seen.current = new Set(list.map((n) => n.id));
+      return;
+    }
+    const fresh = list.find((n) => !n.read && !seen.current!.has(n.id));
+    list.forEach((n) => seen.current!.add(n.id));
+    if (!fresh) return;
+    setPopup({ id: fresh.id, title: fresh.title, body: fresh.body });
+    const t = setTimeout(() => setPopup(null), 6000);
+    return () => clearTimeout(t);
+  }, [notifications, user]);
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="flex w-full items-center gap-1.5 px-2 py-3 sm:gap-2 sm:px-3">
@@ -64,7 +88,9 @@ export function Header() {
           {user ? (
             <>
               <Link to="/notifications" aria-label="Notificaciones" className="relative shrink-0 p-1">
-                <Bell className="size-5 text-foreground" />
+                <Bell
+                  className={`size-5 text-foreground ${popup ? "animate-bounce text-gold" : ""}`}
+                />
                 {unread > 0 && (
                   <span className="absolute -right-1 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[9px] font-bold leading-4 text-primary-foreground">
                     {unread > 99 ? "99+" : unread}
@@ -94,6 +120,23 @@ export function Header() {
           )}
         </div>
       </div>
+
+      {popup && (
+        <div className="pointer-events-none absolute right-2 top-14 z-50 w-[min(20rem,calc(100vw-1rem))]">
+          <Link
+            to="/notifications/$id"
+            params={{ id: popup.id }}
+            onClick={() => setPopup(null)}
+            className="pointer-events-auto flex animate-in slide-in-from-top-2 fade-in gap-2 rounded-xl border border-gold/60 bg-card p-3 shadow-lg"
+          >
+            <Bell className="mt-0.5 size-4 shrink-0 text-gold" />
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-foreground">{popup.title}</p>
+              <p className="line-clamp-2 text-[11px] text-muted-foreground">{popup.body}</p>
+            </div>
+          </Link>
+        </div>
+      )}
 
       {search && (
         <div className="flex items-center gap-2 border-t border-border px-3 py-2">
