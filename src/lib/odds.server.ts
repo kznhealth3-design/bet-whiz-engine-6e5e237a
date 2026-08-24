@@ -406,8 +406,9 @@ async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
         }
       // Same pass: pull the odds catalogue for the day and store it, so games
       // and odds arrive together instead of trickling in later.
-      await growBulkOdds(sport, 40);
+      void growBulkOdds(sport, 40);
       return [...map.values()];
+
     },
     3 * 3600_000,
   );
