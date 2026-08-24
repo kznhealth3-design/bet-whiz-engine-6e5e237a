@@ -127,13 +127,42 @@ export function Header() {
             to="/notifications/$id"
             params={{ id: popup.id }}
             onClick={() => setPopup(null)}
-            className="pointer-events-auto flex animate-in slide-in-from-top-2 fade-in gap-2 rounded-xl border border-gold/60 bg-card p-3 shadow-lg"
+            onTouchStart={(e) => {
+              swipeX.current = e.touches[0]?.clientX ?? null;
+              setSwipe(0);
+            }}
+            onTouchMove={(e) => {
+              if (swipeX.current === null) return;
+              setSwipe((e.touches[0]?.clientX ?? 0) - swipeX.current);
+            }}
+            onTouchEnd={() => {
+              if (Math.abs(swipe) > 70) setPopup(null);
+              swipeX.current = null;
+              setSwipe(0);
+            }}
+            style={{
+              transform: swipe ? `translateX(${swipe}px)` : undefined,
+              opacity: swipe ? Math.max(0, 1 - Math.abs(swipe) / 160) : undefined,
+            }}
+            className="pointer-events-auto flex animate-in slide-in-from-top-2 fade-in touch-pan-y gap-2 rounded-xl border border-gold/60 bg-card p-3 shadow-lg"
           >
             <Bell className="mt-0.5 size-4 shrink-0 text-gold" />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-bold text-foreground">{popup.title}</p>
               <p className="line-clamp-2 text-[11px] text-muted-foreground">{popup.body}</p>
+              <p className="mt-1 text-[10px] text-muted-foreground/70">Desliza para descartar</p>
             </div>
+            <button
+              aria-label="Descartar aviso"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setPopup(null);
+              }}
+              className="-mr-1 -mt-1 shrink-0 p-1 text-muted-foreground"
+            >
+              <X className="size-3.5" />
+            </button>
           </Link>
         </div>
       )}
