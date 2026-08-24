@@ -461,7 +461,7 @@ export async function fetchScoresRaw(sportKey: string): Promise<ScoreEvent[]> {
  * Fetch specific events directly by id ("sport:league:id"). Works for games of
  * any date, so it is the source used to grade bets placed days ago.
  */
-export async function fetchEventResults(eventIds: string[]): Promise<ScoreEvent[]> {
+export async function fetchEventResults(eventIds: string[], ttl = 30 * 60_000): Promise<ScoreEvent[]> {
   const ids = [...new Set(eventIds.filter(Boolean))];
   const out: ScoreEvent[] = [];
   await pool(
@@ -479,7 +479,7 @@ export async function fetchEventResults(eventIds: string[]): Promise<ScoreEvent[
           const match = events.find((e) => e.id === rawId) ?? events[0];
           return match ? toEvent(match, sport, league, leagueName) : null;
         },
-        30 * 60_000,
+        ttl,
       );
       if (ev) out.push(ev);
       return [];
@@ -530,7 +530,7 @@ export type EventState = {
 export async function fetchEventStates(eventIds: string[]): Promise<EventState[]> {
   const ids = [...new Set(eventIds.filter(Boolean))];
   if (ids.length === 0) return [];
-  const events = await fetchEventResults(ids);
+  const events = await fetchEventResults(ids, 60_000);
   return events.map((e) => ({
     id: e.id,
     live: e.live,
