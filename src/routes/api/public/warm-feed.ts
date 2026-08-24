@@ -25,11 +25,11 @@ export const Route = createFileRoute("/api/public/warm-feed")({
           "rugby",
         ];
         const counts: Record<string, number> = {};
-        // Rotate one sport per hourly run. This avoids a long queue that can
-        // exceed a serverless request timeout on free provider plans.
+        // Football refreshes every hour; one additional sport rotates per run.
+        // This keeps the request under serverless time limits.
         const hour = new Date().getUTCHours();
         const selected = sports[hour % sports.length] ?? "football";
-        for (const s of [selected]) {
+        for (const s of [...new Set(["football", selected])]) {
           try {
             counts[s] = (await fetchScoresRaw(`${s}:`)).length;
           } catch {
