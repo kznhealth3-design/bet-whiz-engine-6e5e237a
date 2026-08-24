@@ -86,7 +86,7 @@ function VipMaintenancePage() {
         </Link>
         <button
           type="button"
-          onClick={openSmartsuppChat}
+          onClick={() => void openSmartsuppChat()}
           className="flex h-12 items-center justify-center rounded-xl border border-gold/60 bg-gold/10 font-display text-sm font-bold text-gold"
         >
           CONTACTAR AL SOPORTE VIP

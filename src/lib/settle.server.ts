@@ -34,6 +34,41 @@ export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: 
       const winner = h > a ? home : away;
       return pick === winner.toLowerCase() ? "ganada" : "perdida";
     }
+    case "odd_even": {
+      const odd = total % 2 === 1;
+      const pickOdd = pick.startsWith("odd") || pick.startsWith("impar");
+      return odd === pickOdd ? "ganada" : "perdida";
+    }
+    case "correct_score": {
+      const m = /^(\d+)\s*-\s*(\d+)$/.exec(sel.pick.trim());
+      if (!m) return "anulada";
+      return Number(m[1]) === h && Number(m[2]) === a ? "ganada" : "perdida";
+    }
+    case "clean_sheet_home":
+    case "clean_sheet_away": {
+      const conceded = sel.market_key.endsWith("home") ? a : h;
+      const yes = pick === "yes" || pick === "sí" || pick === "si";
+      return (conceded === 0) === yes ? "ganada" : "perdida";
+    }
+    case "winning_margin": {
+      const diff = h - a;
+      const p = sel.pick.trim().toLowerCase();
+      if (p === "draw" || p === "empate") return diff === 0 ? "ganada" : "perdida";
+      const plus = p.includes("+2");
+      const isHome = p.startsWith(home.toLowerCase());
+      const m = isHome ? diff : -diff;
+      return (plus ? m >= 2 : m === 1) ? "ganada" : "perdida";
+    }
+    case "team_total_home":
+    case "team_total_away": {
+      if (sel.point === null) return "anulada";
+      const scored = sel.market_key.endsWith("home") ? h : a;
+      if (scored === sel.point) return "anulada";
+      const over = scored > sel.point;
+      if (pick.startsWith("over") || pick.startsWith("más")) return over ? "ganada" : "perdida";
+      return over ? "perdida" : "ganada";
+    }
+    case "totals_alt":
     case "totals": {
       if (sel.point === null) return "anulada";
       if (total === sel.point) return "anulada";

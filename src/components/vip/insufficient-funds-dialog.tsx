@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { money } from "@/lib/sports";
-import { openSmartsuppChat } from "@/lib/support";
+import { openSmartsuppChat, SUPPORT_MESSAGES } from "@/lib/support";
 
 type Props = {
   open: boolean;
@@ -51,10 +51,13 @@ export function InsufficientFundsDialog({ open, onOpenChange, concept, price, ba
             className="h-11 w-full font-display text-sm font-bold"
             onClick={() => {
               onOpenChange(false);
-              void openSmartsuppChat();
+              const msg = concept.toLowerCase().includes("seguro")
+                ? SUPPORT_MESSAGES.insurance(money(price))
+                : SUPPORT_MESSAGES.membership(money(price));
+              void openSmartsuppChat(msg);
             }}
           >
-            <Headphones className="mr-2 size-4" /> CONTACTAR SOPORTE
+            <Headphones className="mr-2 size-4" /> PEDIR DATOS DE PAGO
           </Button>
         </div>
       </DialogContent>

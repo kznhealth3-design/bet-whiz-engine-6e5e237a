@@ -427,7 +427,7 @@ function HelpPanel() {
         </p>
         <button
           type="button"
-          onClick={openSmartsuppChat}
+          onClick={() => void openSmartsuppChat()}
           className="gold-gradient w-full rounded-xl py-3 font-display text-sm font-bold text-primary-foreground"
         >
           ABRIR CHAT DE SOPORTE

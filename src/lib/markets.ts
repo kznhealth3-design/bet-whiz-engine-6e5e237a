@@ -8,6 +8,14 @@ export const MARKET_LABEL: Record<string, string> = {
   btts: "Ambos anotan",
   draw_no_bet: "Empate no válida",
   double_chance: "Doble oportunidad",
+  totals_alt: "Más/Menos alternativos",
+  odd_even: "Total par o impar",
+  correct_score: "Marcador exacto",
+  team_total_home: "Total del local",
+  team_total_away: "Total del visitante",
+  clean_sheet_home: "Local sin recibir gol",
+  clean_sheet_away: "Visitante sin recibir gol",
+  winning_margin: "Margen de victoria",
 };
 
 /** Etiqueta corta y visible del pronóstico (revela la selección). */
@@ -17,7 +25,13 @@ export function outcomeLabel(marketKey: string, o: Outcome, e: { home: string; a
     if (o.name === e.away) return "2 · Visitante";
     return "X · Empate";
   }
-  if (marketKey === "totals") return `${o.name === "Over" ? "Más de" : "Menos de"} ${o.point ?? ""}`;
+  if (marketKey === "odd_even") return o.name === "Odd" ? "Impar" : "Par";
+  if (marketKey === "correct_score") return o.name;
+  if (marketKey === "clean_sheet_home" || marketKey === "clean_sheet_away")
+    return o.name === "Yes" ? "Sí" : "No";
+  if (marketKey === "winning_margin") return o.name === "Draw" ? "Empate" : o.name;
+  if (marketKey === "totals" || marketKey === "totals_alt" || marketKey.startsWith("team_total"))
+    return `${o.name === "Over" ? "Más de" : "Menos de"} ${o.point ?? ""}`;
   if (marketKey === "spreads")
     return `${o.name} ${o.point && o.point > 0 ? "+" : ""}${o.point ?? ""}`;
   if (marketKey === "btts") return o.name === "Yes" ? "Sí" : "No";
