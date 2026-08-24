@@ -7,7 +7,12 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/api/public/warm-feed")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }) => {
+        const expected = process.env["CRON_SECRET"] ?? process.env["LOVABLE_CRON_SECRET"];
+        const supplied = request?.headers.get("authorization");
+        if (!expected || supplied !== `Bearer ${expected}`) {
+          return new Response("Unauthorized", { status: 401 });
+        }
         const { fetchScoresRaw } = await import("@/lib/odds.server");
         const sports = [
           "football",
@@ -20,14 +25,20 @@ export const Route = createFileRoute("/api/public/warm-feed")({
           "rugby",
         ];
         const counts: Record<string, number> = {};
-        for (const s of sports) {
+        // Football refreshes every hour; one additional sport rotates per run.
+        // This keeps the request under serverless time limits.
+        const hour = new Date().getUTCHours();
+        const selected = sports[hour % sports.length] ?? "football";
+        for (const s of [...new Set(["football", selected])]) {
           try {
             counts[s] = (await fetchScoresRaw(`${s}:`)).length;
           } catch {
             counts[s] = -1;
           }
         }
-        return Response.json({ ok: true, counts, at: new Date().toISOString() });
+        const { settleAllOpenBets } = await import("@/lib/settle.server");
+        const settlement = await settleAllOpenBets();
+        return Response.json({ ok: true, counts, settlement, at: new Date().toISOString() });
       },
     },
   },

@@ -1,4 +1,4 @@
-import { fetchScoresRaw, type ScoreEvent } from "./odds.server";
+import { fetchEventResults, type ScoreEvent } from "./odds.server";
 
 type SelRow = {
   id: string;
@@ -9,6 +9,7 @@ type SelRow = {
   pick: string;
   point: number | null;
   match_name: string;
+  commence_time?: string | null;
 };
 
 type Grade = "abierta" | "ganada" | "perdida" | "anulada";
@@ -61,34 +62,49 @@ export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: 
   }
 }
 
-/** Grades every open selection of the given user's open bets, then settles those bets. */
-export async function settleOpenBets(userId: string) {
+/** Grades open selections, then atomically settles every completed ticket. */
+async function settleBets(userId?: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-  const { data: bets } = await supabaseAdmin
+  let betQuery = supabaseAdmin
     .from("bets")
     .select("id")
-    .eq("user_id", userId)
     .eq("status", "abierta");
+  if (userId) betQuery = betQuery.eq("user_id", userId);
+  const { data: bets } = await betQuery;
   if (!bets || bets.length === 0) return { graded: 0, settled: 0 };
 
   const betIds = bets.map((b) => b.id);
   const { data: sels } = await supabaseAdmin
     .from("bet_selections")
-    .select("id, bet_id, event_id, sport_key, market_key, pick, point, match_name, league")
+    .select("id, bet_id, event_id, sport_key, market_key, pick, point, match_name, league, commence_time")
     .in("bet_id", betIds)
     .eq("result", "abierta");
   if (!sels || sels.length === 0) return { graded: 0, settled: 0 };
 
-  const sportKeys = [...new Set(sels.map((s) => s.sport_key))];
-  const scoreLists = await Promise.all(sportKeys.map((k) => fetchScoresRaw(k)));
   const scores = new Map<string, ScoreEvent>();
-  for (const list of scoreLists) for (const ev of list) scores.set(ev.id, ev);
+  for (const ev of await fetchEventResults(sels.map((s) => s.event_id))) scores.set(ev.id, ev);
 
   let graded = 0;
   for (const s of sels) {
     const ev = scores.get(s.event_id);
-    if (!ev) continue;
+    if (!ev) {
+      // Legacy admin tickets sometimes contain generated IDs rather than a
+      // provider event ID. They can never receive a real score, so cancel and
+      // refund them after the event date instead of leaving funds locked.
+      const legacy = !/^([a-z-]+):\d+$/.test(s.event_id);
+      const old = "commence_time" in s && typeof s.commence_time === "string"
+        ? Date.now() - new Date(s.commence_time).getTime() > 24 * 3600_000
+        : false;
+      if (legacy && old) {
+        await supabaseAdmin
+          .from("bet_selections")
+          .update({ result: "anulada", score_summary: "Evento sin identificador verificable" })
+          .eq("id", s.id);
+        graded += 1;
+      }
+      continue;
+    }
     const [home, away] = [ev.home, ev.away];
     const result = gradeSelection(s as unknown as SelRow, ev, home, away);
     if (result === "abierta") continue;
@@ -108,4 +124,12 @@ export async function settleOpenBets(userId: string) {
     if (data && data !== "abierta" && data !== "skip") settled += 1;
   }
   return { graded, settled };
+}
+
+export async function settleOpenBets(userId: string) {
+  return settleBets(userId);
+}
+
+export async function settleAllOpenBets() {
+  return settleBets();
 }
