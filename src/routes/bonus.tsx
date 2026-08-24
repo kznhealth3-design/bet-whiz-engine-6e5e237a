@@ -1,0 +1,137 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Gift, Lock, ShieldCheck, Wallet } from "lucide-react";
+import { useApp } from "@/lib/store";
+import { getTransactions } from "@/lib/betting.functions";
+import { money } from "@/lib/sports";
+import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
+
+export const Route = createFileRoute("/bonus")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Mi bono | APUESTAVIP" },
+      {
+        name: "description",
+        content:
+          "Consulta tu saldo de bono APUESTAVIP, cómo se acredita con tu primer depósito y las condiciones de uso.",
+      },
+      { property: "og:title", content: "Mi bono | APUESTAVIP" },
+      {
+        property: "og:description",
+        content: "Bono de bienvenida y 100% en tu primer depósito.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: BonusPage,
+});
+
+const RULES = [
+  "El bono es un saldo promocional independiente de tu saldo real.",
+  "No se puede retirar ni convertir en efectivo.",
+  "No se puede usar para activar la membresía VIP ni el seguro de apuestas.",
+  "Se usa exclusivamente para jugar boletos dentro de la app.",
+  "Las ganancias generadas con bono se acreditan como bono hasta liberar el requisito.",
+];
+
+function BonusPage() {
+  const { user, balance, bonus, authReady } = useApp();
+  const { toLocal } = useFx();
+
+  const { data: txs = [] } = useQuery({
+    queryKey: ["transactions", user?.id],
+    enabled: !!user,
+    queryFn: () => getTransactions(),
+  });
+
+  const bonusTxs = txs.filter((t) => /^bono/i.test(t.label));
+
+  if (authReady && !user)
+    return (
+      <div className="px-4 py-20 text-center">
+        <p className="text-sm text-muted-foreground">Inicia sesión para ver tu bono.</p>
+        <Link
+          to="/auth"
+          search={{ redirect: "/bonus" }}
+          className="gold-gradient mt-4 inline-block rounded-lg px-5 py-2.5 text-sm font-bold text-primary-foreground"
+        >
+          Entrar / Registrarme
+        </Link>
+      </div>
+    );
+
+  return (
+    <div className="px-3 pb-6 pt-3">
+      <div className="surface-card rounded-2xl border border-gold/50 p-4 text-center">
+        <span className="gold-gradient mx-auto mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground">
+          <Gift className="size-7" />
+        </span>
+        <p className="text-xs uppercase tracking-wider text-muted-foreground">Saldo de bono</p>
+        <p className="mt-1 font-display text-3xl font-bold text-gold">{money(bonus)}</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          Saldo real disponible: <b>{money(balance)}</b>
+        </p>
+      </div>
+
+      <div className="surface-card mt-3 rounded-xl p-4">
+        <p className="font-display text-sm font-bold">100% EN TU PRIMER DEPÓSITO</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Deposita desde {money(toLocal(MIN_DEPOSIT_USD))} y el equipo acreditará automáticamente un
+          bono igual al monto de tu primer depósito aprobado. Recibirás un aviso por correo y en tus
+          notificaciones.
+        </p>
+        <Link
+          to="/wallet"
+          className="gold-gradient mt-3 flex h-11 items-center justify-center gap-2 rounded-xl font-display text-sm font-bold text-primary-foreground"
+        >
+          <Wallet className="size-4" /> DEPOSITAR Y RECLAMAR
+        </Link>
+      </div>
+
+      <h2 className="mt-5 font-display text-sm font-bold">CONDICIONES DEL BONO</h2>
+      <div className="surface-card mt-2 divide-y divide-border rounded-xl">
+        {RULES.map((r) => (
+          <p key={r} className="flex items-start gap-2 px-3 py-3 text-xs">
+            {/no se puede/i.test(r) ? (
+              <Lock className="mt-0.5 size-4 shrink-0 text-live" />
+            ) : (
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-gold" />
+            )}
+            {r}
+          </p>
+        ))}
+      </div>
+
+      <h2 className="mt-5 font-display text-sm font-bold">HISTORIAL DE BONOS</h2>
+      <div className="surface-card mt-2 divide-y divide-border rounded-xl">
+        {bonusTxs.length === 0 && (
+          <p className="px-3 py-6 text-center text-xs text-muted-foreground">
+            Aún no tienes bonos acreditados.
+          </p>
+        )}
+        {bonusTxs.map((t) => (
+          <div key={t.id} className="flex items-center justify-between px-3 py-3">
+            <div>
+              <p className="text-sm">{t.label}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {new Date(t.created_at).toLocaleString("es", {
+                  day: "2-digit",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </p>
+            </div>
+            <span className="text-sm font-bold text-gold">+{money(Math.abs(Number(t.amount)))}</span>
+          </div>
+        ))}
+      </div>
+
+      <p className="mt-4 text-center text-[10px] text-muted-foreground">
+        Juega con responsabilidad. Prohibido para menores de 18 años.
+      </p>
+    </div>
+  );
+}

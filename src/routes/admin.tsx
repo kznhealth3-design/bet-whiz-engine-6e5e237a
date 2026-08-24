@@ -12,6 +12,7 @@ import {
   Trash2,
   Wrench,
   X,
+  BadgeCheck,
 } from "lucide-react";
 import {
   adminActivateMembership,
@@ -28,6 +29,8 @@ import {
   adminListDeposits,
   adminListUsers,
   adminSetVipMaintenance,
+  adminListKyc,
+  adminDecideKyc,
 } from "@/lib/admin.functions";
 
 import type { PickLegInput } from "@/lib/admin.functions";
@@ -71,7 +74,9 @@ const fmtDate = (v?: string | null) =>
 
 function AdminPage() {
   const { user, authReady } = useApp();
-  const [tab, setTab] = useState<"users" | "deposits" | "withdrawals" | "picks">("deposits");
+  const [tab, setTab] = useState<"users" | "deposits" | "withdrawals" | "picks" | "kyc">(
+    "deposits",
+  );
   const [openUser, setOpenUser] = useState<string | null>(null);
 
   const { data: isAdmin, isLoading: checking, error: adminError } = useIsAdmin(user?.id);
@@ -111,7 +116,7 @@ function AdminPage() {
       </div>
 
       <div className="mt-3 flex gap-2">
-        {(["deposits", "withdrawals", "users", "picks"] as const).map((t) => (
+        {(["deposits", "withdrawals", "users", "picks", "kyc"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -126,7 +131,9 @@ function AdminPage() {
                 ? "RETIROS"
                 : t === "users"
                   ? "USUARIOS"
-                  : "PRONÓSTICOS"}
+                  : t === "kyc"
+                    ? "KYC"
+                    : "PRONÓSTICOS"}
           </button>
         ))}
       </div>
@@ -135,6 +142,7 @@ function AdminPage() {
       {tab === "withdrawals" && <Withdrawals />}
       {tab === "users" && <Users onOpen={setOpenUser} />}
       {tab === "picks" && <Picks />}
+      {tab === "kyc" && <KycInbox />}
 
       <UserDialog userId={openUser} onClose={() => setOpenUser(null)} />
     </div>
@@ -1020,6 +1028,94 @@ function Row({ label, value }: { label: string; value: string }) {
     <div className="rounded-lg border border-border bg-elevated px-2 py-1.5">
       <p className="text-[9px] uppercase tracking-wider text-muted-foreground">{label}</p>
       <p className="truncate text-xs">{value}</p>
+    </div>
+  );
+}
+
+/** Bandeja de verificaciones de identidad pendientes de aprobación. */
+function KycInbox() {
+  const {
+    data: rows = [],
+    refetch,
+    isLoading,
+  } = useQuery({
+    queryKey: ["admin-kyc"],
+    queryFn: () => adminListKyc(),
+    refetchInterval: 30_000,
+  });
+  const [busy, setBusy] = useState<string | null>(null);
+
+  async function decide(id: string, approve: boolean) {
+    setBusy(id);
+    try {
+      await adminDecideKyc({ data: { id, approve } });
+      toast.success(approve ? "Identidad verificada" : "Verificación rechazada");
+      await refetch();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo procesar");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (isLoading)
+    return (
+      <div className="flex justify-center py-10">
+        <Loader2 className="size-5 animate-spin text-gold" />
+      </div>
+    );
+
+  return (
+    <div className="mt-3 space-y-2">
+      {rows.length === 0 && (
+        <p className="surface-card rounded-xl px-3 py-8 text-center text-sm text-muted-foreground">
+          Sin solicitudes de verificación.
+        </p>
+      )}
+      {rows.map((r) => (
+        <div key={r.id} className="surface-card rounded-xl p-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="flex items-center gap-1 font-display text-sm font-bold text-gold">
+                <BadgeCheck className="size-4" /> {r.full_name}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {r.doc_type} · {r.doc_id}
+              </p>
+              <p className="text-[11px] text-muted-foreground">{fmtDate(r.created_at)}</p>
+              <p className="truncate text-[11px] text-muted-foreground">ID usuario: {r.user_id}</p>
+            </div>
+            <span
+              className={cn(
+                "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold",
+                r.status === "pendiente" && "bg-gold/20 text-gold",
+                r.status === "aprobada" && "bg-success text-success-foreground",
+                r.status === "rechazada" && "bg-live/20 text-live",
+              )}
+            >
+              {r.status.toUpperCase()}
+            </span>
+          </div>
+          {r.status === "pendiente" && (
+            <div className="mt-3 flex gap-2">
+              <button
+                disabled={busy === r.id}
+                onClick={() => void decide(r.id, true)}
+                className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-success py-2 text-xs font-bold text-success-foreground disabled:opacity-60"
+              >
+                <Check className="size-4" /> APROBAR
+              </button>
+              <button
+                disabled={busy === r.id}
+                onClick={() => void decide(r.id, false)}
+                className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-live py-2 text-xs font-bold text-live disabled:opacity-60"
+              >
+                <X className="size-4" /> RECHAZAR
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
     </div>
   );
 }

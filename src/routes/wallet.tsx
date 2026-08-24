@@ -62,6 +62,7 @@ export const Route = createFileRoute("/wallet")({
 const METHODS = ["Transferencia", "Cripto (USDT)"];
 
 type DepositRow = Awaited<ReturnType<typeof getMyDeposits>>[number];
+type WithdrawalRow = Awaited<ReturnType<typeof getMyWithdrawals>>[number];
 
 function WalletPage() {
   const { balance, bonus, user, country, refresh } = useApp();
@@ -72,6 +73,7 @@ function WalletPage() {
   const [busy, setBusy] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [depositDetail, setDepositDetail] = useState<DepositRow | null>(null);
+  const [receipt, setReceipt] = useState<{ kind: "retiro"; row: WithdrawalRow } | null>(null);
   const { currency, rate, toLocal } = useFx();
   const minDeposit = toLocal(MIN_DEPOSIT_USD);
   const minWithdraw = toLocal(MIN_WITHDRAW_USD);
@@ -204,7 +206,15 @@ function WalletPage() {
       <div className="surface-card rounded-xl p-4">
         <p className="text-xs text-muted-foreground">Saldo disponible</p>
         <p className="mt-1 font-display text-3xl font-bold text-gold">{money(balance)}</p>
-        <p className="mt-1 text-xs text-muted-foreground">Bono: {money(bonus)}</p>
+        <Link
+          to="/bonus"
+          className="mt-2 flex items-center justify-between rounded-lg border border-gold/40 bg-elevated px-3 py-2"
+        >
+          <span className="text-xs text-muted-foreground">
+            Bono (no retirable): <b className="text-gold">{money(bonus)}</b>
+          </span>
+          <span className="text-[10px] font-bold text-gold">VER BONO</span>
+        </Link>
       </div>
 
       <div className="mt-3 flex gap-2">
@@ -369,7 +379,11 @@ function WalletPage() {
           <h2 className="mt-5 font-display text-sm font-bold">MIS RETIROS</h2>
           <div className="surface-card mt-2 divide-y divide-border rounded-xl">
             {withdrawals.map((w) => (
-              <div key={w.id} className="flex items-center justify-between px-3 py-3">
+              <button
+                key={w.id}
+                onClick={() => setReceipt({ kind: "retiro", row: w })}
+                className="flex w-full items-center justify-between px-3 py-3 text-left"
+              >
                 <div>
                   <p className="text-sm font-semibold">{money(Number(w.amount))}</p>
                   <p className="text-[11px] text-muted-foreground">
@@ -386,7 +400,7 @@ function WalletPage() {
                 >
                   {w.status.toUpperCase()}
                 </span>
-              </div>
+              </button>
             ))}
           </div>
         </>
@@ -397,7 +411,9 @@ function WalletPage() {
         {txs.length === 0 && (
           <p className="px-3 py-6 text-center text-sm text-muted-foreground">Sin movimientos.</p>
         )}
-        {txs.map((t) => (
+        {txs
+          .filter((t) => !/^bono/i.test(t.label))
+          .map((t) => (
           <div key={t.id} className="flex items-center justify-between px-3 py-3">
             <div>
               <p className="text-sm">{t.label}</p>
@@ -610,6 +626,62 @@ function WalletPage() {
             className="text-[11px] text-muted-foreground underline"
           >
             Cancelar
+          </button>
+        </DialogContent>
+      </Dialog>
+
+      {/* Comprobante de retiro */}
+      <Dialog open={!!receipt} onOpenChange={(v) => !v && setReceipt(null)}>
+        <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60">
+          <DialogHeader className="items-center text-center">
+            <span className="gold-gradient mb-2 flex size-12 items-center justify-center rounded-full text-primary-foreground">
+              <ShieldCheck className="size-6" />
+            </span>
+            <DialogTitle className="font-display tracking-wide">COMPROBANTE DE RETIRO</DialogTitle>
+            <DialogDescription>
+              Guarda este comprobante. También lo enviamos a tu correo.
+            </DialogDescription>
+          </DialogHeader>
+          {receipt && (
+            <div className="divide-y divide-border rounded-xl border border-border">
+              {[
+                ["Referencia", `RT-${receipt.row.id.slice(0, 8).toUpperCase()}`],
+                ["Monto", money(Number(receipt.row.amount))],
+                ["Banco", receipt.row.bank],
+                ["Cuenta", `****${String(receipt.row.account_number).slice(-4)}`],
+                ["Titular", receipt.row.account_holder],
+                [
+                  "Fecha",
+                  new Date(receipt.row.created_at).toLocaleString("es", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                ],
+                [
+                  "Estado",
+                  receipt.row.status === "pagada"
+                    ? "PAGADO"
+                    : receipt.row.status === "cancelada"
+                      ? "CANCELADO"
+                      : "EN PROCESO",
+                ],
+              ].map(([k, v]) => (
+                <div key={k} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                  <span className="text-[11px] text-muted-foreground">{k}</span>
+                  <span className="text-right text-xs font-semibold">{v}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.withdrawal(receipt ? `RT-${receipt.row.id.slice(0, 8).toUpperCase()}` : undefined))}
+            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-xs font-bold"
+          >
+            <Headphones className="size-4" /> CONSULTAR CON SOPORTE
           </button>
         </DialogContent>
       </Dialog>
