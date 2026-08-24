@@ -92,7 +92,7 @@ async function settleBets(userId?: string) {
       // Legacy admin tickets sometimes contain generated IDs rather than a
       // provider event ID. They can never receive a real score, so cancel and
       // refund them after the event date instead of leaving funds locked.
-      const legacy = !/^([a-z-]+):\d+$/.test(s.event_id);
+      const legacy = !/^[a-z-]+:[a-z0-9._-]+:\d+$/i.test(s.event_id);
       const old = "commence_time" in s && typeof s.commence_time === "string"
         ? Date.now() - new Date(s.commence_time).getTime() > 24 * 3600_000
         : false;
