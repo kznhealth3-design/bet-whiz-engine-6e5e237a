@@ -46,7 +46,6 @@ export const getEventStates = createServerFn({ method: "GET" })
 export const getEvent = createServerFn({ method: "GET" })
   .inputValidator((data: { eventId: string }) => data)
   .handler(async ({ data }) => {
-    const { fetchEventResults } = await import("./odds.server");
-    const [ev] = await fetchEventResults([data.eventId], 60_000);
-    return ev ?? null;
+    const { fetchEventDetail } = await import("./odds.server");
+    return (await fetchEventDetail(data.eventId)) ?? null;
   });

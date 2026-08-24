@@ -639,6 +639,23 @@ export async function fetchEventResults(eventIds: string[], ttl = 30 * 60_000): 
   return out;
 }
 
+/**
+ * Un solo partido con todos sus mercados. Si la consulta directa no trae
+ * cuotas, buscamos el partido dentro del marcador de su liga (que sí las trae).
+ */
+export async function fetchEventDetail(eventId: string): Promise<ScoreEvent | null> {
+  const [direct] = await fetchEventResults([eventId], 60_000);
+  if (direct && Object.keys(direct.markets ?? {}).length > 0) return direct;
+  const [sport, league] = eventId.split(":");
+  if (sport && league) {
+    const list = await leagueEvents(sport, league);
+    const match = list.find((e) => e.id === eventId);
+    if (match && Object.keys(match.markets ?? {}).length > 0) return match;
+    if (!direct && match) return match;
+  }
+  return direct ?? null;
+}
+
 /** Live (in-play) games only. */
 export async function fetchScores(sportKey: string) {
   const { sport, leagueId } = parseKey(sportKey);
