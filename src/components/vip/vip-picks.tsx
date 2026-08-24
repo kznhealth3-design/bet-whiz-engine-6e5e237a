@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { Crown, Lock, Plus } from "lucide-react";
 import { getVipPicks } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
