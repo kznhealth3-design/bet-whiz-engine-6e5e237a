@@ -30,6 +30,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as VipMaintenanceRouteImport } from './routes/vip-maintenance'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as EventIdRouteImport } from './routes/event.$id'
 import { Route as TicketIdRouteImport } from './routes/ticket.$id'
 import { Route as ApiPublicLivePulseRouteImport } from './routes/api/public/live-pulse'
 import { Route as ApiPublicWarmFeedRouteImport } from './routes/api/public/warm-feed'
@@ -139,6 +140,11 @@ const WalletRoute = WalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventIdRoute = EventIdRouteImport.update({
+  id: '/event/$id',
+  path: '/event/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TicketIdRoute = TicketIdRouteImport.update({
   id: '/ticket/$id',
   path: '/ticket/$id',
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/verify': typeof VerifyRoute
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
+  '/event/$id': typeof EventIdRoute
   '/ticket/$id': typeof TicketIdRoute
   '/api/public/live-pulse': typeof ApiPublicLivePulseRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/verify': typeof VerifyRoute
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
+  '/event/$id': typeof EventIdRoute
   '/ticket/$id': typeof TicketIdRoute
   '/api/public/live-pulse': typeof ApiPublicLivePulseRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
@@ -230,6 +238,7 @@ export interface FileRoutesById {
   '/verify': typeof VerifyRoute
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
+  '/event/$id': typeof EventIdRoute
   '/ticket/$id': typeof TicketIdRoute
   '/api/public/live-pulse': typeof ApiPublicLivePulseRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
@@ -258,6 +267,7 @@ export interface FileRouteTypes {
     | '/verify'
     | '/vip-maintenance'
     | '/wallet'
+    | '/event/$id'
     | '/ticket/$id'
     | '/api/public/live-pulse'
     | '/api/public/warm-feed'
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/verify'
     | '/vip-maintenance'
     | '/wallet'
+    | '/event/$id'
     | '/ticket/$id'
     | '/api/public/live-pulse'
     | '/api/public/warm-feed'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/verify'
     | '/vip-maintenance'
     | '/wallet'
+    | '/event/$id'
     | '/ticket/$id'
     | '/api/public/live-pulse'
     | '/api/public/warm-feed'
@@ -337,6 +349,7 @@ export interface RootRouteChildren {
   VerifyRoute: typeof VerifyRoute
   VipMaintenanceRoute: typeof VipMaintenanceRoute
   WalletRoute: typeof WalletRoute
+  EventIdRoute: typeof EventIdRoute
   TicketIdRoute: typeof TicketIdRoute
   ApiPublicLivePulseRoute: typeof ApiPublicLivePulseRoute
   ApiPublicWarmFeedRoute: typeof ApiPublicWarmFeedRoute
@@ -491,6 +504,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/event/$id': {
+      id: '/event/$id'
+      path: '/event/$id'
+      fullPath: '/event/$id'
+      preLoaderRoute: typeof EventIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ticket/$id': {
       id: '/ticket/$id'
       path: '/ticket/$id'
@@ -537,6 +557,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyRoute: VerifyRoute,
   VipMaintenanceRoute: VipMaintenanceRoute,
   WalletRoute: WalletRoute,
+  EventIdRoute: EventIdRoute,
   TicketIdRoute: TicketIdRoute,
   ApiPublicLivePulseRoute: ApiPublicLivePulseRoute,
   ApiPublicWarmFeedRoute: ApiPublicWarmFeedRoute,

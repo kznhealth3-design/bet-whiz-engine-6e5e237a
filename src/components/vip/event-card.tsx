@@ -77,7 +77,11 @@ export function EventCard({
             })}
       </p>
       <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
+        <Link
+          to="/event/$id"
+          params={{ id: e.id }}
+          className="min-w-0 flex-1 text-left active:opacity-70"
+        >
           <div className="flex justify-between gap-2">
             <span className="truncate text-sm font-medium">{e.home}</span>
             {score && <span className="text-sm font-bold text-gold">{score.homeScore}</span>}
@@ -86,7 +90,9 @@ export function EventCard({
             <span className="truncate text-sm font-medium">{e.away}</span>
             {score && <span className="text-sm font-bold">{score.awayScore}</span>}
           </div>
-        </div>
+          <span className="mt-1 block text-[10px] text-gold">Ver todos los mercados →</span>
+        </Link>
+
         <div className="flex w-[52%] shrink-0 gap-1.5">
           {main ? (
             orderOutcomes(main[1], e)
