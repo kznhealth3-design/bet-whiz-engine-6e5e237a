@@ -176,6 +176,17 @@ export const requestDeposit = createServerFn({ method: "POST" })
       _method: data.method,
     });
     if (error) throw new Error(error.message);
+    const r = row as { id?: string } | null;
+    const ref = `DP-${String(r?.id ?? "").slice(0, 8).toUpperCase()}`;
+    const { notifyUser } = await import("./email.server");
+    await notifyUser(context.userId, {
+      title: "Comprobante de solicitud de depósito",
+      body: `Registramos tu depósito ${ref} por ${data.amount} (${data.method}).`,
+      kind: "deposito",
+      html: `<p>Registramos tu <b>solicitud de depósito</b>.</p>
+      <p>Referencia: <b>${ref}</b><br/>Monto: <b>${data.amount}</b><br/>Método: <b>${data.method}</b><br/>Estado: <b>Pendiente</b></p>
+      <p>Contacta con soporte para recibir los datos de pago. Si no se aprueba en 3 horas, la solicitud se cancela automáticamente.</p>`,
+    });
     return row;
   });
 
@@ -221,6 +232,17 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       _vat: data.vat,
     });
     if (error) throw new Error(error.message);
+    const r = row as { id?: string } | null;
+    const ref = `RT-${String(r?.id ?? "").slice(0, 8).toUpperCase()}`;
+    const { notifyUser } = await import("./email.server");
+    await notifyUser(context.userId, {
+      title: "Comprobante de solicitud de retiro",
+      body: `Registramos tu retiro ${ref} por ${data.amount} hacia ${data.bank}.`,
+      kind: "retiro",
+      html: `<p>Registramos tu <b>solicitud de retiro</b>.</p>
+      <p>Referencia: <b>${ref}</b><br/>Monto: <b>${data.amount}</b><br/>Banco: <b>${data.bank}</b><br/>Cuenta: <b>****${String(data.accountNumber).slice(-4)}</b><br/>Estado: <b>En proceso</b></p>
+      <p>El equipo revisará la operación y te avisaremos cuando el pago sea enviado.</p>`,
+    });
     return row;
   });
 
