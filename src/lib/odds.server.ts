@@ -127,12 +127,15 @@ async function apiGet<T>(sport: string, path: string): Promise<T[]> {
       : errors && Object.keys(errors as object).length > 0;
     if (hasErrors) {
       const msg = JSON.stringify(errors);
+      console.error(`[sports-provider] ${sport}/${path}: ${msg}`);
       apiState = {
         ok: false,
         remaining: 0,
-        message: msg.toLowerCase().includes("limit")
-          ? "Se alcanzó el límite diario de peticiones del proveedor de datos."
-          : "El proveedor de datos devolvió un error con la clave configurada.",
+        message: msg.toLowerCase().includes("suspended")
+          ? "El servicio de datos deportivos no está disponible temporalmente."
+          : msg.toLowerCase().includes("limit")
+            ? "Se alcanzó el límite diario de peticiones del proveedor de datos."
+            : "El proveedor de datos devolvió un error con la clave configurada.",
       };
       return [];
     }
@@ -404,9 +407,6 @@ async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
           if (!ev.home || !ev.away) continue;
           map.set(ev.id, ev);
         }
-      // Same pass: pull the odds catalogue for the day and store it, so games
-      // and odds arrive together instead of trickling in later.
-      void growBulkOdds(sport, 40);
       return [...map.values()];
 
     },
@@ -564,7 +564,10 @@ async function enrich(list: ScoreEvent[], cap = 40): Promise<NormalizedEvent[]> 
     lastGrowAt = Date.now();
     for (const sport of sports) {
       // Bulk odds catalogue for the day (all api-sports hosts support it).
-      void growBulkOdds(sport, 40);
+      // Fetch one catalogue page per request. A 40-page detached crawl kept the
+      // provider queue busy for several minutes and prevented fresh fixtures
+      // and final scores from loading.
+      void growBulkOdds(sport, 1);
       // Games still without odds after the crawl get a per-game request.
       for (const f of list.filter((e) => e.id.startsWith(`${sport}:`)).slice(0, 6)) {
         const id = f.id.split(":")[1];
@@ -618,6 +621,27 @@ export async function fetchOddsMulti(sportKeys: string[], limit = 60): Promise<N
 
 export async function fetchScoresRaw(sportKey: string): Promise<ScoreEvent[]> {
   return sportFixtures(parseKey(sportKey).sport);
+}
+
+/**
+ * Fetch specific fixtures directly. Unlike the daily card cache, this keeps
+ * working after midnight and is therefore the source used to grade old bets.
+ */
+export async function fetchEventResults(eventIds: string[]): Promise<ScoreEvent[]> {
+  const ids = [...new Set(eventIds.filter(Boolean))];
+  const out: ScoreEvent[] = [];
+  for (const eventId of ids) {
+    const [sport, rawId] = eventId.split(":");
+    if (!sport || !rawId || !HOSTS[sport]) continue;
+    const path = sport === "football" ? `fixtures?id=${encodeURIComponent(rawId)}` : `games?id=${encodeURIComponent(rawId)}`;
+    const rows = await cached(
+      `result:${sport}:${rawId}`,
+      () => apiGet<RawFixture>(sport, path),
+      60 * 60_000,
+    );
+    for (const row of rows) out.push(toEvent(row, sport));
+  }
+  return out;
 }
 
 /** Live (in-play) games only. */
