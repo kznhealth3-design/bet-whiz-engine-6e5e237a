@@ -30,11 +30,12 @@ export const Route = createFileRoute("/bonus")({
 
 const RULES = [
   "El bono es un saldo promocional independiente de tu saldo real.",
-  "No se puede retirar ni convertir en efectivo.",
+  "El bono no se puede retirar, pero sí puedes apostarlo.",
+  "Las ganancias de una apuesta pagada con bono se acreditan a tu saldo real y sí son retirables.",
   "No se puede usar para activar la membresía VIP ni el seguro de apuestas.",
-  "Se usa exclusivamente para jugar boletos dentro de la app.",
-  "Las ganancias generadas con bono se acreditan como bono hasta liberar el requisito.",
+  "No se puede usar en los pronósticos VIP que envía el equipo.",
 ];
+
 
 function BonusPage() {
   const { user, balance, bonus, authReady } = useApp();
