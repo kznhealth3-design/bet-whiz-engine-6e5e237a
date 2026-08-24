@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { Crown, Lock, Plus } from "lucide-react";
 import { getVipPicks } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
@@ -24,6 +25,7 @@ type Pick = Awaited<ReturnType<typeof getVipPicks>>[number];
 export function VipPicks() {
   const { user, membershipActive, toggle, isPicked } = useApp();
   const { toLocal } = useFx();
+  const navigate = useNavigate();
 
   const { data: picks = [] } = useQuery({
     queryKey: ["vip-picks", user?.id],
@@ -92,16 +94,19 @@ export function VipPicks() {
                     <span className="text-[10px] text-muted-foreground">({minUsd} USD)</span>
                   </p>
                 </div>
-                {!membershipActive ? (
-                  <Link
-                    to="/membership"
-                    className="flex items-center gap-1 rounded-lg border border-gold px-3 py-2 font-display text-xs font-bold text-gold"
-                  >
-                    <Lock className="size-3.5" /> ACTIVA TU MEMBRESÍA
-                  </Link>
-                ) : (
                 <button
-                  onClick={() =>
+                  onClick={() => {
+                    if (!membershipActive) {
+                      toast.error("Membresía no activada", {
+                        description:
+                          "Para apostar los pronósticos VIP necesitas activar tu membresía.",
+                        action: {
+                          label: "Activar",
+                          onClick: () => void navigate({ to: "/membership" }),
+                        },
+                      });
+                      return;
+                    }
                     legs.forEach((p) =>
                       toggle({
                         id: `vip-${p.id}`,
@@ -118,18 +123,27 @@ export function VipPicks() {
                         minStakeUsd: minUsd,
                         hidden: true,
                       }),
-                    )
-                  }
+                    );
+                  }}
                   className={cn(
                     "flex items-center gap-1 rounded-lg px-3 py-2 font-display text-xs font-bold",
-                    picked
-                      ? "border border-gold text-gold"
-                      : "gold-gradient text-primary-foreground",
+                    !membershipActive
+                      ? "border border-gold/60 text-gold"
+                      : picked
+                        ? "border border-gold text-gold"
+                        : "gold-gradient text-primary-foreground",
                   )}
                 >
-                  <Plus className="size-3.5" /> {picked ? "EN EL BOLETO" : "AGREGAR AL BOLETO"}
+                  {!membershipActive ? (
+                    <>
+                      <Lock className="size-3.5" /> AGREGAR AL BOLETO
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="size-3.5" /> {picked ? "EN EL BOLETO" : "AGREGAR AL BOLETO"}
+                    </>
+                  )}
                 </button>
-                )}
               </div>
             </div>
           );
