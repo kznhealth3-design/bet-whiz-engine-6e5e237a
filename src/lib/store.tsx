@@ -120,12 +120,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // one selection per market per event
       return [...p.filter((x) => !(x.eventId === s.eventId && x.marketKey === s.marketKey)), s];
     });
-    setSlipOpen((open) => (slipHas(s) ? open : true));
+    // El boleto NO se abre automáticamente: el usuario sigue eligiendo y lo
+    // abre cuando quiera desde el botón del boleto.
   }, []);
 
-  function slipHas(_s: Selection) {
-    return false;
-  }
 
   const totalOdds = useMemo(() => slip.reduce((acc, s) => acc * s.odds, 1), [slip]);
 
