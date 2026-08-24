@@ -199,6 +199,48 @@ export type Database = {
         }
         Relationships: []
       }
+      kyc_requests: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          doc_id: string
+          doc_type: string
+          full_name: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          doc_id: string
+          doc_type?: string
+          full_name: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          doc_id?: string
+          doc_type?: string
+          full_name?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string
@@ -245,6 +287,7 @@ export type Database = {
           insurance_activated_at: string | null
           insurance_expires_at: string | null
           insurance_status: string
+          kyc_status: string
           last_name: string | null
           membership_activated_at: string | null
           membership_expires_at: string | null
@@ -271,6 +314,7 @@ export type Database = {
           insurance_activated_at?: string | null
           insurance_expires_at?: string | null
           insurance_status?: string
+          kyc_status?: string
           last_name?: string | null
           membership_activated_at?: string | null
           membership_expires_at?: string | null
@@ -297,6 +341,7 @@ export type Database = {
           insurance_activated_at?: string | null
           insurance_expires_at?: string | null
           insurance_status?: string
+          kyc_status?: string
           last_name?: string | null
           membership_activated_at?: string | null
           membership_expires_at?: string | null
@@ -491,6 +536,7 @@ export type Database = {
           insurance_activated_at: string | null
           insurance_expires_at: string | null
           insurance_status: string
+          kyc_status: string
           last_name: string | null
           membership_activated_at: string | null
           membership_expires_at: string | null
@@ -526,6 +572,7 @@ export type Database = {
           insurance_activated_at: string | null
           insurance_expires_at: string | null
           insurance_status: string
+          kyc_status: string
           last_name: string | null
           membership_activated_at: string | null
           membership_expires_at: string | null
@@ -561,6 +608,7 @@ export type Database = {
           insurance_activated_at: string | null
           insurance_expires_at: string | null
           insurance_status: string
+          kyc_status: string
           last_name: string | null
           membership_activated_at: string | null
           membership_expires_at: string | null
@@ -597,6 +645,28 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "deposit_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_decide_kyc: {
+        Args: { _approve: boolean; _id: string; _note?: string }
+        Returns: {
+          admin_note: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          doc_id: string
+          doc_type: string
+          full_name: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "kyc_requests"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -702,6 +772,28 @@ export type Database = {
         }
       }
       settle_bet: { Args: { _bet_id: string }; Returns: string }
+      submit_kyc: {
+        Args: { _doc_id: string; _doc_type: string; _full_name: string }
+        Returns: {
+          admin_note: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          doc_id: string
+          doc_type: string
+          full_name: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "kyc_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       wallet_move: { Args: { _amount: number; _kind: string }; Returns: number }
     }
     Enums: {
