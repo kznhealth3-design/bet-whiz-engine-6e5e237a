@@ -333,3 +333,54 @@ export const adminDeletePick = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+/** Verificación de identidad: bandeja del administrador. */
+export const adminListKyc = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await context.supabase
+      .from("kyc_requests")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+
+export const adminDecideKyc = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string; approve: boolean; note?: string }) => d)
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("admin_decide_kyc", {
+      _id: data.id,
+      _approve: data.approve,
+      ...(data.note ? { _note: data.note } : {}),
+    });
+    if (error) throw new Error(error.message);
+    const { data: row } = await context.supabase
+      .from("kyc_requests")
+      .select("user_id, full_name")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (row) {
+      const { notifyUser } = await import("./email.server");
+      await notifyUser(
+        row.user_id,
+        data.approve
+          ? {
+              title: "Identidad verificada",
+              body: "Tu verificación de identidad fue aprobada.",
+              kind: "verificacion",
+              html: `<p>Tu <b>verificación de identidad</b> fue aprobada. Ya puedes solicitar retiros sin restricciones.</p>`,
+            }
+          : {
+              title: "Verificación rechazada",
+              body: "Tu verificación de identidad fue rechazada. Vuelve a enviarla con datos correctos.",
+              kind: "verificacion",
+              html: `<p>Tu <b>verificación de identidad</b> fue rechazada.${data.note ? ` Motivo: ${data.note}.` : ""}</p><p>Puedes enviarla de nuevo desde tu perfil con los datos correctos.</p>`,
+            },
+      );
+    }
+    return { ok: true };
+  });
