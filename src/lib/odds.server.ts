@@ -274,8 +274,149 @@ function marketsFrom(odds: EspnOdds | undefined, home: string, away: string) {
     ];
   }
 
+  derived(markets, sport, home, away, total, h, a, d);
   return markets;
 }
+
+/* --------------------- mercados derivados (modelo propio) -------------------- */
+
+const MARGIN = 0.94;
+const priceOf = (p: number): number | null => {
+  if (!Number.isFinite(p) || p <= 0.001 || p >= 0.999) return null;
+  const dec = Math.round(((1 / p) * MARGIN) * 100) / 100;
+  return dec > 1.02 && dec < 80 ? dec : null;
+};
+
+function poisson(lambda: number, k: number) {
+  let f = 1;
+  for (let i = 2; i <= k; i++) f *= i;
+  return (Math.exp(-lambda) * Math.pow(lambda, k)) / f;
+}
+
+/**
+ * A partir del moneyline y la línea de totales estimamos los goles esperados de
+ * cada equipo y derivamos mercados adicionales (Poisson). Se liquidan con el
+ * marcador final real del proveedor.
+ */
+function derived(
+  markets: Partial<Record<MarketKey, Outcome[]>>,
+  sport: string,
+  home: string,
+  away: string,
+  total: number | null,
+  hOdds: number | null,
+  aOdds: number | null,
+  dOdds: number | null,
+) {
+  if (!hOdds || !aOdds) return;
+  const soccer = sport === "soccer";
+  const line = total ?? (soccer ? 2.6 : null);
+  if (line === null || line <= 0) return;
+
+  const inv = 1 / hOdds + 1 / aOdds + (dOdds ? 1 / dOdds : 0);
+  const ph = 1 / hOdds / inv;
+  const pa = 1 / aOdds / inv;
+  const share = Math.min(0.72, Math.max(0.28, 0.5 + 0.45 * (ph - pa)));
+  const lh = line * share;
+  const la = line * (1 - share);
+
+  const MAXG = soccer ? 8 : Math.min(60, Math.ceil(line));
+  const hp = Array.from({ length: MAXG + 1 }, (_, k) => poisson(lh, k));
+  const ap = Array.from({ length: MAXG + 1 }, (_, k) => poisson(la, k));
+
+  const joint: Array<{ h: number; a: number; p: number }> = [];
+  for (let i = 0; i <= MAXG; i++)
+    for (let j = 0; j <= MAXG; j++) joint.push({ h: i, a: j, p: hp[i]! * ap[j]! });
+
+  const sum = (f: (h: number, a: number) => boolean) =>
+    joint.reduce((acc, c) => acc + (f(c.h, c.a) ? c.p : 0), 0);
+
+  const push = (key: MarketKey, outs: Array<Outcome | null>) => {
+    const clean = outs.filter((o): o is Outcome => o !== null);
+    if (clean.length >= 2) markets[key] = clean;
+  };
+  const out = (name: string, p: number, point?: number): Outcome | null => {
+    const price = priceOf(p);
+    if (!price) return null;
+    return point === undefined ? { name, price } : { name, price, point };
+  };
+
+  // Más / menos alternativos
+  const altLines = soccer
+    ? [0.5, 1.5, 2.5, 3.5, 4.5, 5.5].filter((l) => l !== total)
+    : [line - 6, line - 3, line + 3, line + 6].map((l) => Math.round(l * 2) / 2);
+  const alt: Outcome[] = [];
+  for (const l of altLines) {
+    if (l <= 0) continue;
+    const over = sum((h, a) => h + a > l);
+    const o = out("Over", over, l);
+    const u = out("Under", 1 - over, l);
+    if (o && u) alt.push(o, u);
+  }
+  if (alt.length >= 2) markets.totals_alt = alt.slice(0, 12);
+
+  // Par / impar
+  push("odd_even", [
+    out("Odd", sum((h, a) => (h + a) % 2 === 1)),
+    out("Even", sum((h, a) => (h + a) % 2 === 0)),
+  ]);
+
+  // Totales por equipo
+  const teamLines = soccer ? [0.5, 1.5, 2.5] : [Math.round(lh), Math.round(la)];
+  const teamTotals = (key: MarketKey, isHome: boolean) => {
+    const outs: Outcome[] = [];
+    for (const l of teamLines) {
+      const point = soccer ? l : l + 0.5;
+      if (point <= 0) continue;
+      const over = sum((h, a) => (isHome ? h : a) > point);
+      const o = out("Over", over, point);
+      const u = out("Under", 1 - over, point);
+      if (o && u) outs.push(o, u);
+    }
+    if (outs.length >= 2) markets[key] = outs.slice(0, 6);
+  };
+  teamTotals("team_total_home", true);
+  teamTotals("team_total_away", false);
+
+  if (!soccer) return;
+
+  // Ambos anotan
+  if (!markets.btts)
+    push("btts", [
+      out("Yes", sum((h, a) => h > 0 && a > 0)),
+      out("No", sum((h, a) => h === 0 || a === 0)),
+    ]);
+
+  // Portería a cero
+  push("clean_sheet_home", [
+    out("Yes", sum((_h, a) => a === 0)),
+    out("No", sum((_h, a) => a > 0)),
+  ]);
+  push("clean_sheet_away", [
+    out("Yes", sum((h) => h === 0)),
+    out("No", sum((h) => h > 0)),
+  ]);
+
+  // Marcador exacto (los 12 más probables)
+  const cs = joint
+    .filter((c) => c.h <= 5 && c.a <= 5)
+    .sort((x, y) => y.p - x.p)
+    .slice(0, 12)
+    .map((c) => out(`${c.h}-${c.a}`, c.p))
+    .filter((o): o is Outcome => o !== null);
+  if (cs.length >= 2) markets.correct_score = cs;
+
+  // Margen de victoria
+  const margin = [
+    out(`${home} +2`, sum((h, a) => h - a >= 2)),
+    out(`${home} 1`, sum((h, a) => h - a === 1)),
+    out("Draw", sum((h, a) => h === a)),
+    out(`${away} 1`, sum((h, a) => a - h === 1)),
+    out(`${away} +2`, sum((h, a) => a - h >= 2)),
+  ];
+  push("winning_margin", margin);
+}
+
 
 function teamName(c: EspnCompetitor | undefined) {
   return c?.team?.displayName ?? c?.team?.shortDisplayName ?? c?.team?.name ?? "";
