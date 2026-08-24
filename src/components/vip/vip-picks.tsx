@@ -121,18 +121,27 @@ export function VipPicks() {
                         minStakeUsd: minUsd,
                         hidden: true,
                       }),
-                    )
-                  }
+                    );
+                  }}
                   className={cn(
                     "flex items-center gap-1 rounded-lg px-3 py-2 font-display text-xs font-bold",
-                    picked
-                      ? "border border-gold text-gold"
-                      : "gold-gradient text-primary-foreground",
+                    !membershipActive
+                      ? "border border-gold/60 text-gold"
+                      : picked
+                        ? "border border-gold text-gold"
+                        : "gold-gradient text-primary-foreground",
                   )}
                 >
-                  <Plus className="size-3.5" /> {picked ? "EN EL BOLETO" : "AGREGAR AL BOLETO"}
+                  {!membershipActive ? (
+                    <>
+                      <Lock className="size-3.5" /> AGREGAR AL BOLETO
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="size-3.5" /> {picked ? "EN EL BOLETO" : "AGREGAR AL BOLETO"}
+                    </>
+                  )}
                 </button>
-                )}
               </div>
             </div>
           );
