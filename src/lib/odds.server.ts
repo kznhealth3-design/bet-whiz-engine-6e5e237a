@@ -217,7 +217,7 @@ function fair(...prices: number[]): number | null {
   return d > 1.01 ? Math.round(d * 100) / 100 : null;
 }
 
-function marketsFrom(odds: EspnOdds | undefined, home: string, away: string) {
+function marketsFrom(odds: EspnOdds | undefined, home: string, away: string, sport: string) {
   const markets: Partial<Record<MarketKey, Outcome[]>> = {};
   if (!odds) return markets;
 
@@ -452,7 +452,7 @@ function toEvent(raw: EspnEvent, sport: string, league: string, leagueName: stri
     live: state === "in",
     homeScore: score(homeC),
     awayScore: score(awayC),
-    markets: marketsFrom(comp.odds?.[0], home, away),
+    markets: marketsFrom(comp.odds?.[0], home, away, sport),
   };
 }
 
