@@ -501,7 +501,7 @@ function Index() {
       </Section>
 
       <Link
-        to="/promotions"
+        to="/bonus"
         className="surface-card mx-3 mt-3 flex items-center gap-3 rounded-xl p-3"
       >
         <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-elevated">
