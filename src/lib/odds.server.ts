@@ -406,8 +406,9 @@ async function sportFixtures(sport: string): Promise<ScoreEvent[]> {
         }
       // Same pass: pull the odds catalogue for the day and store it, so games
       // and odds arrive together instead of trickling in later.
-      await growBulkOdds(sport, 40);
+      void growBulkOdds(sport, 40);
       return [...map.values()];
+
     },
     3 * 3600_000,
   );
@@ -562,35 +563,30 @@ async function enrich(list: ScoreEvent[], cap = 40): Promise<NormalizedEvent[]> 
   if (!throttled && apiState.ok) {
     lastGrowAt = Date.now();
     for (const sport of sports) {
-      // Football has a bulk odds feed; the other hosts only answer per game.
-      if (sport === "football") {
-        const left = apiState.remaining;
-        void growBulkOdds(sport, left === null || left > 40 ? 6 : left > 15 ? 3 : 1);
+      // Bulk odds catalogue for the day (all api-sports hosts support it).
+      void growBulkOdds(sport, 40);
+      // Games still without odds after the crawl get a per-game request.
+      for (const f of list.filter((e) => e.id.startsWith(`${sport}:`)).slice(0, 6)) {
+        const id = f.id.split(":")[1];
+        if (id && !oddsReady.has(f.id)) requestOdds(sport, id);
       }
-      else
-        for (const f of list.filter((e) => e.id.startsWith(`${sport}:`)).slice(0, 6)) {
-          const id = f.id.split(":")[1];
-          if (id) requestOdds(sport, id);
-        }
     }
   }
 
   // Respond fast: whatever the queue has not delivered arrives on the next poll.
   const deadline = Date.now() + 3500;
-  while (Date.now() < deadline && (oddsInFlight.size > 0 || bulkInFlight.size > 0)) {
+  while (Date.now() < deadline && oddsInFlight.size > 0) {
     await new Promise((r) => setTimeout(r, 250));
   }
 
   const events = list.slice(0, Math.max(cap, list.length)).map((f) => toNormalized(f, oddsReady.get(f.id)));
-  const bettable = events.filter((e) => e.marketCount > 0);
-  // Only show games you can actually bet on; fall back to the schedule if no
-  // odds arrived yet so the page is never empty.
-  const shown = bettable.length > 0 ? bettable : events;
-  return shown.sort((a, b) => {
+  // Show every game; the ones with odds first.
+  return events.sort((a, b) => {
     if (!!a.marketCount !== !!b.marketCount) return b.marketCount ? 1 : -1;
     return +new Date(a.commenceTime) - +new Date(b.commenceTime);
   });
 }
+
 
 
 function upcoming(fixtures: ScoreEvent[]) {
