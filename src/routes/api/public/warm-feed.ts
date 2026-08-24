@@ -7,8 +7,7 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/api/public/warm-feed")({
   server: {
     handlers: {
-      GET: async () => {
-        const request = arguments[0]?.request as Request | undefined;
+      GET: async ({ request }) => {
         const expected = process.env["CRON_SECRET"] ?? process.env["LOVABLE_CRON_SECRET"];
         const supplied = request?.headers.get("authorization");
         if (!expected || supplied !== `Bearer ${expected}`) {
