@@ -25,6 +25,7 @@ type Pick = Awaited<ReturnType<typeof getVipPicks>>[number];
 export function VipPicks() {
   const { user, membershipActive, toggle, isPicked } = useApp();
   const { toLocal } = useFx();
+  const navigate = useNavigate();
 
   const { data: picks = [] } = useQuery({
     queryKey: ["vip-picks", user?.id],
