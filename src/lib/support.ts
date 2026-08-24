@@ -5,11 +5,35 @@ declare global {
   }
 }
 
-export async function openSmartsuppChat() {
+/** Mensajes listos para enviar al soporte según el contexto. */
+export const SUPPORT_MESSAGES = {
+  membership: (price: string) =>
+    `Hola, quiero activar mi membresía VIP (${price}). Por favor envíenme los datos de la cuenta para realizar el pago.`,
+  insurance: (price: string) =>
+    `Hola, quiero activar el Seguro de Apuestas (${price}). Por favor envíenme los datos de la cuenta para realizar el pago.`,
+  deposit: (amount: string) =>
+    `Hola, quiero depositar ${amount} en mi cuenta. Por favor envíenme los datos de la cuenta receptora para completar el depósito.`,
+  generic: () => "Hola, necesito ayuda con mi cuenta.",
+} as const;
+
+/** Abre el chat de soporte y, si se indica, deja el mensaje listo/enviado. */
+export async function openSmartsuppChat(message?: string) {
   if (typeof window === "undefined") return;
 
   if (typeof window.smartsupp === "function") {
     window.smartsupp("chat:open");
+    if (message) {
+      try {
+        window.smartsupp("chat:message", message);
+      } catch {
+        /* ignore */
+      }
+      try {
+        await navigator.clipboard.writeText(message);
+      } catch {
+        /* ignore */
+      }
+    }
     return;
   }
 
