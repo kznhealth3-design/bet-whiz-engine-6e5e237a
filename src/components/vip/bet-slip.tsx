@@ -106,11 +106,11 @@ export function BetSlip() {
           side="bottom"
           className="max-h-[85vh] overflow-y-auto rounded-t-2xl border-border bg-card p-0"
         >
-          <div className="gold-gradient flex items-center justify-between px-4 py-3 text-primary-foreground">
+          <div className="gold-gradient flex items-center justify-between gap-3 py-3 pl-4 pr-12 text-primary-foreground">
             <h2 className="font-display text-base font-bold">
               {asSingles ? "SIMPLES" : isParlay ? "MÚLTIPLE" : "SIMPLE"} ({slip.length})
             </h2>
-            <button onClick={clearSlip} className="text-xs font-semibold opacity-80">
+            <button onClick={clearSlip} className="shrink-0 text-xs font-semibold opacity-80">
               Borrar todo
             </button>
           </div>
