@@ -76,6 +76,7 @@ export type Database = {
       bets: {
         Row: {
           bet_type: string
+          bonus_used: number
           code: string
           created_at: string
           id: string
@@ -89,6 +90,7 @@ export type Database = {
         }
         Insert: {
           bet_type?: string
+          bonus_used?: number
           code: string
           created_at?: string
           id?: string
@@ -102,6 +104,7 @@ export type Database = {
         }
         Update: {
           bet_type?: string
+          bonus_used?: number
           code?: string
           created_at?: string
           id?: string

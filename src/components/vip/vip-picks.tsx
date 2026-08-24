@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { Crown, Lock, Plus } from "lucide-react";
 import { getVipPicks } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
@@ -21,17 +22,17 @@ type Pick = Awaited<ReturnType<typeof getVipPicks>>[number];
 
 /** Pronósticos publicados por el equipo VIP para cuentas en mantenimiento. */
 export function VipPicks() {
-  const { user, vipMaintenance, toggle, isPicked } = useApp();
+  const { user, membershipActive, toggle, isPicked } = useApp();
   const { toLocal } = useFx();
 
   const { data: picks = [] } = useQuery({
     queryKey: ["vip-picks", user?.id],
-    enabled: !!user && vipMaintenance,
+    enabled: !!user,
     queryFn: () => getVipPicks(),
     refetchInterval: 60_000,
   });
 
-  if (!user || !vipMaintenance || picks.length === 0) return null;
+  if (!user || picks.length === 0) return null;
 
   const groups = Object.values(
     picks.reduce<Record<string, Pick[]>>((acc, p) => {
@@ -49,7 +50,8 @@ export function VipPicks() {
       </div>
       <p className="px-3 pt-1 text-[11px] text-muted-foreground">
         Analizados por soporte. Por seguridad, la selección y la cuota permanecen ocultas: agrégalo
-        al boleto y apuéstalo respetando el monto mínimo.
+        al boleto y apuéstalo respetando el monto mínimo. Solo las cuentas con membresía activa
+        pueden jugarlos, y no se pueden pagar con el bono.
       </p>
       <div className="mt-2 space-y-2 px-3">
         {groups.map((legs) => {
@@ -90,6 +92,14 @@ export function VipPicks() {
                     <span className="text-[10px] text-muted-foreground">({minUsd} USD)</span>
                   </p>
                 </div>
+                {!membershipActive ? (
+                  <Link
+                    to="/membership"
+                    className="flex items-center gap-1 rounded-lg border border-gold px-3 py-2 font-display text-xs font-bold text-gold"
+                  >
+                    <Lock className="size-3.5" /> ACTIVA TU MEMBRESÍA
+                  </Link>
+                ) : (
                 <button
                   onClick={() =>
                     legs.forEach((p) =>
@@ -119,6 +129,7 @@ export function VipPicks() {
                 >
                   <Plus className="size-3.5" /> {picked ? "EN EL BOLETO" : "AGREGAR AL BOLETO"}
                 </button>
+                )}
               </div>
             </div>
           );

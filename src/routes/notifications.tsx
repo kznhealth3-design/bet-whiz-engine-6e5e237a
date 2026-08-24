@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Bell, CheckCheck } from "lucide-react";
 import { getNotifications, markNotificationsRead } from "@/lib/notifications.functions";
@@ -93,8 +93,10 @@ function NotificationsPage() {
       ) : (
         <div className="surface-card mt-3 divide-y divide-border rounded-xl">
           {(data ?? []).map((n) => (
-            <div
+            <Link
               key={n.id}
+              to="/notifications/$id"
+              params={{ id: n.id }}
               className={`flex gap-3 px-3 py-3 ${
                 n.read ? "opacity-70" : "border-l-2 border-l-gold bg-gold/5"
               }`}
@@ -112,7 +114,7 @@ function NotificationsPage() {
                 <p className="mt-1 text-[10px] text-muted-foreground">{when(n.created_at)}</p>
               </div>
               {!n.read && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-gold" />}
-            </div>
+            </Link>
           ))}
         </div>
       )}

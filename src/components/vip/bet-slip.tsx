@@ -22,6 +22,7 @@ export function BetSlip() {
     placeBet,
     placeSingles,
     balance,
+    bonus,
     user,
     authReady,
   } = useApp();
@@ -251,13 +252,23 @@ export function BetSlip() {
                       : money(stake * totalOdds)}
                 </span>
               </div>
+              {hasHidden && (
+                <p className="rounded-md border border-gold/40 bg-gold/10 px-2 py-1.5 text-[11px] text-gold">
+                  Los pronósticos VIP requieren membresía activa y se pagan con tu saldo real (el
+                  bono no aplica).
+                </p>
+              )}
               {minStake > 0 && (
                 <p className="rounded-md border border-gold/40 bg-gold/10 px-2 py-1.5 text-[11px] text-gold">
                   Pronóstico VIP: monto mínimo {money(minStake)} ({minUsd} USD).
                 </p>
               )}
               <p className="text-[10px] text-muted-foreground">
-                {user ? `Saldo disponible: ${money(balance)}` : "Inicia sesión para apostar"}
+                {user
+                  ? `Saldo disponible: ${money(balance)}${
+                      !hasHidden && bonus > 0 ? ` + bono ${money(bonus)}` : ""
+                    }`
+                  : "Inicia sesión para apostar"}
               </p>
               <button
                 disabled={busy || !authReady}
