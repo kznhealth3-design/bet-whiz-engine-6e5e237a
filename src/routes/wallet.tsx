@@ -678,7 +678,7 @@ function WalletPage() {
           )}
           <button
             type="button"
-            onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.withdrawal?.() ?? "")}
+            onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.withdrawal(receipt ? `RT-${receipt.row.id.slice(0, 8).toUpperCase()}` : undefined))}
             className="flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-xs font-bold"
           >
             <Headphones className="size-4" /> CONSULTAR CON SOPORTE

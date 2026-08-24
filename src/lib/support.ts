@@ -13,6 +13,8 @@ export const SUPPORT_MESSAGES = {
     `Hola, quiero activar el Seguro de Apuestas (${price}). Por favor envíenme los datos de la cuenta para realizar el pago.`,
   deposit: (amount: string) =>
     `Hola, quiero depositar ${amount} en mi cuenta. Por favor envíenme los datos de la cuenta receptora para completar el depósito.`,
+  withdrawal: (ref?: string) =>
+    `Hola, tengo una consulta sobre mi retiro${ref ? ` (${ref})` : ""}. Por favor revisen el estado de mi solicitud.`,
   generic: () => "Hola, necesito ayuda con mi cuenta.",
 } as const;
 
