@@ -31,7 +31,7 @@ import {
 import { money } from "@/lib/sports";
 import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
 import { banksOf, MIN_WITHDRAW_USD } from "@/lib/banks";
-import { openSmartsuppChat } from "@/lib/support";
+import { openSmartsuppChat, SUPPORT_MESSAGES } from "@/lib/support";
 import {
   Select,
   SelectContent,
@@ -440,10 +440,10 @@ function WalletPage() {
           </DialogHeader>
           <button
             type="button"
-            onClick={openSmartsuppChat}
+            onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.deposit(money(amount)))}
             className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
           >
-            CONTACTAR A SOPORTE
+            PEDIR DATOS DE DEPÓSITO
           </button>
           <button
             onClick={() => setSupportOpen(false)}
@@ -528,10 +528,14 @@ function WalletPage() {
                 {!done && (
                   <button
                     type="button"
-                    onClick={openSmartsuppChat}
+                    onClick={() =>
+                      void openSmartsuppChat(
+                        SUPPORT_MESSAGES.deposit(money(Number(depositDetail?.amount ?? 0))),
+                      )
+                    }
                     className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
                   >
-                    CONTACTAR A SOPORTE
+                    PEDIR DATOS DE DEPÓSITO
                   </button>
                 )}
                 <button
@@ -596,7 +600,7 @@ function WalletPage() {
           </button>
           <button
             type="button"
-            onClick={openSmartsuppChat}
+            onClick={() => void openSmartsuppChat("Hola, necesito mi código VAT personal para completar un retiro.")}
             className="flex h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 font-display text-sm font-bold tracking-wide text-gold"
           >
             <Headphones className="size-4" /> NO TENGO MI CÓDIGO VAT
