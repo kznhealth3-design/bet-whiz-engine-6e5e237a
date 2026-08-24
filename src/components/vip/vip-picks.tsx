@@ -92,16 +92,19 @@ export function VipPicks() {
                     <span className="text-[10px] text-muted-foreground">({minUsd} USD)</span>
                   </p>
                 </div>
-                {!membershipActive ? (
-                  <Link
-                    to="/membership"
-                    className="flex items-center gap-1 rounded-lg border border-gold px-3 py-2 font-display text-xs font-bold text-gold"
-                  >
-                    <Lock className="size-3.5" /> ACTIVA TU MEMBRESÍA
-                  </Link>
-                ) : (
                 <button
-                  onClick={() =>
+                  onClick={() => {
+                    if (!membershipActive) {
+                      toast.error("Membresía no activada", {
+                        description:
+                          "Para apostar los pronósticos VIP necesitas activar tu membresía.",
+                        action: {
+                          label: "Activar",
+                          onClick: () => void navigate({ to: "/membership" }),
+                        },
+                      });
+                      return;
+                    }
                     legs.forEach((p) =>
                       toggle({
                         id: `vip-${p.id}`,
