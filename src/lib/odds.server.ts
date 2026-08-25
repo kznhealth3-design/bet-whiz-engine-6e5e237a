@@ -436,10 +436,10 @@ function score(c: EspnCompetitor | undefined): number | null {
 }
 
 /** Score at the end of regulation, excluding extra time, overtime and shootouts. */
-function regulationScore(c: EspnCompetitor | undefined, sport: string): number | null {
+function regulationScore(c: EspnCompetitor | undefined, sport: string, league: string): number | null {
   const periods: Record<string, number> = {
     soccer: 2,
-    basketball: 4,
+    basketball: league === "mens-college-basketball" ? 2 : 4,
     football: 4,
     hockey: 3,
     baseball: 9,
@@ -477,8 +477,8 @@ function toEvent(raw: EspnEvent, sport: string, league: string, leagueName: stri
     commenceTime: comp.date ?? raw.date ?? new Date().toISOString(),
     completed,
     live: state === "in",
-    homeScore: regulationScore(homeC, sport),
-    awayScore: regulationScore(awayC, sport),
+    homeScore: regulationScore(homeC, sport, league),
+    awayScore: regulationScore(awayC, sport, league),
     clock: comp.status?.displayClock ?? null,
     statusDetail: comp.status?.type?.shortDetail ?? comp.status?.type?.detail ?? null,
     markets: marketsFrom(comp.odds?.[0], home, away, sport),
