@@ -304,14 +304,16 @@ export async function settleAllOpenBets() {
  * real del mercado, recalcula cuota total, ganancia y pago, y acredita (o
  * descuenta) la diferencia en el saldo del usuario. Idempotente.
  */
-export async function backfillSettledVipBets(limit = 200) {
+export async function backfillSettledVipBets(userId?: string, limit = 200) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-  const { data: sels } = await supabaseAdmin
+  let selQuery = supabaseAdmin
     .from("bet_selections")
-    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, result")
+    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, result, bets!inner(user_id)")
     .neq("result", "abierta")
     .limit(limit * 5);
+  if (userId) selQuery = selQuery.eq("bets.user_id", userId);
+  const { data: sels } = await selQuery;
   const vip = (sels ?? []).filter((s) => isVipSelection(s as unknown as SelRow)).slice(0, limit);
   if (vip.length === 0) return { rewritten: 0, bets: 0 };
 
