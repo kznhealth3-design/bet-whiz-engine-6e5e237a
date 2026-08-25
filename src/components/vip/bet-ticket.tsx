@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Minus, Plus, Printer, Share2, CheckCircle2, XCircle, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { money } from "@/lib/sports";
+import { compactScore } from "@/lib/score";
 import { isVipMarket } from "@/lib/markets";
 import { useEventStates } from "@/lib/use-event-states";
 import { cn } from "@/lib/utils";
@@ -146,7 +147,7 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
                         live?.live && "text-live",
                       )}
                     >
-                      {liveScore ?? s.score_summary ?? "-:-"}
+                      {liveScore ?? compactScore(s.score_summary) ?? "-:-"}
                     </span>
                   </div>
                   <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
