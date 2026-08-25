@@ -171,6 +171,7 @@ export type ScoreEvent = {
 type EspnCompetitor = {
   homeAway?: string;
   score?: string | number;
+  linescores?: Array<{ value?: number; displayValue?: string }>;
   team?: { displayName?: string; shortDisplayName?: string; name?: string };
 };
 type EspnOddsSide = { open?: { odds?: string; line?: string }; close?: { odds?: string; line?: string } };
@@ -434,6 +435,26 @@ function score(c: EspnCompetitor | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** Score at the end of regulation, excluding extra time, overtime and shootouts. */
+function regulationScore(c: EspnCompetitor | undefined, sport: string): number | null {
+  const periods: Record<string, number> = {
+    soccer: 2,
+    basketball: 4,
+    football: 4,
+    hockey: 3,
+    baseball: 9,
+  };
+  const regulationPeriods = periods[sport];
+  const lines = c?.linescores;
+  if (!regulationPeriods || !lines || lines.length < regulationPeriods) return score(c);
+  const values = lines.slice(0, regulationPeriods).map((line) => {
+    const n = Number(line.value ?? line.displayValue);
+    return Number.isFinite(n) ? n : null;
+  });
+  if (values.some((value) => value === null)) return score(c);
+  return values.reduce<number>((sum, value) => sum + (value ?? 0), 0);
+}
+
 function toEvent(raw: EspnEvent, sport: string, league: string, leagueName: string): ScoreEvent | null {
   const comp = raw.competitions?.[0];
   const id = raw.id;
@@ -456,8 +477,8 @@ function toEvent(raw: EspnEvent, sport: string, league: string, leagueName: stri
     commenceTime: comp.date ?? raw.date ?? new Date().toISOString(),
     completed,
     live: state === "in",
-    homeScore: score(homeC),
-    awayScore: score(awayC),
+    homeScore: regulationScore(homeC, sport),
+    awayScore: regulationScore(awayC, sport),
     clock: comp.status?.displayClock ?? null,
     statusDetail: comp.status?.type?.shortDetail ?? comp.status?.type?.detail ?? null,
     markets: marketsFrom(comp.odds?.[0], home, away, sport),
@@ -628,10 +649,13 @@ export async function fetchEventResults(eventIds: string[], ttl = 30 * 60_000): 
       const [sport, league, rawId] = eventId.split(":");
       if (!sport || !league || !rawId) return [];
       const ev = await cached(
-        `espnres:${eventId}`,
+        `espnres:regulation-v2:${eventId}`,
         async () => {
-          const json = await getJson(`${BASE}/${sport}/${league}/scoreboard?event=${rawId}`);
-          const events = (json?.["events"] as EspnEvent[] | undefined) ?? [];
+          // Summary is event-specific and includes period scores. The scoreboard
+          // endpoint can ignore `event=` and return a different match.
+          const json = await getJson(`${BASE}/${sport}/${league}/summary?event=${rawId}`);
+          const header = json?.["header"] as EspnEvent | undefined;
+          const events = header ? [header] : [];
           const leagueName =
             ((json?.["leagues"] as Array<{ name?: string }> | undefined)?.[0]?.name) ?? league;
           const match = events.find((e) => e.id === rawId) ?? events[0];
