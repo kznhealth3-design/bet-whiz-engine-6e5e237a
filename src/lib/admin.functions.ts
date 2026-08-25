@@ -153,7 +153,6 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
       "kyc_requests",
       "email_verifications",
       "user_roles",
-      "profiles",
     ] as const) {
       await supabaseAdmin.from(table).delete().eq("user_id", data.userId);
     }
