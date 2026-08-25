@@ -105,12 +105,14 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
           {open ? <Minus className="size-4" /> : <Plus className="size-4" />}
           {isMulti ? "Múltiple" : "Simple"}
         </span>
-        <span className="flex items-center gap-1.5 text-xs font-bold tracking-wide">
-          {anyLive && bet.status === "abierta" && (
-            <span className="live-dot size-1.5 rounded-full bg-current" />
-          )}
-          {anyLive && bet.status === "abierta" ? "EN VIVO" : st.label}
-        </span>
+        {anyLive && bet.status === "abierta" ? (
+          <span className="flex items-center gap-1.5 rounded-full bg-live px-2 py-0.5 text-xs font-bold tracking-wide text-white">
+            <span className="live-dot size-1.5 rounded-full bg-white" />
+            EN VIVO
+          </span>
+        ) : (
+          <span className="flex items-center gap-1.5 text-xs font-bold tracking-wide">{st.label}</span>
+        )}
       </button>
 
       {open && (
@@ -147,14 +149,17 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
                       {liveScore ?? s.score_summary ?? "-:-"}
                     </span>
                   </div>
-                  <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                    {live?.live && <span className="live-dot size-1.5 rounded-full bg-live" />}
+                  <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                     {s.league}
-                    {live?.live
-                      ? " · EN VIVO"
-                      : s.commence_time
-                        ? ` · ${dt(s.commence_time)}`
-                        : ""}
+                    {live?.live ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-live px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        <span className="live-dot size-1 rounded-full bg-white" />
+                        EN VIVO
+                        {live.clock ? ` ${live.clock}` : ""}
+                      </span>
+                    ) : s.commence_time ? (
+                      <span>· {dt(s.commence_time)}</span>
+                    ) : null}
                   </p>
                 </div>
               );
