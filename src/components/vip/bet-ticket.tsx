@@ -132,8 +132,9 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
                   <div className="flex items-start justify-between gap-3">
                     <p className={cn("flex items-center gap-1.5 font-semibold", leg.text)}>
                       {masked ? s.market : `${s.pick}${s.point !== null ? ` ${s.point}` : ""}`}
-                      <leg.Icon className={cn("size-4", leg.text)} />
+                      <LegBadge result={s.result} />
                     </p>
+
                     <span className="text-base font-bold">
                       {masked ? "—" : Number(s.odds).toFixed(2)}
                     </span>
