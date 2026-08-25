@@ -98,7 +98,9 @@ function BetsPage() {
       refresh();
       await refetch();
       toast.success(
-        r.settled > 0 ? `${r.settled} boleto(s) liquidados` : "Sin resultados finales todavía",
+        r.settled > 0 || (r.backfill?.rewritten ?? 0) > 0
+          ? `${r.settled} boleto(s) liquidados · ${r.backfill?.rewritten ?? 0} VIP corregidas`
+          : "Sin resultados finales todavía",
       );
     } finally {
       setBusy(false);
