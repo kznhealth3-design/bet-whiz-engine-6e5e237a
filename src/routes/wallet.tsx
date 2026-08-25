@@ -483,7 +483,7 @@ function WalletPage() {
           )}
           <button
             type="button"
-            onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.general?.() ?? "")}
+            onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.generic())}
             className="flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-xs font-bold"
           >
             <Headphones className="size-4" /> CONSULTAR CON SOPORTE
