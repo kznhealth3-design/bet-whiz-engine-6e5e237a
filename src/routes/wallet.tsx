@@ -414,7 +414,12 @@ function WalletPage() {
         {txs
           .filter((t) => !/^bono/i.test(t.label))
           .map((t) => (
-          <div key={t.id} className="flex items-center justify-between px-3 py-3">
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTxReceipt(t)}
+            className="flex w-full items-center justify-between px-3 py-3 text-left"
+          >
             <div>
               <p className="text-sm">{t.label}</p>
               <p className="text-[11px] text-muted-foreground">
