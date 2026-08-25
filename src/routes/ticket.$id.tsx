@@ -4,6 +4,7 @@ import { CheckCircle2, Clock, Share2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { getBet, settleMyBets } from "@/lib/betting.functions";
 import { money } from "@/lib/sports";
+import { compactScore } from "@/lib/score";
 import { isVipMarket } from "@/lib/markets";
 import { useEventStates } from "@/lib/use-event-states";
 import { useApp } from "@/lib/store";
@@ -148,14 +149,14 @@ function TicketPage() {
                   {s.market}
                   {masked ? "" : `: ${s.pick}${s.point !== null ? ` ${s.point}` : ""}`}
                 </p>
-                {(liveScore ?? s.score_summary) && (
+                {(liveScore ?? compactScore(s.score_summary)) && (
                   <p
                     className={cn(
                       "text-[11px]",
                       live?.live ? "font-bold text-live" : "text-muted-foreground",
                     )}
                   >
-                    {liveScore ?? s.score_summary}
+                    {liveScore ?? compactScore(s.score_summary)}
                   </p>
                 )}
               </div>
