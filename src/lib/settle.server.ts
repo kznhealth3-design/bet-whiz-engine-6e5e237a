@@ -307,11 +307,13 @@ export async function settleAllOpenBets() {
 export async function backfillSettledVipBets(userId?: string, limit = 200) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-  const { data: sels } = await supabaseAdmin
+  let selQuery = supabaseAdmin
     .from("bet_selections")
     .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, result")
     .neq("result", "abierta")
     .limit(limit * 5);
+  if (userId) selQuery = selQuery.eq("bets.user_id", userId);
+  const { data: sels } = await selQuery;
   const vip = (sels ?? []).filter((s) => isVipSelection(s as unknown as SelRow)).slice(0, limit);
   if (vip.length === 0) return { rewritten: 0, bets: 0 };
 
