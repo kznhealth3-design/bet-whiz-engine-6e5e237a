@@ -4,19 +4,25 @@ import { createFileRoute } from "@tanstack/react-router";
  * Trabajo ligero: solo refresca el estado/marcador de los eventos con apuestas
  * abiertas y liquida las que ya terminaron. Pensado para correr cada 5-10 min.
  */
-export const Route = createFileRoute("/api/public/live-pulse")({
-  server: {
-    handlers: {
-      GET: async ({ request }) => {
-        const expected = process.env["CRON_SECRET"] ?? process.env["LOVABLE_CRON_SECRET"];
-        const supplied = request?.headers.get("authorization");
-        const apiKey = request?.headers.get("apikey");
-        const publishable =
-          process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ??
-          import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
-        const bearerOk = !!expected && supplied === `Bearer ${expected}`;
-        const apiKeyOk = !!publishable && !!apiKey && apiKey === publishable;
-        if (!bearerOk && !apiKeyOk) {
+function authorized(request: Request) {
+  const expected = process.env["CRON_SECRET"] ?? process.env["LOVABLE_CRON_SECRET"];
+  const supplied = request?.headers.get("authorization");
+  const apiKey = request?.headers.get("apikey") ?? "";
+  const keys = [
+    process.env["VITE_SUPABASE_PUBLISHABLE_KEY"],
+    process.env["SUPABASE_PUBLISHABLE_KEY"],
+    process.env["SUPABASE_ANON_KEY"],
+    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined,
+  ].filter(Boolean) as string[];
+  if (!!expected && supplied === `Bearer ${expected}`) return true;
+  return !!apiKey && keys.includes(apiKey);
+}
+
+const handler = async ({ request }: { request: Request }) => {
+  {
+    {
+      {
+        if (!authorized(request)) {
           return new Response("Unauthorized", { status: 401 });
         }
 
