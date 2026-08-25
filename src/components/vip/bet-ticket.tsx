@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Minus, Plus, Printer, Share2, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Minus, Plus, Printer, Share2, CheckCircle2, XCircle, Clock, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { money } from "@/lib/sports";
 import { compactScore } from "@/lib/score";
