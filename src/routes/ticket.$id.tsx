@@ -135,7 +135,7 @@ function TicketPage() {
               ? `${live.homeScore}:${live.awayScore ?? 0}`
               : null;
           const finalScore = liveScore ?? s.score_summary ?? "-:-";
-          const isSettled = s.result !== "abierta" && s.result !== "pre";
+          const isSettled = s.result !== "abierta";
           return (
           <div key={s.id} className="px-3 py-3">
             <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
