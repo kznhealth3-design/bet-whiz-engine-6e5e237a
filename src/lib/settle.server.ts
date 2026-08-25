@@ -1,4 +1,6 @@
-import { fetchEventResults, type ScoreEvent } from "./odds.server";
+import { fetchEventResults, type Outcome, type ScoreEvent } from "./odds.server";
+import { outcomeLabel } from "./markets";
+
 
 type SelRow = {
   id: string;
