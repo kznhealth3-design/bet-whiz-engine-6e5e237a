@@ -34,7 +34,41 @@ function BetsPage() {
     queryKey: ["bets", user?.id],
     enabled: !!user,
     queryFn: () => getMyBets(),
+    refetchInterval: 60_000,
   });
+
+  // Liquidación automática: al entrar y cada 2 min mientras haya boletos cuyo
+  // partido ya empezó, pedimos al servidor que consulte el resultado real.
+  const settling = useRef(false);
+  const openStarted = bets.some(
+    (b) =>
+      b.status === "abierta" &&
+      (b.bet_selections ?? []).some(
+        (s: { commence_time?: string | null }) =>
+          !s.commence_time || new Date(s.commence_time).getTime() <= Date.now(),
+      ),
+  );
+  useEffect(() => {
+    if (!user || !openStarted) return;
+    const run = async () => {
+      if (settling.current) return;
+      settling.current = true;
+      try {
+        const r = await settleMyBets();
+        if (r.graded > 0 || r.settled > 0) {
+          refresh();
+          await refetch();
+        }
+      } catch {
+        /* reintentamos en el siguiente ciclo */
+      } finally {
+        settling.current = false;
+      }
+    };
+    void run();
+    const t = setInterval(() => void run(), 120_000);
+    return () => clearInterval(t);
+  }, [user, openStarted, refetch, refresh]);
 
   if (!user)
     return (
