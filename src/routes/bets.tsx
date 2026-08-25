@@ -24,7 +24,7 @@ export const Route = createFileRoute("/bets")({
   component: BetsPage,
 });
 
-const TABS = ["abiertas", "liquidadas", "todas"] as const;
+const TABS = ["abiertas", "ganadas", "liquidadas", "todas"] as const;
 
 function BetsPage() {
   const { user, refresh } = useApp();
@@ -84,9 +84,12 @@ function BetsPage() {
       </div>
     );
 
-  const list = bets.filter((b) =>
-    tab === "todas" ? true : tab === "abiertas" ? b.status === "abierta" : b.status !== "abierta",
-  );
+  const list = bets.filter((b) => {
+    if (tab === "todas") return true;
+    if (tab === "abiertas") return b.status === "abierta";
+    if (tab === "ganadas") return b.status === "ganada";
+    return b.status !== "abierta";
+  });
 
   async function settle() {
     setBusy(true);
@@ -114,13 +117,13 @@ function BetsPage() {
           <RefreshCw className={cn("size-3.5", busy && "animate-spin")} /> Actualizar resultados
         </button>
       </div>
-      <div className="mt-3 flex gap-2">
+      <div className="mt-3 grid grid-cols-4 gap-1.5">
         {TABS.map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={cn(
-              "flex-1 rounded-lg border border-border py-2 text-xs font-semibold capitalize",
+              "min-w-0 rounded-lg border border-border px-1 py-2 text-[11px] font-semibold capitalize",
               tab === t ? "gold-gradient text-primary-foreground" : "text-muted-foreground",
             )}
           >
