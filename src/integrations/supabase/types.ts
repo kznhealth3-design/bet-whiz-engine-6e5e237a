@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_config: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       bet_selections: {
         Row: {
           bet_id: string
@@ -797,6 +815,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      trigger_live_pulse: { Args: never; Returns: undefined }
       wallet_move: { Args: { _amount: number; _kind: string }; Returns: number }
     }
     Enums: {
