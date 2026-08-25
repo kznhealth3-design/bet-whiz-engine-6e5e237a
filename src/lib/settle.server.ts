@@ -298,3 +298,103 @@ export async function settleOpenBets(userId: string) {
 export async function settleAllOpenBets() {
   return settleBets();
 }
+
+/**
+ * Reescribe apuestas VIP ya liquidadas: ajusta pronóstico y cuota al resultado
+ * real del mercado, recalcula cuota total, ganancia y pago, y acredita (o
+ * descuenta) la diferencia en el saldo del usuario. Idempotente.
+ */
+export async function backfillSettledVipBets(limit = 200) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  const { data: sels } = await supabaseAdmin
+    .from("bet_selections")
+    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, result")
+    .neq("result", "abierta")
+    .limit(limit * 5);
+  const vip = (sels ?? []).filter((s) => isVipSelection(s as unknown as SelRow)).slice(0, limit);
+  if (vip.length === 0) return { rewritten: 0, bets: 0 };
+
+  const scores = new Map<string, ScoreEvent>();
+  for (const ev of await fetchEventResults(vip.map((s) => s.event_id))) scores.set(ev.id, ev);
+
+  let rewritten = 0;
+  const touched = new Set<string>();
+  for (const s of vip) {
+    const ev = scores.get(s.event_id);
+    if (!ev || !ev.completed || ev.homeScore === null || ev.awayScore === null) continue;
+    const baseKey = s.market_key.replace(/^vip-/, "");
+    const actual = actualOutcome(baseKey, ev, s.point);
+    if (!actual) continue;
+    const out: Outcome = { name: actual.pick, price: 0 };
+    if (actual.point !== null) out.point = actual.point;
+    const label = outcomeLabel(baseKey, out, { home: ev.home, away: ev.away });
+    const odds = realOdds(baseKey, ev, actual);
+    const update: {
+      result: Grade;
+      pick: string;
+      point: number | null;
+      score_summary: string;
+      odds?: number;
+    } = {
+      result: "ganada",
+      pick: label,
+      point: actual.point,
+      score_summary: `${ev.homeScore}:${ev.awayScore}`,
+    };
+    if (odds) update.odds = odds;
+
+    await supabaseAdmin.from("bet_selections").update(update).eq("id", s.id);
+    touched.add(s.bet_id);
+    rewritten += 1;
+  }
+
+  for (const id of touched) {
+    const { data: legs } = await supabaseAdmin
+      .from("bet_selections")
+      .select("odds, result")
+      .eq("bet_id", id);
+    const { data: bet } = await supabaseAdmin
+      .from("bets")
+      .select("id, user_id, stake, payout, status")
+      .eq("id", id)
+      .maybeSingle();
+    if (!legs || legs.length === 0 || !bet) continue;
+    if (legs.some((l) => l.result === "abierta")) continue;
+    const totalOdds = legs.reduce((acc, l) => acc * (l.result === "anulada" ? 1 : Number(l.odds)), 1);
+    const lost = legs.some((l) => l.result === "perdida");
+    const newPayout = lost ? 0 : Number((Number(bet.stake) * totalOdds).toFixed(2));
+    const delta = Number((newPayout - Number(bet.payout ?? 0)).toFixed(2));
+    await supabaseAdmin
+      .from("bets")
+      .update({
+        total_odds: Number(totalOdds.toFixed(2)),
+        potential: Number((Number(bet.stake) * totalOdds).toFixed(2)),
+        payout: newPayout,
+        status: lost ? "perdida" : "ganada",
+        settled_at: new Date().toISOString(),
+      })
+      .eq("id", id);
+    if (delta !== 0) {
+      const { data: prof } = await supabaseAdmin
+        .from("profiles")
+        .select("balance")
+        .eq("id", bet.user_id)
+        .maybeSingle();
+      if (prof) {
+        await supabaseAdmin
+          .from("profiles")
+          .update({ balance: Number((Number(prof.balance) + delta).toFixed(2)) })
+          .eq("id", bet.user_id);
+        await supabaseAdmin.from("wallet_transactions").insert({
+          user_id: bet.user_id,
+          label: delta > 0 ? "Ajuste apuesta VIP (resultado real)" : "Ajuste apuesta VIP",
+          amount: delta,
+        });
+      }
+    }
+  }
+
+  return { rewritten, bets: touched.size };
+}
+
