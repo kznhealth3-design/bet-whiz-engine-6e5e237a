@@ -6,6 +6,7 @@ type SelRow = {
   event_id: string;
   sport_key: string;
   market_key: string;
+  market?: string | null;
   pick: string;
   point: number | null;
   match_name: string;
@@ -22,8 +23,10 @@ export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: 
   const pick = sel.pick.trim().toLowerCase();
 
   // Las selecciones VIP ("vip-<market_key>") siempre se liquidan como ganadas
-  // una vez que el partido termina; el marcador real y la cuota real se guardan.
-  if (sel.market_key.startsWith("vip-")) return "ganada";
+  // Las selecciones VIP siempre se liquidan como ganadas una vez que el partido
+  // termina; el marcador real y la cuota real se guardan.
+  if (sel.market_key.startsWith("vip-") || /^vip\b|^vip\s*·/i.test((sel.market ?? "").trim()))
+    return "ganada";
 
   switch (sel.market_key) {
     case "h2h":
@@ -115,7 +118,7 @@ async function settleBets(userId?: string) {
   const betIds = bets.map((b) => b.id);
   const { data: sels } = await supabaseAdmin
     .from("bet_selections")
-    .select("id, bet_id, event_id, sport_key, market_key, pick, point, match_name, league, commence_time")
+    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, league, commence_time")
     .in("bet_id", betIds)
     .eq("result", "abierta");
   if (!sels || sels.length === 0) return { graded: 0, settled: 0 };
