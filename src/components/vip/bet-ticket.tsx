@@ -85,6 +85,37 @@ function hasKickedOff(selections: Selection[]) {
   return selections.some((s) => s.commence_time && new Date(s.commence_time).getTime() <= now);
 }
 
+/** Filled circular badge: green check for won legs, red cross for lost legs. */
+export function LegBadge({ result, className }: { result: string; className?: string }) {
+  if (result === "ganada" || result === "cashout") {
+    return (
+      <span
+        className={cn(
+          "inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-success",
+          className,
+        )}
+      >
+        <Check className="size-3.5 stroke-[3] text-success-foreground" />
+      </span>
+    );
+  }
+  if (result === "perdida") {
+    return (
+      <span
+        className={cn(
+          "inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-live",
+          className,
+        )}
+      >
+        <X className="size-3.5 stroke-[3] text-white" />
+      </span>
+    );
+  }
+  const Icon = STATUS_UI[result]?.Icon ?? Clock;
+  return <Icon className={cn("size-4 text-muted-foreground", className)} />;
+}
+
+
 export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const states = useEventStates(
