@@ -156,12 +156,44 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
     ] as const) {
       await supabaseAdmin.from(table).delete().eq("user_id", data.userId);
     }
+    // Referencias donde el usuario actuó como administrador.
+    for (const table of ["deposit_requests", "withdrawal_requests", "kyc_requests"] as const) {
+      await supabaseAdmin.from(table).update({ decided_by: null }).eq("decided_by", data.userId);
+    }
+    await supabaseAdmin.from("vip_picks").update({ created_by: null }).eq("created_by", data.userId);
     await supabaseAdmin.from("profiles").delete().eq("id", data.userId);
 
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
     if (error) throw new Error(error.message);
+
+    // Confirmamos que la cuenta ya no existe en el sistema de autenticación.
+    const { data: check } = await supabaseAdmin.auth.admin.getUserById(data.userId);
+    if (check?.user) throw new Error("La cuenta no pudo eliminarse por completo");
     return { ok: true };
   });
+
+export const adminDeleteDeposit = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => d)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("deposit_requests").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminDeleteWithdrawal = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => d)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("withdrawal_requests").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 
 export const adminActivateMembership = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
