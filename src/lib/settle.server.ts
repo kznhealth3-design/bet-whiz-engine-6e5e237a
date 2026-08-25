@@ -150,7 +150,7 @@ async function settleBets(userId?: string) {
       .from("bet_selections")
       .update({
         result,
-        score_summary: `${ev.home} ${ev.homeScore ?? 0} - ${ev.awayScore ?? 0} ${ev.away}`,
+        score_summary: `${ev.homeScore ?? 0}:${ev.awayScore ?? 0}`,
       })
       .eq("id", s.id);
     graded += 1;
