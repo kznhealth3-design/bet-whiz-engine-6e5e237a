@@ -80,7 +80,12 @@ function TicketPage() {
   return (
     <div className="px-3 pb-6 pt-4">
       <div className={cn("surface-card rounded-xl border p-4 text-center", topBorder)}>
-        <st.Icon className={cn("mx-auto size-10", st.cls)} />
+        {effectiveStatus === "ganada" || effectiveStatus === "perdida" ? (
+          <LegBadge result={effectiveStatus} className="mx-auto size-10 [&>svg]:size-6" />
+        ) : (
+          <st.Icon className={cn("mx-auto size-10", st.cls)} />
+        )}
+
         <p className={cn("mt-2 font-display text-lg font-bold", anyLive && bet.status === "abierta" ? "text-live" : st.cls)}>
           {anyLive && bet.status === "abierta" ? "EN VIVO" : st.label}
         </p>
