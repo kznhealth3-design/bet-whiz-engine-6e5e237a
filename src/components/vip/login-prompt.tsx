@@ -38,8 +38,7 @@ export function LoginPrompt() {
         </div>
         <h2 className="mt-4 font-display text-lg font-bold">ACCEDE A TU CUENTA</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Inicia sesión para apostar, depositar y recibir los pronósticos VIP. También puedes
-          explorar la app sin cuenta.
+          Inicia sesión para apostar, depositar y recibir los pronósticos VIP.
         </p>
         <div className="mt-4 space-y-2">
           <Link
@@ -58,12 +57,6 @@ export function LoginPrompt() {
           >
             CREAR CUENTA
           </Link>
-          <button
-            onClick={close}
-            className="w-full rounded-lg border border-border py-3 text-sm text-muted-foreground"
-          >
-            Explorar sin iniciar sesión
-          </button>
         </div>
       </div>
     </div>

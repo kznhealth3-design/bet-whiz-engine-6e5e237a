@@ -23,6 +23,8 @@ import {
   adminDeleteUser,
   adminListPicks,
   adminListWithdrawals,
+  adminDeleteDeposit,
+  adminDeleteWithdrawal,
   adminSetPickActive,
   adminSetVat,
   adminGetUser,
@@ -174,6 +176,19 @@ function Withdrawals() {
     }
   }
 
+  async function remove(id: string) {
+    setBusy(id);
+    try {
+      await adminDeleteWithdrawal({ data: { id } });
+      toast.success("Solicitud eliminada");
+      await refetch();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo eliminar");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   if (isLoading)
     return (
       <div className="flex justify-center py-10">
@@ -205,7 +220,8 @@ function Withdrawals() {
                 Titular: {r.account_holder}
                 {r.doc_id ? ` · ${r.doc_id}` : ""}
               </p>
-              <p className="truncate text-[11px] text-muted-foreground">ID usuario: {r.user_id}</p>
+              <p className="truncate text-[11px] font-semibold text-foreground">{r.user_name}</p>
+              <p className="truncate text-[11px] text-muted-foreground">{r.user_email}</p>
             </div>
             <span
               className={cn(
@@ -236,6 +252,13 @@ function Withdrawals() {
               </button>
             </div>
           )}
+          <button
+            disabled={busy === r.id}
+            onClick={() => remove(r.id)}
+            className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-border py-2 text-xs font-bold text-muted-foreground disabled:opacity-60"
+          >
+            <Trash2 className="size-4" /> ELIMINAR SOLICITUD
+          </button>
         </div>
       ))}
     </div>
@@ -270,6 +293,19 @@ function Deposits() {
     }
   }
 
+  async function remove(id: string) {
+    setBusy(id);
+    try {
+      await adminDeleteDeposit({ data: { id } });
+      toast.success("Solicitud eliminada");
+      await refetch();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo eliminar");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   if (isLoading)
     return (
       <div className="flex justify-center py-10">
@@ -294,7 +330,8 @@ function Deposits() {
               <p className="truncate text-[11px] text-muted-foreground">
                 {r.method} · {fmtDate(r.created_at)}
               </p>
-              <p className="truncate text-[11px] text-muted-foreground">ID usuario: {r.user_id}</p>
+              <p className="truncate text-[11px] font-semibold text-foreground">{r.user_name}</p>
+              <p className="truncate text-[11px] text-muted-foreground">{r.user_email}</p>
             </div>
             <span
               className={cn(
@@ -336,6 +373,13 @@ function Deposits() {
               </div>
             </>
           )}
+          <button
+            disabled={busy === r.id}
+            onClick={() => remove(r.id)}
+            className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-border py-2 text-xs font-bold text-muted-foreground disabled:opacity-60"
+          >
+            <Trash2 className="size-4" /> ELIMINAR SOLICITUD
+          </button>
         </div>
       ))}
     </div>
@@ -1083,7 +1127,8 @@ function KycInbox() {
                 {r.doc_type} · {r.doc_id}
               </p>
               <p className="text-[11px] text-muted-foreground">{fmtDate(r.created_at)}</p>
-              <p className="truncate text-[11px] text-muted-foreground">ID usuario: {r.user_id}</p>
+              <p className="truncate text-[11px] font-semibold text-foreground">{r.user_name}</p>
+              <p className="truncate text-[11px] text-muted-foreground">{r.user_email}</p>
             </div>
             <span
               className={cn(
