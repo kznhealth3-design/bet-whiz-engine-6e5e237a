@@ -118,7 +118,7 @@ async function settleBets(userId?: string) {
   const betIds = bets.map((b) => b.id);
   const { data: sels } = await supabaseAdmin
     .from("bet_selections")
-    .select("id, bet_id, event_id, sport_key, market_key, pick, point, match_name, league, commence_time")
+    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, league, commence_time")
     .in("bet_id", betIds)
     .eq("result", "abierta");
   if (!sels || sels.length === 0) return { graded: 0, settled: 0 };
