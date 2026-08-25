@@ -6,6 +6,7 @@ type SelRow = {
   event_id: string;
   sport_key: string;
   market_key: string;
+  market?: string | null;
   pick: string;
   point: number | null;
   match_name: string;
