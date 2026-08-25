@@ -21,7 +21,36 @@ export async function expirePending() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { error } = await supabaseAdmin.rpc("expire_deposits");
   if (error && error.code !== "PGRST202") throw new Error(error.message);
+  // Los depósitos cancelados/expirados se borran definitivamente a las 24 h.
+  const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  await supabaseAdmin
+    .from("deposit_requests")
+    .delete()
+    .eq("status", "cancelada")
+    .lt("created_at", cutoff);
 }
+
+/** Añade nombre y correo del usuario a solicitudes de depósito/retiro. */
+export async function withUserInfo<T extends { user_id: string }>(rows: T[]) {
+  if (rows.length === 0) return [] as (T & { user_name: string; user_email: string })[];
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const ids = [...new Set(rows.map((r) => r.user_id))];
+  const { data } = await supabaseAdmin
+    .from("profiles")
+    .select("id, display_name, first_name, last_name, email")
+    .in("id", ids);
+  const map = new Map((data ?? []).map((p) => [p.id, p]));
+  return rows.map((r) => {
+    const p = map.get(r.user_id);
+    return {
+      ...r,
+      user_name:
+        [p?.first_name, p?.last_name].filter(Boolean).join(" ") || p?.display_name || "Usuario",
+      user_email: p?.email ?? "",
+    };
+  });
+}
+
 
 export async function listAdminProfiles() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
