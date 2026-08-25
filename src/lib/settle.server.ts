@@ -330,13 +330,20 @@ export async function backfillSettledVipBets(limit = 200) {
     if (actual.point !== null) out.point = actual.point;
     const label = outcomeLabel(baseKey, out, { home: ev.home, away: ev.away });
     const odds = realOdds(baseKey, ev, actual);
-    const update: Record<string, unknown> = {
+    const update: {
+      result: Grade;
+      pick: string;
+      point: number | null;
+      score_summary: string;
+      odds?: number;
+    } = {
       result: "ganada",
       pick: label,
       point: actual.point,
       score_summary: `${ev.homeScore}:${ev.awayScore}`,
     };
-    if (odds) update["odds"] = odds;
+    if (odds) update.odds = odds;
+
     await supabaseAdmin.from("bet_selections").update(update).eq("id", s.id);
     touched.add(s.bet_id);
     rewritten += 1;
