@@ -58,12 +58,6 @@ export function LoginPrompt() {
           >
             CREAR CUENTA
           </Link>
-          <button
-            onClick={close}
-            className="w-full rounded-lg border border-border py-3 text-sm text-muted-foreground"
-          >
-            Explorar sin iniciar sesión
-          </button>
         </div>
       </div>
     </div>
