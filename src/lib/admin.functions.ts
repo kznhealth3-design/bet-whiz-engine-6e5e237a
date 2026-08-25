@@ -132,6 +132,32 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
     await assertAdmin(context);
     if (data.userId === context.userId) throw new Error("No puedes eliminar tu propia cuenta");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Borramos primero los datos que dependen del usuario; si quedan filas
+    // referenciando auth.users, el borrado de la cuenta falla y el usuario
+    // seguiría apareciendo en el panel.
+    const { data: userBets } = await supabaseAdmin
+      .from("bets")
+      .select("id")
+      .eq("user_id", data.userId);
+    const betIds = (userBets ?? []).map((b) => b.id);
+    if (betIds.length > 0) {
+      await supabaseAdmin.from("bet_selections").delete().in("bet_id", betIds);
+      await supabaseAdmin.from("bets").delete().in("id", betIds);
+    }
+    for (const table of [
+      "wallet_transactions",
+      "notifications",
+      "deposit_requests",
+      "withdrawal_requests",
+      "kyc_requests",
+      "email_verifications",
+      "user_roles",
+    ] as const) {
+      await supabaseAdmin.from(table).delete().eq("user_id", data.userId);
+    }
+    await supabaseAdmin.from("profiles").delete().eq("id", data.userId);
+
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -296,13 +322,14 @@ export const adminCreatePick = createServerFn({ method: "POST" })
       .select("id")
       .eq("vip_maintenance", true);
     const { notifyUser } = await import("./email.server");
-    const detail = data.legs.map((l) => `${l.match} — ${l.pick} (${l.odds})`).join("<br/>");
+    // El aviso nunca revela el pronóstico ni la cuota: solo indica que hay un
+    // boleto VIP nuevo disponible dentro de la app.
     for (const t of targets ?? []) {
       await notifyUser(t.id, {
         title: "Nuevo pronóstico VIP disponible",
-        body: `El equipo VIP publicó un nuevo pronóstico (mínimo ${data.minStakeUsd} USD).`,
+        body: `El equipo VIP publicó un nuevo boleto (mínimo ${data.minStakeUsd} USD). Ábrelo en la app.`,
         kind: "vip",
-        html: `<p>El equipo VIP acaba de enviarte un nuevo pronóstico.</p><p>${detail}</p><p>Monto mínimo recomendado: <b>${data.minStakeUsd} USD</b>.</p><p>Entra en la app para jugarlo antes del cierre.</p>`,
+        html: `<p>El equipo VIP acaba de publicar un <b>nuevo boleto VIP</b>.</p><p>Monto mínimo recomendado: <b>${data.minStakeUsd} USD</b>.</p><p>Por seguridad, el pronóstico y la cuota solo se muestran dentro de la app. Entra a la sección VIP para jugarlo antes del cierre.</p>`,
       });
     }
     return { ok: true, groupId };

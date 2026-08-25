@@ -10,11 +10,11 @@ import {
 
 export const getOdds = createServerFn({ method: "GET" })
   .inputValidator((data: { sportKey: string; limit?: number }) => data)
-  .handler(async ({ data }) => fetchOdds(data.sportKey, data.limit ?? 40));
+  .handler(async ({ data }) => fetchOdds(data.sportKey, data.limit ?? 150));
 
 export const getOddsMulti = createServerFn({ method: "GET" })
   .inputValidator((data: { sportKeys: string[]; limit?: number }) => data)
-  .handler(async ({ data }) => fetchOddsMulti(data.sportKeys, data.limit ?? 60));
+  .handler(async ({ data }) => fetchOddsMulti(data.sportKeys, data.limit ?? 200));
 
 export const getLiveScores = createServerFn({ method: "GET" })
   .inputValidator((data: { sportKey: string }) => data)

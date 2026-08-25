@@ -40,7 +40,7 @@ export type NormalizedEvent = {
 const BASE = "https://site.api.espn.com/apis/site/v2/sports";
 
 const TTL = 10 * 60_000;
-const LIVE_TTL = 60_000;
+const LIVE_TTL = 25_000;
 const cache = new Map<string, { at: number; data: unknown }>();
 
 let apiState: { ok: boolean; message: string; remaining: number | null } = {
@@ -163,6 +163,8 @@ export type ScoreEvent = {
   live: boolean;
   homeScore: number | null;
   awayScore: number | null;
+  clock: string | null;
+  statusDetail: string | null;
   markets?: Partial<Record<MarketKey, Outcome[]>>;
 };
 
@@ -187,7 +189,11 @@ type EspnEvent = {
   date?: string;
   competitions?: Array<{
     date?: string;
-    status?: { type?: { state?: string; completed?: boolean } };
+    status?: {
+      displayClock?: string;
+      period?: number;
+      type?: { state?: string; completed?: boolean; shortDetail?: string; detail?: string };
+    };
     competitors?: EspnCompetitor[];
     odds?: EspnOdds[];
   }>;
@@ -452,6 +458,8 @@ function toEvent(raw: EspnEvent, sport: string, league: string, leagueName: stri
     live: state === "in",
     homeScore: score(homeC),
     awayScore: score(awayC),
+    clock: comp.status?.displayClock ?? null,
+    statusDetail: comp.status?.type?.shortDetail ?? comp.status?.type?.detail ?? null,
     markets: marketsFrom(comp.odds?.[0], home, away, sport),
   };
 }
@@ -575,13 +583,13 @@ function order(list: ScoreEvent[]): NormalizedEvent[] {
 
 /* ---------------------------------- public --------------------------------- */
 
-export async function fetchOdds(sportKey: string, limit = 40): Promise<NormalizedEvent[]> {
+export async function fetchOdds(sportKey: string, limit = 150): Promise<NormalizedEvent[]> {
   const { sport, leagueId } = parseKey(sportKey);
   const fixtures = await sportFixtures(sport, leagueId ? [leagueId] : undefined);
   return order(upcoming(fixtures).slice(0, limit));
 }
 
-export async function fetchOddsMulti(sportKeys: string[], limit = 60): Promise<NormalizedEvent[]> {
+export async function fetchOddsMulti(sportKeys: string[], limit = 200): Promise<NormalizedEvent[]> {
   const wanted = new Set(sportKeys);
   const bySport = new Map<string, string[]>();
   for (const k of sportKeys) {
@@ -662,7 +670,7 @@ export async function fetchScores(sportKey: string) {
   const all = await sportFixtures(sport, leagueId ? [leagueId] : undefined);
   return all
     .filter((e) => e.live)
-    .slice(0, 40)
+    .slice(0, 100)
     .map((e) => ({
       id: e.id,
       league: e.league,
@@ -671,6 +679,8 @@ export async function fetchScores(sportKey: string) {
       commenceTime: e.commenceTime,
       homeScore: e.homeScore ?? 0,
       awayScore: e.awayScore ?? 0,
+      clock: e.clock,
+      statusDetail: e.statusDetail,
     }));
 }
 
@@ -691,13 +701,15 @@ export type EventState = {
   commenceTime: string;
   home: string;
   away: string;
+  clock: string | null;
+  statusDetail: string | null;
 };
 
 /** Current live/finished state + score for specific event ids. */
 export async function fetchEventStates(eventIds: string[]): Promise<EventState[]> {
   const ids = [...new Set(eventIds.filter(Boolean))];
   if (ids.length === 0) return [];
-  const events = await fetchEventResults(ids, 60_000);
+  const events = await fetchEventResults(ids, 25_000);
   return events.map((e) => ({
     id: e.id,
     live: e.live,
@@ -707,5 +719,7 @@ export async function fetchEventStates(eventIds: string[]): Promise<EventState[]
     commenceTime: e.commenceTime,
     home: e.home,
     away: e.away,
+    clock: e.clock,
+    statusDetail: e.statusDetail,
   }));
 }

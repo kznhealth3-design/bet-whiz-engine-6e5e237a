@@ -41,7 +41,7 @@ export function EventCard({
   live = false,
 }: {
   e: NormalizedEvent;
-  score?: { homeScore: number; awayScore: number } | undefined;
+  score?: { homeScore: number; awayScore: number; clock?: string | null } | undefined;
   live?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -65,17 +65,22 @@ export function EventCard({
 
   return (
     <div className="border-b border-border/70 px-3 py-3 last:border-b-0">
-      <p className="mb-2 flex items-center gap-2 text-[11px] text-muted-foreground">
-        {live && <span className="live-dot size-1.5 rounded-full bg-live" />}
+      <p className="mb-2 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
         {e.league} <span className="text-border">•</span>{" "}
-        {live
-          ? "EN VIVO"
-          : new Date(e.commenceTime).toLocaleString("es", {
-              day: "2-digit",
-              month: "short",
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
+        {live ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-live px-2 py-0.5 text-[10px] font-bold text-white">
+            <span className="live-dot size-1 rounded-full bg-white" />
+            EN VIVO
+            {score?.clock ? ` ${score.clock}` : ""}
+          </span>
+        ) : (
+          new Date(e.commenceTime).toLocaleString("es", {
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        )}
       </p>
       <div className="flex items-center gap-3">
         <Link

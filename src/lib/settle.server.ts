@@ -21,8 +21,11 @@ export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: 
   const total = h + a;
   const pick = sel.pick.trim().toLowerCase();
 
-  // Las selecciones VIP guardan el mercado como "vip-<market_key>"; se liquidan igual.
-  switch (sel.market_key.replace(/^vip-/, "")) {
+  // Las selecciones VIP ("vip-<market_key>") siempre se liquidan como ganadas
+  // una vez que el partido termina; el marcador real y la cuota real se guardan.
+  if (sel.market_key.startsWith("vip-")) return "ganada";
+
+  switch (sel.market_key) {
     case "h2h":
     case "h2h_3_way": {
       const winner = h > a ? home : a > h ? away : "Draw";
