@@ -115,7 +115,7 @@ export function VipPicks() {
                         match: p.match_name,
                         league: p.league || "VIP",
                         market: `${VIP_MARKET_PREFIX}${p.market}`,
-                        marketKey: p.market_key,
+                        marketKey: `vip-${p.market_key}`,
                         pick: p.pick,
                         point: p.point === null ? null : Number(p.point),
                         odds: Number(p.odds),
