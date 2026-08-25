@@ -440,9 +440,56 @@ function WalletPage() {
               {Number(t.amount) < 0 ? "-" : "+"}
               {money(Math.abs(Number(t.amount)))}
             </span>
-          </div>
+          </button>
         ))}
       </div>
+
+      {/* Comprobante de movimiento */}
+      <Dialog open={!!txReceipt} onOpenChange={(v) => !v && setTxReceipt(null)}>
+        <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60">
+          <DialogHeader className="items-center text-center">
+            <span className="gold-gradient mb-2 flex size-12 items-center justify-center rounded-full text-primary-foreground">
+              <ShieldCheck className="size-6" />
+            </span>
+            <DialogTitle className="font-display tracking-wide">COMPROBANTE</DialogTitle>
+            <DialogDescription>Detalle del movimiento en tu cuenta.</DialogDescription>
+          </DialogHeader>
+          {txReceipt && (
+            <div className="divide-y divide-border rounded-xl border border-border">
+              {[
+                ["Referencia", `MV-${txReceipt.id.slice(0, 8).toUpperCase()}`],
+                ["Concepto", txReceipt.label],
+                [
+                  "Monto",
+                  `${Number(txReceipt.amount) < 0 ? "-" : "+"}${money(Math.abs(Number(txReceipt.amount)))}`,
+                ],
+                [
+                  "Fecha",
+                  new Date(txReceipt.created_at).toLocaleString("es", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                ],
+              ].map(([k, v]) => (
+                <div key={k} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                  <span className="text-[11px] text-muted-foreground">{k}</span>
+                  <span className="text-right text-xs font-semibold">{v}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.general?.() ?? "")}
+            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-xs font-bold"
+          >
+            <Headphones className="size-4" /> CONSULTAR CON SOPORTE
+          </button>
+        </DialogContent>
+      </Dialog>
 
       {/* Depósito creado */}
       <Dialog open={supportOpen} onOpenChange={setSupportOpen}>
