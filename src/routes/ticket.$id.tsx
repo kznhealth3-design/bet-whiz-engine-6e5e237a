@@ -134,8 +134,6 @@ function TicketPage() {
             live && (live.live || live.completed) && live.homeScore !== null
               ? `${live.homeScore}:${live.awayScore ?? 0}`
               : null;
-          const finalScore = liveScore ?? s.score_summary ?? "-:-";
-          const isSettled = s.result !== "abierta";
           return (
           <div key={s.id} className="px-3 py-3">
             <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
@@ -146,32 +144,33 @@ function TicketPage() {
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{s.match_name}</p>
-                {!isSettled && (
-                  <p className="text-xs text-gold">
-                    {s.market}
-                    {masked ? "" : `: ${s.pick}${s.point !== null ? ` ${s.point}` : ""}`}
+                <p className="text-xs text-gold">
+                  {s.market}
+                  {masked ? "" : `: ${s.pick}${s.point !== null ? ` ${s.point}` : ""}`}
+                </p>
+                {(liveScore ?? s.score_summary) && (
+                  <p
+                    className={cn(
+                      "text-[11px]",
+                      live?.live ? "font-bold text-live" : "text-muted-foreground",
+                    )}
+                  >
+                    {liveScore ?? s.score_summary}
                   </p>
                 )}
               </div>
               <div className="text-right">
-                <p className={cn("text-sm font-bold", isSettled ? "text-foreground" : "text-gold")}>
-                  {finalScore}
+                <p className="text-sm font-bold text-gold">
+                  {masked ? "—" : Number(s.odds).toFixed(2)}
                 </p>
-                {!isSettled && (
-                  <>
-                    <p className="text-sm font-bold text-gold">
-                      {masked ? "—" : Number(s.odds).toFixed(2)}
-                    </p>
-                    <p
-                      className={cn(
-                        "text-[10px] font-bold uppercase",
-                        STATUS_UI[s.result as keyof typeof STATUS_UI]?.cls,
-                      )}
-                    >
-                      {STATUS_UI[s.result as keyof typeof STATUS_UI]?.label}
-                    </p>
-                  </>
-                )}
+                <p
+                  className={cn(
+                    "text-[10px] font-bold uppercase",
+                    STATUS_UI[s.result as keyof typeof STATUS_UI]?.cls,
+                  )}
+                >
+                  {STATUS_UI[s.result as keyof typeof STATUS_UI]?.label}
+                </p>
               </div>
             </div>
           </div>

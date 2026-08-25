@@ -126,33 +126,29 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
                 live && (live.live || live.completed) && live.homeScore !== null
                   ? `${live.homeScore}:${live.awayScore ?? 0}`
                   : null;
-              const finalScore = liveScore ?? s.score_summary ?? "-:-";
-              const isSettled = s.result !== "abierta" && s.result !== "pre";
               return (
                 <div key={s.id} className="rounded-lg bg-elevated p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className={cn("flex items-center gap-1.5 font-semibold", leg.text)}>
+                      {masked ? s.market : `${s.pick}${s.point !== null ? ` ${s.point}` : ""}`}
+                      <leg.Icon className={cn("size-4", leg.text)} />
+                    </p>
+                    <span className="text-base font-bold">
+                      {masked ? "—" : Number(s.odds).toFixed(2)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{s.market}</p>
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm font-semibold">{s.match_name}</p>
                     <span
                       className={cn(
                         "whitespace-nowrap text-sm font-bold",
-                        live?.live ? "text-live" : isSettled ? "text-foreground" : "text-gold",
+                        live?.live && "text-live",
                       )}
                     >
-                      {finalScore}
+                      {liveScore ?? s.score_summary ?? "-:-"}
                     </span>
                   </div>
-                  {!isSettled && (
-                    <div className="mt-1 flex items-start justify-between gap-3">
-                      <p className={cn("flex items-center gap-1.5 font-semibold", leg.text)}>
-                        {masked ? s.market : `${s.pick}${s.point !== null ? ` ${s.point}` : ""}`}
-                        <leg.Icon className={cn("size-4", leg.text)} />
-                      </p>
-                      <span className="text-base font-bold">
-                        {masked ? "—" : Number(s.odds).toFixed(2)}
-                      </span>
-                    </div>
-                  )}
-                  <p className="text-xs text-muted-foreground">{s.market}</p>
                   <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                     {s.league}
                     {live?.live ? (
