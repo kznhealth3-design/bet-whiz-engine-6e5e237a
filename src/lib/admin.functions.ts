@@ -322,13 +322,14 @@ export const adminCreatePick = createServerFn({ method: "POST" })
       .select("id")
       .eq("vip_maintenance", true);
     const { notifyUser } = await import("./email.server");
-    const detail = data.legs.map((l) => `${l.match} — ${l.pick} (${l.odds})`).join("<br/>");
+    // El aviso nunca revela el pronóstico ni la cuota: solo indica que hay un
+    // boleto VIP nuevo disponible dentro de la app.
     for (const t of targets ?? []) {
       await notifyUser(t.id, {
         title: "Nuevo pronóstico VIP disponible",
-        body: `El equipo VIP publicó un nuevo pronóstico (mínimo ${data.minStakeUsd} USD).`,
+        body: `El equipo VIP publicó un nuevo boleto (mínimo ${data.minStakeUsd} USD). Ábrelo en la app.`,
         kind: "vip",
-        html: `<p>El equipo VIP acaba de enviarte un nuevo pronóstico.</p><p>${detail}</p><p>Monto mínimo recomendado: <b>${data.minStakeUsd} USD</b>.</p><p>Entra en la app para jugarlo antes del cierre.</p>`,
+        html: `<p>El equipo VIP acaba de publicar un <b>nuevo boleto VIP</b>.</p><p>Monto mínimo recomendado: <b>${data.minStakeUsd} USD</b>.</p><p>Por seguridad, el pronóstico y la cuota solo se muestran dentro de la app. Entra a la sección VIP para jugarlo antes del cierre.</p>`,
       });
     }
     return { ok: true, groupId };
