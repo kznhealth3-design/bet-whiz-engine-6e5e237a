@@ -304,7 +304,7 @@ export async function settleAllOpenBets() {
  * real del mercado, recalcula cuota total, ganancia y pago, y acredita (o
  * descuenta) la diferencia en el saldo del usuario. Idempotente.
  */
-export async function backfillSettledVipBets(limit = 200) {
+export async function backfillSettledVipBets(userId?: string, limit = 200) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const { data: sels } = await supabaseAdmin
