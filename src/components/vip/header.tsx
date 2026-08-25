@@ -42,6 +42,8 @@ export function Header() {
   type Toast = { id: string; title: string; body: string };
   const [popup, setPopup] = useState<Toast | null>(null);
   const seen = useRef<Set<string> | null>(null);
+  const [swipe, setSwipe] = useState(0);
+  const swipeX = useRef<number | null>(null);
 
   useEffect(() => {
     const list = notifications ?? [];
