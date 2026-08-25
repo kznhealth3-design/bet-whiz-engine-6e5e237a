@@ -311,10 +311,13 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
     .from("bet_selections")
     .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, result, bets!inner(user_id)")
     .neq("result", "abierta")
-    .limit(limit * 5);
+    .or("market_key.like.vip-%,market.ilike.VIP%")
+    .order("id", { ascending: true })
+    .limit(limit);
   if (userId) selQuery = selQuery.eq("bets.user_id", userId);
-  const { data: sels } = await selQuery;
-  const vip = (sels ?? []).filter((s) => isVipSelection(s as unknown as SelRow)).slice(0, limit);
+  const { data: sels, error: selectError } = await selQuery;
+  if (selectError) throw new Error(`No se pudieron consultar las apuestas VIP: ${selectError.message}`);
+  const vip = (sels ?? []).filter((s) => isVipSelection(s as unknown as SelRow));
   if (vip.length === 0) return { rewritten: 0, bets: 0 };
 
   const scores = new Map<string, ScoreEvent>();
