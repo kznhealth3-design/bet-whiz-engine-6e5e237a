@@ -74,6 +74,7 @@ function WalletPage() {
   const [supportOpen, setSupportOpen] = useState(false);
   const [depositDetail, setDepositDetail] = useState<DepositRow | null>(null);
   const [receipt, setReceipt] = useState<{ kind: "retiro"; row: WithdrawalRow } | null>(null);
+  const [txReceipt, setTxReceipt] = useState<TxRow | null>(null);
   const { currency, rate, toLocal } = useFx();
   const minDeposit = toLocal(MIN_DEPOSIT_USD);
   const minWithdraw = toLocal(MIN_WITHDRAW_USD);
