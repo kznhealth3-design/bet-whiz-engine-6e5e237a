@@ -160,19 +160,13 @@ function TicketPage() {
                   </p>
                 )}
               </div>
-              <div className="text-right">
+              <div className="flex flex-col items-end gap-1">
                 <p className="text-sm font-bold text-gold">
                   {masked ? "—" : Number(s.odds).toFixed(2)}
                 </p>
-                <p
-                  className={cn(
-                    "text-[10px] font-bold uppercase",
-                    STATUS_UI[s.result as keyof typeof STATUS_UI]?.cls,
-                  )}
-                >
-                  {STATUS_UI[s.result as keyof typeof STATUS_UI]?.label}
-                </p>
+                <LegBadge result={s.result} />
               </div>
+
             </div>
           </div>
           );
