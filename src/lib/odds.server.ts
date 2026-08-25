@@ -68,18 +68,43 @@ export function seasonFor(_sport: string): string {
 /** Every league the app polls, grouped by ESPN sport path. */
 export const PROVIDER_LEAGUES: Record<string, string[]> = {
   soccer: [
-    "eng.1","eng.2","eng.3","eng.4","eng.fa","eng.league_cup","esp.1","esp.2","esp.copa_del_rey",
-    "ita.1","ita.2","ita.coppa_italia","ger.1","ger.2","ger.dfb_pokal","fra.1","fra.2",
-    "fra.coupe_de_france","por.1","ned.1","ned.2","bel.1","tur.1","gre.1","sco.1","sco.2","aut.1",
-    "swe.1","den.1","nor.1","rus.1","chn.1","jpn.1","ksa.1","ind.1","aus.1","rsa.1",
-    "usa.1","usa.open","usa.usl.1","mex.1","mex.2","arg.1","arg.2","arg.copa","bra.1","bra.2",
-    "bra.copa_do_brazil","chi.1","col.1","col.copa","per.1","par.1","ecu.1","ven.1","bol.1",
-    "uru.1","uru.2","crc.1","gua.1","hon.1","slv.1",
-    "uefa.champions","uefa.europa","uefa.europa.conf","uefa.super_cup","uefa.nations","uefa.euro",
-    "conmebol.libertadores","conmebol.sudamericana","conmebol.recopa","conmebol.america",
-    "concacaf.champions_cup","concacaf.gold","concacaf.nations.league","concacaf.leagues.cup",
-    "concacaf.central.american.cup","afc.champions","afc.asian.cup","caf.champions","caf.nations",
-    "fifa.world","fifa.cwc","fifa.friendly","club.friendly",
+    "afc.asian.cup","afc.champions","afc.champions_qual","afc.cup","afc.cup_qual","afc.cupq",
+    "afc.saff.championship","afc.w.asian.cup","aff.championship","arg.1","arg.2","arg.3",
+    "arg.copa","arg.copa_de_la_superliga","arg.supercopa","arg.supercopa.internacional","arg.trofeo_de_la_campeones","aus.1",
+    "aus.w.1","aut.1","bel.1","bel.promotion.relegation","bol.1","bol.copa",
+    "bol.ply.rel","bra.1","bra.2","bra.camp.carioca","bra.camp.gaucho","bra.camp.mineiro",
+    "bra.camp.paulista","bra.copa_do_brazil","bra.supercopa_do_brazil","caf.champions","caf.championship","caf.confed",
+    "caf.cosafa","caf.nations","caf.nations_qual","caf.w.nations","campeones.cup","can.w.nsl",
+    "chi.1","chi.1.promotion.relegation","chi.copa_chi","chi.super_cup","chn.1","chn.1.promotion.relegation",
+    "club.friendly","col.1","col.copa","col.superliga","concacaf.central.american.cup","concacaf.champions",
+    "concacaf.champions_cup","concacaf.confederations_playoff","concacaf.gold","concacaf.gold_qual","concacaf.leagues.cup","concacaf.nations.league",
+    "concacaf.u23","concacaf.w.champions_cup","concacaf.w.gold","concacaf.womens.championship","conmebol.america","conmebol.america.femenina",
+    "conmebol.libertadores","conmebol.recopa","conmebol.sudamericana","crc.1","den.1","ecu.1",
+    "eng.1","eng.2","eng.3","eng.4","eng.5","eng.charity",
+    "eng.fa","eng.fa_qual","eng.league_cup","eng.trophy","eng.w.1","eng.w.fa",
+    "eng.w.league_cup","eng.w.promotion.relegation","esp.1","esp.2","esp.copa_de_la_reina","esp.copa_del_rey",
+    "esp.joan_gamper","esp.super_cup","esp.w.1","fifa.concacaf.olympicsq","fifa.conmebol.olympicsq","fifa.cwc",
+    "fifa.friendly","fifa.friendly.w","fifa.friendly_u21","fifa.intercontinental.cup","fifa.intercontinental_cup","fifa.olympics",
+    "fifa.shebelieves","fifa.w.champions_cup","fifa.w.concacaf.olympicsq","fifa.w.olympics","fifa.wcq.ply","fifa.world",
+    "fifa.world.u17","fifa.world.u20","fifa.worldq.afc","fifa.worldq.caf","fifa.worldq.concacaf","fifa.worldq.conmebol",
+    "fifa.worldq.ofc","fifa.worldq.uefa","fifa.wwc","fifa.wwcq.ply","fifa.wworld.u17","fifa.wworldq.uefa",
+    "fra.1","fra.1.promotion.relegation","fra.2","fra.coupe_de_france","fra.super_cup","fra.w.1",
+    "friendly.emirates_cup","ger.1","ger.2","ger.2.promotion.relegation","ger.dfb_pokal","ger.playoff.relegation",
+    "ger.super_cup","global.arnold.clark_cup","global.club_challenge","global.finalissima","global.gulf_cup","global.pinatar_cup",
+    "global.u20.intercontinental_cup","global.w.finalissima","gre.1","gua.1","hon.1","ind.1",
+    "ita.1","ita.2","ita.coppa_italia","ita.super_cup","jpn.1","jpn.world_challenge",
+    "ksa.1","ksa.kings.cup","mex.1","mex.2","mex.campeon","ned.1",
+    "ned.2","ned.3.promotion.relegation","ned.cup","ned.playoff.relegation","ned.supercup","ned.w.1",
+    "ned.w.knvb_cup","nonfifa","nor.1","nor.1.promotion.relegation","par.1","par.1.supercopa",
+    "per.1","por.1","por.1.promotion.relegation","por.taca.portugal","rsa.1","rus.1",
+    "rus.1.promotion.relegation","sco.1","sco.1.promotion.relegation","sco.2","sco.2.promotion.relegation","sco.challenge",
+    "sco.cis","sco.tennents","sco.tennents_qual","slv.1","swe.1","swe.1.promotion.relegation",
+    "tur.1","uefa.champions","uefa.champions_qual","uefa.euro","uefa.euro.u19","uefa.euro_u21",
+    "uefa.euro_u21_qual","uefa.europa","uefa.europa.conf","uefa.europa.conf_qual","uefa.europa_qual","uefa.euroq",
+    "uefa.nations","uefa.super_cup","uefa.w.europa","uefa.w.nations","uefa.wchampions","uefa.wchampions_qual",
+    "uefa.weuro","uru.1","uru.2","usa.1","usa.ncaa.m.1","usa.ncaa.w.1",
+    "usa.nwsl","usa.nwsl.cup","usa.open","usa.usl.1","usa.usl.l1","usa.usl.l1.cup",
+    "usa.w.usl.1","ven.1",
   ],
   basketball: ["nba","wnba","nbb","acb","euroleague","lba","nbl","mens-college-basketball","fiba-americas"],
   football: ["nfl","college-football","cfl","ufl"],
@@ -544,7 +569,7 @@ async function leagueLive(sport: string, league: string): Promise<ScoreEvent[]> 
 }
 
 /** Run promises with a small concurrency cap so a poll never stalls. */
-async function pool<T>(items: string[], fn: (i: string) => Promise<T[]>, size = 8): Promise<T[]> {
+async function pool<T>(items: string[], fn: (i: string) => Promise<T[]>, size = 14): Promise<T[]> {
   const out: T[] = [];
   let i = 0;
   const workers = Array.from({ length: Math.min(size, items.length) }, async () => {
@@ -604,13 +629,13 @@ function order(list: ScoreEvent[]): NormalizedEvent[] {
 
 /* ---------------------------------- public --------------------------------- */
 
-export async function fetchOdds(sportKey: string, limit = 150): Promise<NormalizedEvent[]> {
+export async function fetchOdds(sportKey: string, limit = 400): Promise<NormalizedEvent[]> {
   const { sport, leagueId } = parseKey(sportKey);
   const fixtures = await sportFixtures(sport, leagueId ? [leagueId] : undefined);
   return order(upcoming(fixtures).slice(0, limit));
 }
 
-export async function fetchOddsMulti(sportKeys: string[], limit = 200): Promise<NormalizedEvent[]> {
+export async function fetchOddsMulti(sportKeys: string[], limit = 400): Promise<NormalizedEvent[]> {
   const wanted = new Set(sportKeys);
   const bySport = new Map<string, string[]>();
   for (const k of sportKeys) {

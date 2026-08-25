@@ -44,7 +44,7 @@ function LivePage() {
 
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["odds", keys],
-    queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 250 } }),
+    queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 500 } }),
     staleTime: 25_000,
     refetchInterval: 30_000,
   });
