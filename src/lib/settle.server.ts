@@ -15,6 +15,89 @@ type SelRow = {
 
 type Grade = "abierta" | "ganada" | "perdida" | "anulada";
 
+export const isVipSelection = (sel: { market_key: string; market?: string | null }) =>
+  sel.market_key.startsWith("vip-") || /^vip\b|^vip\s*·/i.test((sel.market ?? "").trim());
+
+/**
+ * Devuelve el resultado real de un mercado (el pronóstico que sí ocurrió),
+ * usado para reescribir las selecciones VIP tras finalizar el partido.
+ */
+export function actualOutcome(
+  baseKey: string,
+  ev: ScoreEvent,
+  point: number | null,
+): { pick: string; point: number | null } | null {
+  const h = ev.homeScore;
+  const a = ev.awayScore;
+  if (h === null || a === null) return null;
+  const total = h + a;
+  switch (baseKey) {
+    case "h2h":
+    case "h2h_3_way":
+      return { pick: h > a ? ev.home : a > h ? ev.away : "Draw", point: null };
+    case "draw_no_bet":
+      return h === a ? null : { pick: h > a ? ev.home : ev.away, point: null };
+    case "double_chance":
+      return { pick: h > a ? "1X" : a > h ? "X2" : "1X", point: null };
+    case "btts":
+      return { pick: h > 0 && a > 0 ? "Yes" : "No", point: null };
+    case "odd_even":
+      return { pick: total % 2 === 1 ? "Odd" : "Even", point: null };
+    case "correct_score":
+      return { pick: `${h}-${a}`, point: null };
+    case "clean_sheet_home":
+      return { pick: a === 0 ? "Yes" : "No", point: null };
+    case "clean_sheet_away":
+      return { pick: h === 0 ? "Yes" : "No", point: null };
+    case "winning_margin": {
+      const d = h - a;
+      if (d === 0) return { pick: "Draw", point: null };
+      const team = d > 0 ? ev.home : ev.away;
+      return { pick: `${team} ${Math.abs(d) >= 2 ? "+2" : "1"}`, point: null };
+    }
+    case "team_total_home":
+    case "team_total_away": {
+      const scored = baseKey.endsWith("home") ? h : a;
+      const line = point ?? scored + 0.5;
+      const p = scored === line ? line - 0.5 : line;
+      return { pick: scored > p ? "Over" : "Under", point: p };
+    }
+    case "totals":
+    case "totals_alt": {
+      const line = point ?? total + 0.5;
+      const p = total === line ? line - 0.5 : line;
+      return { pick: total > p ? "Over" : "Under", point: p };
+    }
+    case "spreads": {
+      const line = point ?? 0;
+      const margin = h - a + line;
+      if (margin === 0) return { pick: h > a ? ev.home : ev.away, point: line };
+      return { pick: margin > 0 ? ev.home : ev.away, point: line };
+    }
+    default:
+      return null;
+  }
+}
+
+/** Cuota real del proveedor para ese resultado, si existe. */
+export function realOdds(
+  baseKey: string,
+  ev: ScoreEvent,
+  outcome: { pick: string; point: number | null },
+): number | null {
+  const outs = ev.markets?.[baseKey as keyof NonNullable<ScoreEvent["markets"]>];
+  if (!outs) return null;
+  const norm = (s: string) => s.trim().toLowerCase();
+  const hit =
+    outs.find(
+      (o) =>
+        norm(o.name) === norm(outcome.pick) &&
+        (outcome.point === null || o.point === undefined || o.point === null || o.point === outcome.point),
+    ) ?? outs.find((o) => norm(o.name) === norm(outcome.pick));
+  return hit && Number.isFinite(hit.price) && hit.price > 1 ? hit.price : null;
+}
+
+
 export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: string): Grade {
   if (!ev.completed || ev.homeScore === null || ev.awayScore === null) return "abierta";
   const h = ev.homeScore;
