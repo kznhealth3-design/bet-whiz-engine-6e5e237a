@@ -44,15 +44,15 @@ function LivePage() {
 
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["odds", keys],
-    queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 60 } }),
-    staleTime: 45_000,
-    refetchInterval: 45_000,
+    queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 250 } }),
+    staleTime: 25_000,
+    refetchInterval: 30_000,
   });
 
   const { data: scores = [] } = useQuery({
     queryKey: ["scores", keys],
     queryFn: () => getLiveScoresMulti({ data: { sportKeys: keys } }),
-    refetchInterval: 90_000,
+    refetchInterval: 25_000,
   });
 
   const scoreMap = new Map(scores.map((s) => [s.id, s]));
@@ -119,7 +119,7 @@ function LivePage() {
               key={e.id}
               e={e}
               live
-              score={sc ? { homeScore: sc.homeScore, awayScore: sc.awayScore } : undefined}
+              score={sc ? { homeScore: sc.homeScore, awayScore: sc.awayScore, clock: sc.clock ?? null } : undefined}
             />
           );
         })}
