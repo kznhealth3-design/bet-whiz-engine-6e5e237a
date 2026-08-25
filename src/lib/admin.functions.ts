@@ -132,6 +132,33 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
     await assertAdmin(context);
     if (data.userId === context.userId) throw new Error("No puedes eliminar tu propia cuenta");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Borramos primero los datos que dependen del usuario; si quedan filas
+    // referenciando auth.users, el borrado de la cuenta falla y el usuario
+    // seguiría apareciendo en el panel.
+    const { data: userBets } = await supabaseAdmin
+      .from("bets")
+      .select("id")
+      .eq("user_id", data.userId);
+    const betIds = (userBets ?? []).map((b) => b.id);
+    if (betIds.length > 0) {
+      await supabaseAdmin.from("bet_selections").delete().in("bet_id", betIds);
+      await supabaseAdmin.from("bets").delete().in("id", betIds);
+    }
+    for (const table of [
+      "wallet_transactions",
+      "notifications",
+      "deposit_requests",
+      "withdrawal_requests",
+      "kyc_requests",
+      "email_verifications",
+      "user_roles",
+      "profiles",
+    ] as const) {
+      await supabaseAdmin.from(table).delete().eq("user_id", data.userId);
+    }
+    await supabaseAdmin.from("profiles").delete().eq("id", data.userId);
+
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
