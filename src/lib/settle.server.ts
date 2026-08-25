@@ -1,4 +1,6 @@
-import { fetchEventResults, type ScoreEvent } from "./odds.server";
+import { fetchEventResults, type Outcome, type ScoreEvent } from "./odds.server";
+import { outcomeLabel } from "./markets";
+
 
 type SelRow = {
   id: string;
@@ -14,6 +16,89 @@ type SelRow = {
 };
 
 type Grade = "abierta" | "ganada" | "perdida" | "anulada";
+
+export const isVipSelection = (sel: { market_key: string; market?: string | null }) =>
+  sel.market_key.startsWith("vip-") || /^vip\b|^vip\s*·/i.test((sel.market ?? "").trim());
+
+/**
+ * Devuelve el resultado real de un mercado (el pronóstico que sí ocurrió),
+ * usado para reescribir las selecciones VIP tras finalizar el partido.
+ */
+export function actualOutcome(
+  baseKey: string,
+  ev: ScoreEvent,
+  point: number | null,
+): { pick: string; point: number | null } | null {
+  const h = ev.homeScore;
+  const a = ev.awayScore;
+  if (h === null || a === null) return null;
+  const total = h + a;
+  switch (baseKey) {
+    case "h2h":
+    case "h2h_3_way":
+      return { pick: h > a ? ev.home : a > h ? ev.away : "Draw", point: null };
+    case "draw_no_bet":
+      return h === a ? null : { pick: h > a ? ev.home : ev.away, point: null };
+    case "double_chance":
+      return { pick: h > a ? "1X" : a > h ? "X2" : "1X", point: null };
+    case "btts":
+      return { pick: h > 0 && a > 0 ? "Yes" : "No", point: null };
+    case "odd_even":
+      return { pick: total % 2 === 1 ? "Odd" : "Even", point: null };
+    case "correct_score":
+      return { pick: `${h}-${a}`, point: null };
+    case "clean_sheet_home":
+      return { pick: a === 0 ? "Yes" : "No", point: null };
+    case "clean_sheet_away":
+      return { pick: h === 0 ? "Yes" : "No", point: null };
+    case "winning_margin": {
+      const d = h - a;
+      if (d === 0) return { pick: "Draw", point: null };
+      const team = d > 0 ? ev.home : ev.away;
+      return { pick: `${team} ${Math.abs(d) >= 2 ? "+2" : "1"}`, point: null };
+    }
+    case "team_total_home":
+    case "team_total_away": {
+      const scored = baseKey.endsWith("home") ? h : a;
+      const line = point ?? scored + 0.5;
+      const p = scored === line ? line - 0.5 : line;
+      return { pick: scored > p ? "Over" : "Under", point: p };
+    }
+    case "totals":
+    case "totals_alt": {
+      const line = point ?? total + 0.5;
+      const p = total === line ? line - 0.5 : line;
+      return { pick: total > p ? "Over" : "Under", point: p };
+    }
+    case "spreads": {
+      const line = point ?? 0;
+      const margin = h - a + line;
+      if (margin === 0) return { pick: h > a ? ev.home : ev.away, point: line };
+      return { pick: margin > 0 ? ev.home : ev.away, point: line };
+    }
+    default:
+      return null;
+  }
+}
+
+/** Cuota real del proveedor para ese resultado, si existe. */
+export function realOdds(
+  baseKey: string,
+  ev: ScoreEvent,
+  outcome: { pick: string; point: number | null },
+): number | null {
+  const outs = ev.markets?.[baseKey as keyof NonNullable<ScoreEvent["markets"]>];
+  if (!outs) return null;
+  const norm = (s: string) => s.trim().toLowerCase();
+  const hit =
+    outs.find(
+      (o) =>
+        norm(o.name) === norm(outcome.pick) &&
+        (outcome.point === null || o.point === undefined || o.point === null || o.point === outcome.point),
+    ) ?? outs.find((o) => norm(o.name) === norm(outcome.pick));
+  return hit && Number.isFinite(hit.price) && hit.price > 1 ? hit.price : null;
+}
+
 
 export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: string): Grade {
   if (!ev.completed || ev.homeScore === null || ev.awayScore === null) return "abierta";
@@ -149,15 +234,54 @@ async function settleBets(userId?: string) {
     const [home, away] = [ev.home, ev.away];
     const result = gradeSelection(s as unknown as SelRow, ev, home, away);
     if (result === "abierta") continue;
-    await supabaseAdmin
-      .from("bet_selections")
-      .update({
-        result,
-        score_summary: `${ev.homeScore ?? 0}:${ev.awayScore ?? 0}`,
-      })
-      .eq("id", s.id);
+    const update: {
+      result: Grade;
+      score_summary: string;
+      pick?: string;
+      point?: number | null;
+      odds?: number;
+    } = {
+      result,
+      score_summary: `${ev.homeScore ?? 0}:${ev.awayScore ?? 0}`,
+    };
+    // Selección VIP: el pronóstico se reescribe al resultado real del mercado
+    // elegido por el admin, con la cuota real de ese resultado.
+    if (isVipSelection(s as unknown as SelRow)) {
+      const baseKey = s.market_key.replace(/^vip-/, "");
+      const actual = actualOutcome(baseKey, ev, s.point);
+      if (actual) {
+        const out: Outcome = { name: actual.pick, price: 0 };
+        if (actual.point !== null) out.point = actual.point;
+        update.pick = outcomeLabel(baseKey, out, { home, away });
+        update.point = actual.point;
+        const odds = realOdds(baseKey, ev, actual);
+        if (odds) update.odds = odds;
+      }
+    }
+    await supabaseAdmin.from("bet_selections").update(update).eq("id", s.id);
+
     graded += 1;
   }
+
+  // Recalcula la cuota total y la ganancia potencial de los boletos afectados
+  for (const id of betIds) {
+    const { data: legs } = await supabaseAdmin
+      .from("bet_selections")
+      .select("odds, result")
+      .eq("bet_id", id);
+    if (!legs || legs.length === 0) continue;
+    const totalOdds = legs.reduce((acc, l) => acc * (l.result === "anulada" ? 1 : Number(l.odds)), 1);
+    const { data: bet } = await supabaseAdmin.from("bets").select("stake").eq("id", id).maybeSingle();
+    if (!bet) continue;
+    await supabaseAdmin
+      .from("bets")
+      .update({
+        total_odds: Number(totalOdds.toFixed(2)),
+        potential: Number((Number(bet.stake) * totalOdds).toFixed(2)),
+      })
+      .eq("id", id);
+  }
+
 
   let settled = 0;
   for (const id of betIds) {
