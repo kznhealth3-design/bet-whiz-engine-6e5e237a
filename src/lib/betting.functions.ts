@@ -160,8 +160,10 @@ export const getTransactions = createServerFn({ method: "GET" })
 export const settleMyBets = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { settleOpenBets } = await import("./settle.server");
-    return settleOpenBets(context.userId);
+    const { settleOpenBets, backfillSettledVipBets } = await import("./settle.server");
+    const openResult = await settleOpenBets(context.userId);
+    const backfill = await backfillSettledVipBets(context.userId, 100);
+    return { ...openResult, backfill };
   });
 
 export const requestDeposit = createServerFn({ method: "POST" })
