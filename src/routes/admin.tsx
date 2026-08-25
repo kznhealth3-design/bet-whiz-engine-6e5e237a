@@ -458,7 +458,7 @@ function Picks() {
   });
   const { data: events = [], isFetching: loadingEvents } = useQuery({
     queryKey: ["admin-events"],
-    queryFn: () => getOddsMulti({ data: { sportKeys: ALL_LEAGUE_KEYS, limit: 200 } }),
+    queryFn: () => getOddsMulti({ data: { sportKeys: ALL_LEAGUE_KEYS, limit: 400 } }),
     staleTime: 5 * 60_000,
   });
 
