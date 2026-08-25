@@ -234,7 +234,13 @@ async function settleBets(userId?: string) {
     const [home, away] = [ev.home, ev.away];
     const result = gradeSelection(s as unknown as SelRow, ev, home, away);
     if (result === "abierta") continue;
-    const update: Record<string, unknown> = {
+    const update: {
+      result: Grade;
+      score_summary: string;
+      pick?: string;
+      point?: number | null;
+      odds?: number;
+    } = {
       result,
       score_summary: `${ev.homeScore ?? 0}:${ev.awayScore ?? 0}`,
     };
@@ -244,16 +250,16 @@ async function settleBets(userId?: string) {
       const baseKey = s.market_key.replace(/^vip-/, "");
       const actual = actualOutcome(baseKey, ev, s.point);
       if (actual) {
-        update.pick = outcomeLabel(baseKey, { name: actual.pick, price: 0, point: actual.point ?? undefined } as Outcome, {
-          home,
-          away,
-        });
+        const out: Outcome = { name: actual.pick, price: 0 };
+        if (actual.point !== null) out.point = actual.point;
+        update.pick = outcomeLabel(baseKey, out, { home, away });
         update.point = actual.point;
         const odds = realOdds(baseKey, ev, actual);
         if (odds) update.odds = odds;
       }
     }
     await supabaseAdmin.from("bet_selections").update(update).eq("id", s.id);
+
     graded += 1;
   }
 
