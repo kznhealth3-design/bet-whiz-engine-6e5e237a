@@ -7,6 +7,8 @@ import { money } from "@/lib/sports";
 import { compactScore } from "@/lib/score";
 import { isVipMarket } from "@/lib/markets";
 import { useEventStates } from "@/lib/use-event-states";
+import { LegBadge } from "@/components/vip/bet-ticket";
+
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
