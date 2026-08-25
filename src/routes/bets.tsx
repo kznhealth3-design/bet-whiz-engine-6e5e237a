@@ -55,7 +55,7 @@ function BetsPage() {
       settling.current = true;
       try {
         const r = await settleMyBets();
-        if (r.graded > 0 || r.settled > 0) {
+        if (r.graded > 0 || r.settled > 0 || (r.backfill?.rewritten ?? 0) > 0) {
           refresh();
           await refetch();
         }
