@@ -48,16 +48,24 @@ async function pulse({ request }: { request: Request }) {
     }
   }
 
-  const { settleAllOpenBets } = await import("@/lib/settle.server");
+  const { settleAllOpenBets, backfillSettledVipBets } = await import("@/lib/settle.server");
   const settlement = await settleAllOpenBets();
+  let backfill: unknown = null;
+  try {
+    backfill = await backfillSettledVipBets();
+  } catch {
+    backfill = "error";
+  }
 
   return Response.json({
     ok: true,
     events: ids.length,
     states,
     settlement,
+    backfill,
     at: new Date().toISOString(),
   });
+
 }
 
 export const Route = createFileRoute("/api/public/live-pulse")({
