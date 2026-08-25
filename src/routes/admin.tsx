@@ -1159,13 +1159,6 @@ function KycInbox() {
               </button>
             </div>
           )}
-          <button
-            disabled={busy === r.id}
-            onClick={() => remove(r.id)}
-            className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-border py-2 text-xs font-bold text-muted-foreground disabled:opacity-60"
-          >
-            <Trash2 className="size-4" /> ELIMINAR SOLICITUD
-          </button>
         </div>
       ))}
     </div>
