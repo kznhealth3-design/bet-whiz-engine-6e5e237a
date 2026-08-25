@@ -309,7 +309,7 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
 
   let selQuery = supabaseAdmin
     .from("bet_selections")
-    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, result")
+    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, result, bets!inner(user_id)")
     .neq("result", "abierta")
     .limit(limit * 5);
   if (userId) selQuery = selQuery.eq("bets.user_id", userId);
