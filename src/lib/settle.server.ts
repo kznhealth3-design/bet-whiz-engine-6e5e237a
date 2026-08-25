@@ -232,15 +232,48 @@ async function settleBets(userId?: string) {
     const [home, away] = [ev.home, ev.away];
     const result = gradeSelection(s as unknown as SelRow, ev, home, away);
     if (result === "abierta") continue;
-    await supabaseAdmin
-      .from("bet_selections")
-      .update({
-        result,
-        score_summary: `${ev.homeScore ?? 0}:${ev.awayScore ?? 0}`,
-      })
-      .eq("id", s.id);
+    const update: Record<string, unknown> = {
+      result,
+      score_summary: `${ev.homeScore ?? 0}:${ev.awayScore ?? 0}`,
+    };
+    // Selección VIP: el pronóstico se reescribe al resultado real del mercado
+    // elegido por el admin, con la cuota real de ese resultado.
+    if (isVipSelection(s as unknown as SelRow)) {
+      const baseKey = s.market_key.replace(/^vip-/, "");
+      const actual = actualOutcome(baseKey, ev, s.point);
+      if (actual) {
+        update.pick = outcomeLabel(baseKey, { name: actual.pick, price: 0, point: actual.point ?? undefined } as Outcome, {
+          home,
+          away,
+        });
+        update.point = actual.point;
+        const odds = realOdds(baseKey, ev, actual);
+        if (odds) update.odds = odds;
+      }
+    }
+    await supabaseAdmin.from("bet_selections").update(update).eq("id", s.id);
     graded += 1;
   }
+
+  // Recalcula la cuota total y la ganancia potencial de los boletos afectados
+  for (const id of betIds) {
+    const { data: legs } = await supabaseAdmin
+      .from("bet_selections")
+      .select("odds, result")
+      .eq("bet_id", id);
+    if (!legs || legs.length === 0) continue;
+    const totalOdds = legs.reduce((acc, l) => acc * (l.result === "anulada" ? 1 : Number(l.odds)), 1);
+    const { data: bet } = await supabaseAdmin.from("bets").select("stake").eq("id", id).maybeSingle();
+    if (!bet) continue;
+    await supabaseAdmin
+      .from("bets")
+      .update({
+        total_odds: Number(totalOdds.toFixed(2)),
+        potential: Number((Number(bet.stake) * totalOdds).toFixed(2)),
+      })
+      .eq("id", id);
+  }
+
 
   let settled = 0;
   for (const id of betIds) {
