@@ -37,8 +37,9 @@ function BetsPage() {
     refetchInterval: 60_000,
   });
 
-  // Liquidación automática: al entrar y cada 2 min mientras haya boletos cuyo
-  // partido ya empezó, pedimos al servidor que consulte el resultado real.
+  // Al entrar siempre ejecutamos la corrección histórica VIP, incluso cuando
+  // ya no quedan apuestas abiertas. Después seguimos consultando cada 2 min
+  // únicamente mientras haya partidos pendientes que ya comenzaron.
   const settling = useRef(false);
   const openStarted = bets.some(
     (b) =>
@@ -49,7 +50,7 @@ function BetsPage() {
       ),
   );
   useEffect(() => {
-    if (!user || !openStarted) return;
+    if (!user) return;
     const run = async () => {
       if (settling.current) return;
       settling.current = true;
@@ -66,8 +67,9 @@ function BetsPage() {
       }
     };
     void run();
-    const t = setInterval(() => void run(), 120_000);
-    return () => clearInterval(t);
+    if (!openStarted) return;
+    const timer = setInterval(() => void run(), 120_000);
+    return () => clearInterval(timer);
   }, [user, openStarted, refetch, refresh]);
 
   if (!user)
