@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Minus, Plus, Printer, Share2, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Minus, Plus, Printer, Share2, CheckCircle2, XCircle, Clock, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { money } from "@/lib/sports";
 import { compactScore } from "@/lib/score";
@@ -85,6 +85,37 @@ function hasKickedOff(selections: Selection[]) {
   return selections.some((s) => s.commence_time && new Date(s.commence_time).getTime() <= now);
 }
 
+/** Filled circular badge: green check for won legs, red cross for lost legs. */
+export function LegBadge({ result, className }: { result: string; className?: string }) {
+  if (result === "ganada" || result === "cashout") {
+    return (
+      <span
+        className={cn(
+          "inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-success",
+          className,
+        )}
+      >
+        <Check className="size-3.5 stroke-[3] text-success-foreground" />
+      </span>
+    );
+  }
+  if (result === "perdida") {
+    return (
+      <span
+        className={cn(
+          "inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-live",
+          className,
+        )}
+      >
+        <X className="size-3.5 stroke-[3] text-white" />
+      </span>
+    );
+  }
+  const Icon = STATUS_UI[result]?.Icon ?? Clock;
+  return <Icon className={cn("size-4 text-muted-foreground", className)} />;
+}
+
+
 export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const states = useEventStates(
@@ -132,8 +163,9 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
                   <div className="flex items-start justify-between gap-3">
                     <p className={cn("flex items-center gap-1.5 font-semibold", leg.text)}>
                       {masked ? s.market : `${s.pick}${s.point !== null ? ` ${s.point}` : ""}`}
-                      <leg.Icon className={cn("size-4", leg.text)} />
+                      <LegBadge result={s.result} />
                     </p>
+
                     <span className="text-base font-bold">
                       {masked ? "—" : Number(s.odds).toFixed(2)}
                     </span>
