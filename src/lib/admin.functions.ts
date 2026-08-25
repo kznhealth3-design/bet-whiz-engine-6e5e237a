@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertAdmin, expirePending, listAdminProfiles } from "./admin.server";
+import { assertAdmin, expirePending, listAdminProfiles, withUserInfo } from "./admin.server";
 
 export const amIAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -56,7 +56,7 @@ export const adminListDeposits = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return withUserInfo(data ?? []);
   });
 
 export const adminDecideDeposit = createServerFn({ method: "POST" })
@@ -239,7 +239,7 @@ export const adminListWithdrawals = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return withUserInfo(data ?? []);
   });
 
 export const adminDecideWithdrawal = createServerFn({ method: "POST" })
@@ -404,7 +404,7 @@ export const adminListKyc = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return withUserInfo(data ?? []);
   });
 
 export const adminDecideKyc = createServerFn({ method: "POST" })
