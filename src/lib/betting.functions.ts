@@ -244,7 +244,11 @@ export const getMyWithdrawals = createServerFn({ method: "GET" })
     return data ?? [];
   });
 
-/** Pronósticos VIP publicados por el equipo; solo visibles para cuentas en mantenimiento. */
+/**
+ * Pronósticos VIP publicados por el equipo. Todos los usuarios registrados los
+ * ven y pueden agregarlos al boleto; la membresía activa y la regla de "una
+ * sola apuesta por pronóstico" se validan al apostar (place_bet).
+ */
 export const getVipPicks = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -254,25 +258,5 @@ export const getVipPicks = createServerFn({ method: "GET" })
       .eq("active", true)
       .order("created_at", { ascending: false })
       .limit(30);
-    const picks = data ?? [];
-    if (picks.length === 0) return [];
-
-    // Cada pronóstico VIP se puede apostar una sola vez: si el usuario ya lo
-    // jugó, el grupo completo desaparece de su panel.
-    const { data: bets } = await context.supabase.from("bets").select("id");
-    const betIds = (bets ?? []).map((b) => b.id);
-    const used = new Set<string>();
-    if (betIds.length > 0) {
-      const { data: sels } = await context.supabase
-        .from("bet_selections")
-        .select("event_id, market_key")
-        .in("bet_id", betIds);
-      for (const s of sels ?? []) used.add(`${s.event_id}|${s.market_key}`);
-    }
-    const playedGroups = new Set(
-      picks
-        .filter((p) => used.has(`${p.event_id ?? p.id}|${p.market_key}`))
-        .map((p) => p.group_id ?? p.id),
-    );
-    return picks.filter((p) => !playedGroups.has(p.group_id ?? p.id));
+    return data ?? [];
   });
