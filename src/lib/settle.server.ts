@@ -266,9 +266,7 @@ async function settleBets(userId?: string) {
       const baseKey = s.market_key.replace(/^vip-/, "");
       const actual = actualOutcome(baseKey, ev, s.point);
       if (actual) {
-        const out: Outcome = { name: actual.pick, price: 0 };
-        if (actual.point !== null) out.point = actual.point;
-        update.pick = outcomeLabel(baseKey, out, { home, away });
+        update.pick = vipOutcomeLabel(baseKey, actual, ev);
         update.point = actual.point;
         const odds = realOdds(baseKey, ev, actual);
         if (odds) update.odds = odds;
@@ -347,9 +345,7 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
     const baseKey = s.market_key.replace(/^vip-/, "");
     const actual = actualOutcome(baseKey, ev, s.point);
     if (!actual) continue;
-    const out: Outcome = { name: actual.pick, price: 0 };
-    if (actual.point !== null) out.point = actual.point;
-    const label = outcomeLabel(baseKey, out, { home: ev.home, away: ev.away });
+    const label = vipOutcomeLabel(baseKey, actual, ev);
     const odds = realOdds(baseKey, ev, actual);
     const update: {
       result: Grade;
