@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 import { getMyBets, settleMyBets } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
 import { BetTicket, type TicketBet } from "@/components/vip/bet-ticket";

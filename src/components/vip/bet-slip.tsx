@@ -11,6 +11,13 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 const QUICK = [50, 100, 250, 500];
 
+/** El partido ya comenzó (y lleva menos de ~3 horas): se muestra EN VIVO. */
+const isLive = (v?: string | null) => {
+  if (!v) return false;
+  const elapsed = Date.now() - new Date(v).getTime();
+  return elapsed >= 0 && elapsed < 3 * 3600_000;
+};
+
 export function BetSlip() {
   const {
     slip,
@@ -25,6 +32,7 @@ export function BetSlip() {
     bonus,
     user,
     authReady,
+    membershipActive,
   } = useApp();
   const [stakeStr, setStakeStr] = useState("100");
   const [singleStakes, setSingleStakes] = useState<Record<string, string>>({});
@@ -45,6 +53,13 @@ export function BetSlip() {
     if (!user) {
       setSlipOpen(false);
       void navigate({ to: "/auth", search: { redirect: "/bets" } });
+      return;
+    }
+    if (hasHidden && !membershipActive) {
+      toast.error("Membresía no activada", {
+        description: "Debes tener una membresía activa para poder apostar los pronósticos VIP.",
+        action: { label: "Activar", onClick: () => void navigate({ to: "/membership" }) },
+      });
       return;
     }
     if (asSingles) {
@@ -127,7 +142,14 @@ export function BetSlip() {
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs text-muted-foreground">{s.league}</p>
-                    <p className="truncate text-sm font-semibold">{s.match}</p>
+                    <p className="flex items-center gap-1.5 text-sm font-semibold">
+                      <span className="truncate">{s.match}</span>
+                      {isLive(s.commenceTime) && (
+                        <span className="shrink-0 rounded bg-destructive px-1.5 py-0.5 text-[9px] font-bold uppercase text-destructive-foreground">
+                          En vivo
+                        </span>
+                      )}
+                    </p>
                     {s.hidden ? (
                       <p className="flex items-center gap-1 text-xs text-gold">
                         <Lock className="size-3" /> {s.market}
@@ -254,8 +276,7 @@ export function BetSlip() {
               </div>
               {hasHidden && (
                 <p className="rounded-md border border-gold/40 bg-gold/10 px-2 py-1.5 text-[11px] text-gold">
-                  Los pronósticos VIP requieren membresía activa y se pagan con tu saldo real (el
-                  bono no aplica).
+                  Debes tener una membresía activa para poder apostar los pronósticos VIP.
                 </p>
               )}
               {minStake > 0 && (
