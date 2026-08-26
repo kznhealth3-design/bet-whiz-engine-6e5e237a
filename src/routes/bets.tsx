@@ -27,7 +27,6 @@ const TABS = ["abiertas", "ganadas", "liquidadas", "todas"] as const;
 function BetsPage() {
   const { user, refresh } = useApp();
   const [tab, setTab] = useState<(typeof TABS)[number]>("abiertas");
-  const [busy, setBusy] = useState(false);
   const { data: bets = [], refetch } = useQuery({
     queryKey: ["bets", user?.id],
     enabled: !!user,
@@ -91,34 +90,9 @@ function BetsPage() {
     return b.status !== "abierta";
   });
 
-  async function settle() {
-    setBusy(true);
-    try {
-      const r = await settleMyBets();
-      refresh();
-      await refetch();
-      toast.success(
-        r.settled > 0 || (r.backfill?.rewritten ?? 0) > 0
-          ? `${r.settled} boleto(s) liquidados · ${r.backfill?.rewritten ?? 0} VIP corregidas`
-          : "Sin resultados finales todavía",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <div className="px-3 pb-4 pt-3">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-lg font-bold">MIS APUESTAS</h1>
-        <button
-          onClick={settle}
-          disabled={busy}
-          className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-[11px] font-semibold"
-        >
-          <RefreshCw className={cn("size-3.5", busy && "animate-spin")} /> Actualizar resultados
-        </button>
-      </div>
+      <h1 className="font-display text-lg font-bold">MIS APUESTAS</h1>
       <div className="mt-3 grid grid-cols-4 gap-1.5">
         {TABS.map((t) => (
           <button
