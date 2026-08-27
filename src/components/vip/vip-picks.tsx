@@ -24,6 +24,9 @@ const isLive = (v?: string | null) => {
   return elapsed >= 0 && elapsed < 3 * 3600_000;
 };
 
+/** El partido ya comenzó: el pronóstico se cierra y no se puede apostar. */
+const hasStarted = (v?: string | null) => Boolean(v && new Date(v).getTime() <= Date.now());
+
 type Pick = Awaited<ReturnType<typeof getVipPicks>>[number];
 
 /** Pronósticos publicados por el equipo VIP; visibles para todos los usuarios. */
@@ -64,6 +67,7 @@ export function VipPicks() {
           const minUsd = Number(head.min_stake_usd);
           const ids = legs.map((l) => `vip-${l.id}`);
           const picked = ids.every((id) => isPicked(id));
+          const closed = legs.some((p) => hasStarted(p.commence_time));
           return (
             <div key={groupId} className="surface-card rounded-xl border border-gold/40 p-3">
               <div className="flex items-center justify-between gap-2">
@@ -104,6 +108,7 @@ export function VipPicks() {
                   </p>
                 </div>
                 <button
+                  disabled={closed}
                   onClick={() =>
                     legs.forEach((p) =>
                       toggle({
@@ -125,12 +130,20 @@ export function VipPicks() {
                   }
                   className={cn(
                     "flex items-center gap-1 rounded-lg px-3 py-2 font-display text-xs font-bold",
-                    picked
-                      ? "border border-gold text-gold"
-                      : "gold-gradient text-primary-foreground",
+                    closed
+                      ? "border border-border text-muted-foreground opacity-60"
+                      : picked
+                        ? "border border-gold text-gold"
+                        : "gold-gradient text-primary-foreground",
                   )}
                 >
-                  <Plus className="size-3.5" /> {picked ? "EN EL BOLETO" : "AGREGAR AL BOLETO"}
+                  {closed ? (
+                    "CERRADO"
+                  ) : (
+                    <>
+                      <Plus className="size-3.5" /> {picked ? "EN EL BOLETO" : "AGREGAR AL BOLETO"}
+                    </>
+                  )}
                 </button>
               </div>
             </div>
