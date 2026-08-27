@@ -18,6 +18,9 @@ const isLive = (v?: string | null) => {
   return elapsed >= 0 && elapsed < 3 * 3600_000;
 };
 
+/** El partido ya comenzó: un pronóstico VIP con este estado ya no se puede apostar. */
+const hasStarted = (v?: string | null) => Boolean(v && new Date(v).getTime() <= Date.now());
+
 export function BetSlip() {
   const {
     slip,
@@ -170,6 +173,18 @@ export function BetSlip() {
                     <X className="size-4 text-muted-foreground" />
                   </button>
                 </div>
+
+                {s.hidden && hasStarted(s.commenceTime) && (
+                  <button
+                    onClick={() => remove(s.id)}
+                    className="mt-2 flex w-full items-center justify-between rounded-md border border-destructive/50 bg-destructive/10 px-3 py-1.5 text-left"
+                  >
+                    <span className="text-[11px] font-medium text-destructive">
+                      Este pronóstico VIP ya comenzó y no se puede apostar.
+                    </span>
+                    <span className="text-[11px] font-bold text-destructive">QUITAR</span>
+                  </button>
+                )}
 
                 {asSingles && (
                   <div className="mt-2 flex items-center gap-2 rounded-md border border-border bg-elevated px-3 py-1.5">
