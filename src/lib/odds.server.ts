@@ -480,6 +480,122 @@ function regulationScore(c: EspnCompetitor | undefined, sport: string, league: s
   return values.reduce<number>((sum, value) => sum + (value ?? 0), 0);
 }
 
+/** Fracción del partido que todavía queda por jugarse (0.03 – 1). */
+function remainingFraction(sport: string, clock: string | null, period: number | null): number {
+  const totals: Record<string, number> = {
+    soccer: 90,
+    basketball: 4,
+    football: 4,
+    hockey: 3,
+    baseball: 9,
+  };
+  if (sport === "soccer") {
+    const mins = clock ? Number(String(clock).replace(/[^\d.]/g, "")) : NaN;
+    const played = Number.isFinite(mins) ? mins : (period ?? 1) === 1 ? 20 : 65;
+    return Math.min(1, Math.max(0.03, 1 - played / (totals["soccer"] ?? 90)));
+  }
+  const per = totals[sport] ?? 4;
+  const done = Math.max(0, (period ?? 1) - 1);
+  return Math.min(1, Math.max(0.05, 1 - done / per));
+}
+
+/**
+ * Recalcula las cuotas de un partido en juego a partir del marcador actual y
+ * del tiempo restante, para que el usuario vea precios vivos y no los previos.
+ */
+function liveMarkets(
+  base: Partial<Record<MarketKey, Outcome[]>>,
+  sport: string,
+  home: string,
+  away: string,
+  hs: number,
+  as: number,
+  frac: number,
+): Partial<Record<MarketKey, Outcome[]>> {
+  const h2h = base.h2h ?? [];
+  const hOdds = h2h.find((o) => o.name === home)?.price ?? null;
+  const aOdds = h2h.find((o) => o.name === away)?.price ?? null;
+  const dOdds = h2h.find((o) => o.name === "Draw")?.price ?? null;
+  const line = base.totals?.[0]?.point ?? (sport === "soccer" ? 2.6 : null);
+  if (!hOdds || !aOdds || line === null || line <= 0) return base;
+
+  const inv = 1 / hOdds + 1 / aOdds + (dOdds ? 1 / dOdds : 0);
+  const ph = 1 / hOdds / inv;
+  const pa = 1 / aOdds / inv;
+  const share = Math.min(0.72, Math.max(0.28, 0.5 + 0.45 * (ph - pa)));
+  const lh = Math.max(0.02, line * share * frac);
+  const la = Math.max(0.02, line * (1 - share) * frac);
+
+  const MAXG = sport === "soccer" ? 8 : Math.min(60, Math.ceil(line));
+  const hp = Array.from({ length: MAXG + 1 }, (_, k) => poisson(lh, k));
+  const ap = Array.from({ length: MAXG + 1 }, (_, k) => poisson(la, k));
+  const joint: Array<{ h: number; a: number; p: number }> = [];
+  for (let i = 0; i <= MAXG; i++)
+    for (let j = 0; j <= MAXG; j++) joint.push({ h: hs + i, a: as + j, p: hp[i]! * ap[j]! });
+  const sum = (f: (h: number, a: number) => boolean) =>
+    joint.reduce((acc, c) => acc + (f(c.h, c.a) ? c.p : 0), 0);
+  const out = (name: string, p: number, point?: number): Outcome | null => {
+    const price = priceOf(p);
+    if (!price) return null;
+    return point === undefined ? { name, price } : { name, price, point };
+  };
+
+  const markets: Partial<Record<MarketKey, Outcome[]>> = { ...base };
+  const pHome = sum((h, a) => h > a);
+  const pAway = sum((h, a) => a > h);
+  const pDraw = sum((h, a) => h === a);
+  const newH2h = [
+    out(home, pHome),
+    dOdds ? out("Draw", pDraw) : null,
+    out(away, pAway),
+  ].filter((o): o is Outcome => o !== null);
+  if (newH2h.length >= 2) markets.h2h = newH2h;
+
+  if (dOdds) {
+    const dc = [
+      out("1X", pHome + pDraw),
+      out("12", pHome + pAway),
+      out("X2", pDraw + pAway),
+    ].filter((o): o is Outcome => o !== null);
+    if (dc.length === 3) markets.double_chance = dc;
+    const dnb = [out(home, pHome / (pHome + pAway)), out(away, pAway / (pHome + pAway))].filter(
+      (o): o is Outcome => o !== null,
+    );
+    if (dnb.length === 2) markets.draw_no_bet = dnb;
+  }
+
+  if (base.totals?.[0]?.point !== undefined && base.totals[0].point !== null) {
+    const pt = base.totals[0].point;
+    const over = sum((h, a) => h + a > pt);
+    const o = out("Over", over, pt);
+    const u = out("Under", 1 - over, pt);
+    if (o && u) markets.totals = [o, u];
+  }
+
+  if (sport === "soccer") {
+    const btts = [
+      out("Yes", sum((h, a) => h > 0 && a > 0)),
+      out("No", sum((h, a) => h === 0 || a === 0)),
+    ].filter((o): o is Outcome => o !== null);
+    if (btts.length === 2) markets.btts = btts;
+
+    const cs = joint
+      .filter((c) => c.h <= 6 && c.a <= 6)
+      .sort((x, y) => y.p - x.p)
+      .slice(0, 12)
+      .map((c) => out(`${c.h}-${c.a}`, c.p))
+      .filter((o): o is Outcome => o !== null);
+    if (cs.length >= 2) markets.correct_score = cs;
+
+    const oe = [
+      out("Odd", sum((h, a) => (h + a) % 2 === 1)),
+      out("Even", sum((h, a) => (h + a) % 2 === 0)),
+    ].filter((o): o is Outcome => o !== null);
+    if (oe.length === 2) markets.odd_even = oe;
+  }
+  return markets;
+}
+
 function toEvent(raw: EspnEvent, sport: string, league: string, leagueName: string): ScoreEvent | null {
   const comp = raw.competitions?.[0];
   const id = raw.id;
@@ -492,6 +608,22 @@ function toEvent(raw: EspnEvent, sport: string, league: string, leagueName: stri
   if (!home || !away) return null;
   const state = comp.status?.type?.state ?? "pre";
   const completed = Boolean(comp.status?.type?.completed) || state === "post";
+  const live = state === "in";
+  const clock = comp.status?.displayClock ?? null;
+  let markets = marketsFrom(comp.odds?.[0], home, away, sport);
+  const liveHome = score(homeC);
+  const liveAway = score(awayC);
+  if (live && liveHome !== null && liveAway !== null) {
+    markets = liveMarkets(
+      markets,
+      sport,
+      home,
+      away,
+      liveHome,
+      liveAway,
+      remainingFraction(sport, clock, comp.status?.period ?? null),
+    );
+  }
   return {
     id: `${sport}:${league}:${id}`,
     sportKey: `${sport}:${league}`,
@@ -501,14 +633,15 @@ function toEvent(raw: EspnEvent, sport: string, league: string, leagueName: stri
     away,
     commenceTime: comp.date ?? raw.date ?? new Date().toISOString(),
     completed,
-    live: state === "in",
+    live,
     homeScore: regulationScore(homeC, sport, league),
     awayScore: regulationScore(awayC, sport, league),
-    clock: comp.status?.displayClock ?? null,
+    clock,
     statusDetail: comp.status?.type?.shortDetail ?? comp.status?.type?.detail ?? null,
-    markets: marketsFrom(comp.odds?.[0], home, away, sport),
+    markets,
   };
 }
+
 
 function ymd(offsetDays = 0) {
   return new Date(Date.now() + offsetDays * 864e5).toISOString().slice(0, 10).replace(/-/g, "");
