@@ -723,11 +723,25 @@ async function sportFixtures(sport: string, leagues?: string[]): Promise<ScoreEv
   const list = leagues ?? PROVIDER_LEAGUES[sport] ?? [];
   const base = await pool(list, (l) => leagueEvents(sport, l));
   const map = new Map(base.map((e) => [e.id, e]));
-  // Refresh in-play games of the leagues that currently have one.
-  const liveLeagues = [...new Set(base.filter((e) => e.live).map((e) => e.leagueId))];
+  // Refresh leagues that have an in-play game, or one that kicked off recently
+  // (the cached fixture list may not know it started yet).
+  const now = Date.now();
+  const liveLeagues = [
+    ...new Set(
+      base
+        .filter((e) => {
+          if (e.completed) return false;
+          if (e.live) return true;
+          const t = +new Date(e.commenceTime);
+          return t <= now && now - t < 4 * 3600_000;
+        })
+        .map((e) => e.leagueId),
+    ),
+  ];
   if (liveLeagues.length > 0) {
     for (const e of await pool(liveLeagues, (l) => leagueLive(sport, l))) map.set(e.id, e);
   }
+
   return [...map.values()];
 }
 
