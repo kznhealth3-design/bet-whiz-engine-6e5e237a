@@ -26,6 +26,7 @@ export function OddsButton({
       const timer = window.setTimeout(() => setMovement(null), 4500);
       return () => window.clearTimeout(timer);
     }
+    return undefined;
   }, [active, refreshSelection, selection]);
 
   return (

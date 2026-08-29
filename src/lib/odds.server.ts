@@ -772,7 +772,7 @@ async function sportFixtures(sport: string, leagues?: string[]): Promise<ScoreEv
             e.awayScore,
             remainingFraction(sport, e.clock, null),
           )
-        : e.markets;
+        : (e.markets ?? baseMarkets);
       map.set(e.id, { ...e, markets });
     }
   }
@@ -903,7 +903,7 @@ export async function fetchEventDetail(eventId: string): Promise<ScoreEvent | nu
             remainingFraction(sport, current.clock, null),
           )
         : Object.keys(current.markets ?? {}).length > 0
-          ? current.markets
+          ? (current.markets ?? baseMarkets)
           : baseMarkets;
       return { ...current, markets };
     }
