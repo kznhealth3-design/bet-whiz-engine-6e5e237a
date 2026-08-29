@@ -40,7 +40,7 @@ export type NormalizedEvent = {
 const BASE = "https://site.api.espn.com/apis/site/v2/sports";
 
 const TTL = 10 * 60_000;
-const LIVE_TTL = 25_000;
+const LIVE_TTL = 12_000;
 const cache = new Map<string, { at: number; data: unknown }>();
 
 let apiState: { ok: boolean; message: string; remaining: number | null } = {
@@ -490,13 +490,30 @@ function remainingFraction(sport: string, clock: string | null, period: number |
     baseball: 9,
   };
   if (sport === "soccer") {
-    const mins = clock ? Number(String(clock).replace(/[^\d.]/g, "")) : NaN;
+    // ESPN usually sends 34:20 or 34'. Reading 34:20 as 3420 pinned every
+    // live price to the end-of-game minimum and made the odds look frozen.
+    const clockMatch = String(clock ?? "").match(/(\d+)(?::(\d+))?/);
+    const mins = clockMatch
+      ? Number(clockMatch[1]) + Number(clockMatch[2] ?? 0) / 60
+      : NaN;
     const played = Number.isFinite(mins) ? mins : (period ?? 1) === 1 ? 20 : 65;
     return Math.min(1, Math.max(0.03, 1 - played / (totals["soccer"] ?? 90)));
   }
   const per = totals[sport] ?? 4;
   const done = Math.max(0, (period ?? 1) - 1);
-  return Math.min(1, Math.max(0.05, 1 - done / per));
+  const clockMatch = String(clock ?? "").match(/(\d+)(?::(\d+))?/);
+  const secondsLeft = clockMatch
+    ? Number(clockMatch[1]) * 60 + Number(clockMatch[2] ?? 0)
+    : null;
+  const periodSeconds: Record<string, number> = {
+    basketball: 12 * 60,
+    football: 15 * 60,
+    hockey: 20 * 60,
+  };
+  const thisPeriod = secondsLeft === null || !periodSeconds[sport]
+    ? 1
+    : Math.min(1, Math.max(0, secondsLeft / periodSeconds[sport]));
+  return Math.min(1, Math.max(0.05, (per - done - 1 + thisPeriod) / per));
 }
 
 /**
@@ -739,7 +756,25 @@ async function sportFixtures(sport: string, leagues?: string[]): Promise<ScoreEv
     ),
   ];
   if (liveLeagues.length > 0) {
-    for (const e of await pool(liveLeagues, (l) => leagueLive(sport, l))) map.set(e.id, e);
+    for (const e of await pool(liveLeagues, (l) => leagueLive(sport, l))) {
+      const previous = map.get(e.id);
+      // Live scoreboard payloads often omit sportsbook odds. Keep the pre-game
+      // market as the probability baseline, then move it using the current
+      // score and exact clock on every live refresh.
+      const baseMarkets = previous?.markets ?? e.markets ?? {};
+      const markets = e.live && e.homeScore !== null && e.awayScore !== null
+        ? liveMarkets(
+            baseMarkets,
+            sport,
+            e.home,
+            e.away,
+            e.homeScore,
+            e.awayScore,
+            remainingFraction(sport, e.clock, null),
+          )
+        : (e.markets ?? baseMarkets);
+      map.set(e.id, { ...e, markets });
+    }
   }
 
   return [...map.values()];
@@ -849,13 +884,29 @@ export async function fetchEventResults(eventIds: string[], ttl = 30 * 60_000): 
  */
 export async function fetchEventDetail(eventId: string): Promise<ScoreEvent | null> {
   const [direct] = await fetchEventResults([eventId], 60_000);
-  if (direct && Object.keys(direct.markets ?? {}).length > 0) return direct;
   const [sport, league] = eventId.split(":");
   if (sport && league) {
     const list = await leagueEvents(sport, league);
-    const match = list.find((e) => e.id === eventId);
-    if (match && Object.keys(match.markets ?? {}).length > 0) return match;
-    if (!direct && match) return match;
+    const base = list.find((e) => e.id === eventId);
+    const liveList = direct?.live ? await leagueLive(sport, league) : [];
+    const current = liveList.find((e) => e.id === eventId) ?? direct ?? base;
+    if (current) {
+      const baseMarkets = base?.markets ?? current.markets ?? {};
+      const markets = current.live && current.homeScore !== null && current.awayScore !== null
+        ? liveMarkets(
+            baseMarkets,
+            sport,
+            current.home,
+            current.away,
+            current.homeScore,
+            current.awayScore,
+            remainingFraction(sport, current.clock, null),
+          )
+        : Object.keys(current.markets ?? {}).length > 0
+          ? (current.markets ?? baseMarkets)
+          : baseMarkets;
+      return { ...current, markets };
+    }
   }
   return direct ?? null;
 }

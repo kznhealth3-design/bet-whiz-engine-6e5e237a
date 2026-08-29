@@ -45,14 +45,17 @@ function LivePage() {
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["odds", keys],
     queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 500 } }),
-    staleTime: 25_000,
-    refetchInterval: 30_000,
+    staleTime: 8_000,
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: true,
   });
 
   const { data: scores = [] } = useQuery({
     queryKey: ["scores", keys],
     queryFn: () => getLiveScoresMulti({ data: { sportKeys: keys } }),
-    refetchInterval: 25_000,
+    staleTime: 8_000,
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: true,
   });
 
   const scoreMap = new Map(scores.map((s) => [s.id, s]));

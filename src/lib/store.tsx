@@ -51,6 +51,7 @@ type Ctx = {
   slipOpen: boolean;
   totalOdds: number;
   toggle: (s: Selection) => void;
+  refreshSelection: (s: Selection) => void;
   isPicked: (id: string) => boolean;
   clearSlip: () => void;
   remove: (id: string) => void;
@@ -156,6 +157,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     slipOpen,
     totalOdds,
     toggle,
+    refreshSelection: (s) => setSlip((current) => current.map((item) =>
+      item.id === s.id && item.odds !== s.odds ? { ...item, odds: s.odds } : item,
+    )),
     isPicked: (id) => slip.some((s) => s.id === id),
     clearSlip: () => {
       setSlip([]);
