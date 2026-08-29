@@ -33,7 +33,9 @@ function EventPage() {
   const { data: ev, isLoading } = useQuery({
     queryKey: ["event", id],
     queryFn: () => getEvent({ data: { eventId: id } }),
-    refetchInterval: 60_000,
+    staleTime: 8_000,
+    refetchInterval: (query) => query.state.data?.live ? 15_000 : 60_000,
+    refetchIntervalInBackground: true,
   });
 
   if (isLoading)
