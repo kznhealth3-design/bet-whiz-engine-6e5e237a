@@ -1,4 +1,4 @@
-import { fetchEventResults, type Outcome, type ScoreEvent } from "./odds.server";
+import { fetchEventMarkets, fetchEventResults, type Outcome, type ScoreEvent } from "./odds.server";
 import { outcomeLabel } from "./markets";
 
 
@@ -113,6 +113,27 @@ export function realOdds(
         (outcome.point === null || o.point === undefined || o.point === null || o.point === outcome.point),
     ) ?? outs.find((o) => norm(o.name) === norm(outcome.pick));
   return hit && Number.isFinite(hit.price) && hit.price > 1 ? hit.price : null;
+}
+
+
+/**
+ * Cuota real del mercado para el resultado ganador. Si el marcador del
+ * proveedor no trae cuotas, se consultan las del partido en su liga. Nunca se
+ * usa la cuota que publicó el admin.
+ */
+export async function resolveRealOdds(
+  baseKey: string,
+  ev: ScoreEvent,
+  outcome: { pick: string; point: number | null },
+): Promise<number | null> {
+  const direct = realOdds(baseKey, ev, outcome);
+  if (direct) return direct;
+  try {
+    const markets = await fetchEventMarkets(ev.id);
+    return realOdds(baseKey, { ...ev, markets }, outcome);
+  } catch {
+    return null;
+  }
 }
 
 
@@ -268,7 +289,7 @@ async function settleBets(userId?: string) {
       if (actual) {
         update.pick = vipOutcomeLabel(baseKey, actual, ev);
         update.point = actual.point;
-        const odds = realOdds(baseKey, ev, actual);
+        const odds = await resolveRealOdds(baseKey, ev, actual);
         if (odds) update.odds = odds;
       }
     }
@@ -346,7 +367,7 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
     const actual = actualOutcome(baseKey, ev, s.point);
     if (!actual) continue;
     const label = vipOutcomeLabel(baseKey, actual, ev);
-    const odds = realOdds(baseKey, ev, actual);
+    const odds = await resolveRealOdds(baseKey, ev, actual);
     const update: {
       result: Grade;
       pick: string;
