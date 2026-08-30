@@ -8,6 +8,13 @@
       "when": 1787963055462,
       "tag": "0000_vip_bets_allow_live_block_ended",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1788052058184,
+      "tag": "0001_vip_picks_reveal_result",
+      "breakpoints": true
     }
   ]
 }
