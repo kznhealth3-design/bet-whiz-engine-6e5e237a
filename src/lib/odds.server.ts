@@ -911,6 +911,25 @@ export async function fetchEventDetail(eventId: string): Promise<ScoreEvent | nu
   return direct ?? null;
 }
 
+/**
+ * Cuotas reales del mercado para un partido (aunque ya haya terminado).
+ * Se usa al liquidar los pronósticos VIP: la cuota que se muestra es la del
+ * mercado, no la que publicó el admin.
+ */
+export async function fetchEventMarkets(
+  eventId: string,
+): Promise<Partial<Record<MarketKey, Outcome[]>>> {
+  const [sport, league] = eventId.split(":");
+  if (!sport || !league) return {};
+  const list = await leagueEvents(sport, league);
+  const base = list.find((e) => e.id === eventId);
+  if (base?.markets && Object.keys(base.markets).length > 0) return base.markets;
+  const detail = await fetchEventDetail(eventId);
+  return detail?.markets ?? {};
+}
+
+
+
 /** Live (in-play) games only. */
 export async function fetchScores(sportKey: string) {
   const { sport, leagueId } = parseKey(sportKey);
