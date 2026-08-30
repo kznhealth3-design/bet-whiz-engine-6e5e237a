@@ -25,7 +25,8 @@ const isLive = (v?: string | null) => {
 };
 
 /** El partido ya comenzó: el pronóstico se cierra y no se puede apostar. */
-const hasStarted = (v?: string | null) => Boolean(v && new Date(v).getTime() <= Date.now());
+const hasEnded = (v?: string | null) =>
+  Boolean(v && Date.now() - new Date(v).getTime() >= 3.5 * 3600_000);
 
 type Pick = Awaited<ReturnType<typeof getVipPicks>>[number];
 
@@ -67,7 +68,7 @@ export function VipPicks() {
           const minUsd = Number(head.min_stake_usd);
           const ids = legs.map((l) => `vip-${l.id}`);
           const picked = ids.every((id) => isPicked(id));
-          const closed = legs.some((p) => hasStarted(p.commence_time));
+          const closed = legs.some((p) => hasEnded(p.commence_time));
           return (
             <div key={groupId} className="surface-card rounded-xl border border-gold/40 p-3">
               <div className="flex items-center justify-between gap-2">
@@ -138,7 +139,7 @@ export function VipPicks() {
                   )}
                 >
                   {closed ? (
-                    "CERRADO"
+                    "FINALIZADO"
                   ) : (
                     <>
                       <Plus className="size-3.5" /> {picked ? "EN EL BOLETO" : "AGREGAR AL BOLETO"}
