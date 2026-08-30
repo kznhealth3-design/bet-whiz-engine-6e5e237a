@@ -415,6 +415,12 @@ export type Database = {
           odds: number
           pick: string
           point: number | null
+          resolved_odds: number | null
+          resolved_pick: string | null
+          resolved_point: number | null
+          result: string | null
+          score_summary: string | null
+          settled_at: string | null
           sport_key: string
           updated_at: string
         }
@@ -435,6 +441,12 @@ export type Database = {
           odds?: number
           pick: string
           point?: number | null
+          resolved_odds?: number | null
+          resolved_pick?: string | null
+          resolved_point?: number | null
+          result?: string | null
+          score_summary?: string | null
+          settled_at?: string | null
           sport_key?: string
           updated_at?: string
         }
@@ -455,6 +467,12 @@ export type Database = {
           odds?: number
           pick?: string
           point?: number | null
+          resolved_odds?: number | null
+          resolved_pick?: string | null
+          resolved_point?: number | null
+          result?: string | null
+          score_summary?: string | null
+          settled_at?: string | null
           sport_key?: string
           updated_at?: string
         }

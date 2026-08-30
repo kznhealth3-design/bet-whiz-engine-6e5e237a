@@ -136,6 +136,36 @@ export async function resolveRealOdds(
   }
 }
 
+/**
+ * Revela el resultado en el pronóstico VIP publicado: al terminar el partido
+ * se guarda en `vip_picks` el resultado real, la cuota real del mercado y el
+ * marcador, igual que se muestra en Mis Apuestas. Idempotente.
+ */
+export async function revealVipPick(
+  ev: ScoreEvent,
+  baseKey: string,
+  actual: { pick: string; point: number | null },
+) {
+  if (!ev.completed || ev.homeScore === null || ev.awayScore === null) return;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const label = vipOutcomeLabel(baseKey, actual, ev);
+  const odds = await resolveRealOdds(baseKey, ev, actual);
+  const update: Record<string, unknown> = {
+    result: "ganada",
+    resolved_pick: label,
+    resolved_point: actual.point,
+    score_summary: `${ev.homeScore}:${ev.awayScore}`,
+    settled_at: new Date().toISOString(),
+  };
+  if (odds) update["resolved_odds"] = odds;
+  await supabaseAdmin
+    .from("vip_picks")
+    .update(update)
+    .eq("event_id", ev.id)
+    .eq("market_key", baseKey)
+    .is("settled_at", null);
+}
+
 
 export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: string): Grade {
   if (!ev.completed || ev.homeScore === null || ev.awayScore === null) return "abierta";
@@ -291,6 +321,7 @@ async function settleBets(userId?: string) {
         update.point = actual.point;
         const odds = await resolveRealOdds(baseKey, ev, actual);
         if (odds) update.odds = odds;
+        await revealVipPick(ev, baseKey, actual);
       }
     }
     await supabaseAdmin.from("bet_selections").update(update).eq("id", s.id);
