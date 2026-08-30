@@ -321,6 +321,7 @@ async function settleBets(userId?: string) {
         update.point = actual.point;
         const odds = await resolveRealOdds(baseKey, ev, actual);
         if (odds) update.odds = odds;
+        await revealVipPick(ev, baseKey, actual);
       }
     }
     await supabaseAdmin.from("bet_selections").update(update).eq("id", s.id);
