@@ -304,10 +304,10 @@ export const adminListPicks = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    // Los pronósticos ya jugados (partido terminado hace más de 4 h) se borran
-    // solos para que el panel solo muestre lo vigente.
-    const cutoff = new Date(Date.now() - 4 * 3600_000).toISOString();
-    await context.supabase.from("vip_picks").delete().lt("commence_time", cutoff);
+    // Los pronósticos jugados se conservan (con su resultado) durante 7 días
+    // para que sigan visibles en la app; después se eliminan.
+    const purge = new Date(Date.now() - 7 * 24 * 3600_000).toISOString();
+    await context.supabase.from("vip_picks").delete().lt("commence_time", purge);
     const { data, error } = await context.supabase
       .from("vip_picks")
       .select("*")
