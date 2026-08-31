@@ -67,9 +67,10 @@ const METHODS = ["Transferencia", "Cripto (USDT)"];
 type DepositRow = Awaited<ReturnType<typeof getMyDeposits>>[number];
 type WithdrawalRow = Awaited<ReturnType<typeof getMyWithdrawals>>[number];
 
-function WalletPage() {
+  const { mode: modeParam } = Route.useSearch();
   const { balance, bonus, bonusLocked, user, country, refresh } = useApp();
-  const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
+  const [mode, setMode] = useState<"deposit" | "withdraw">(modeParam);
+  useEffect(() => setMode(modeParam), [modeParam]);
   const [amountStr, setAmountStr] = useState("");
   const amount = parseAmount(amountStr);
   const [method, setMethod] = useState(METHODS[0]!);
