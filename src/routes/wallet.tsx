@@ -63,7 +63,6 @@ const METHODS = ["Transferencia", "Cripto (USDT)"];
 
 type DepositRow = Awaited<ReturnType<typeof getMyDeposits>>[number];
 type WithdrawalRow = Awaited<ReturnType<typeof getMyWithdrawals>>[number];
-type TxRow = Awaited<ReturnType<typeof getTransactions>>[number];
 
 function WalletPage() {
   const { balance, bonus, user, country, refresh } = useApp();
