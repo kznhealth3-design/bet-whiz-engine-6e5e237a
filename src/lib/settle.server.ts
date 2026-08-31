@@ -184,8 +184,7 @@ export async function revealVipPick(
     .from("vip_picks")
     .select("id, market_outcomes")
     .eq("event_id", ev.id)
-    .eq("market_key", baseKey)
-    .is("settled_at", null);
+    .eq("market_key", baseKey);
   for (const pick of picks ?? []) {
     const odds = await resolveRealOdds(baseKey, ev, actual, pick.market_outcomes);
     await supabaseAdmin
