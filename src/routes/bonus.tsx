@@ -4,7 +4,7 @@ import { Gift, Lock, ShieldCheck, Wallet } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { getTransactions } from "@/lib/betting.functions";
 import { money } from "@/lib/sports";
-import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
+import { useFx } from "@/lib/fx";
 
 export const Route = createFileRoute("/bonus")({
   ssr: false,
