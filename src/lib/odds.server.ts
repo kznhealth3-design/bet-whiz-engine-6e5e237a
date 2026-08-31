@@ -226,7 +226,8 @@ async function cached<T>(k: string, fn: () => Promise<T>, ttl = TTL): Promise<T>
   if (hit && Date.now() - hit.at < ttl) return hit.data as T;
 
   let stale: { at: number; data: unknown } | null = hit ?? null;
-  if (!stale) {
+  if (!stale && !dbChecked.has(k)) {
+    dbChecked.add(k);
     stale = await dbRead(k);
     if (stale && hasData(stale.data)) {
       cache.set(k, stale);
