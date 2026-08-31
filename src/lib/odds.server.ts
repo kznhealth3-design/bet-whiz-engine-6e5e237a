@@ -14,7 +14,13 @@ export type MarketKey =
   | "team_total_away"
   | "clean_sheet_home"
   | "clean_sheet_away"
-  | "winning_margin";
+  | "winning_margin"
+  | "result_btts"
+  | "dc_btts"
+  | "result_totals"
+  | "total_goals_band"
+  | "win_to_nil"
+  | "win_to_nil";
 
 export type NormalizedEvent = {
   id: string;
@@ -458,7 +464,57 @@ function derived(
     out(`${away} +2`, sum((h, a) => a - h >= 2)),
   ];
   push("winning_margin", margin);
+
+  // Resultado + ambos anotan
+  const btts = (h: number, a: number) => h > 0 && a > 0;
+  const res = (h: number, a: number) => (h > a ? "1" : a > h ? "2" : "X");
+  push("result_btts", [
+    out("1 & Yes", sum((h, a) => res(h, a) === "1" && btts(h, a))),
+    out("1 & No", sum((h, a) => res(h, a) === "1" && !btts(h, a))),
+    out("X & Yes", sum((h, a) => res(h, a) === "X" && btts(h, a))),
+    out("X & No", sum((h, a) => res(h, a) === "X" && !btts(h, a))),
+    out("2 & Yes", sum((h, a) => res(h, a) === "2" && btts(h, a))),
+    out("2 & No", sum((h, a) => res(h, a) === "2" && !btts(h, a))),
+  ]);
+
+  // Doble oportunidad + ambos anotan
+  const inDc = (code: string, h: number, a: number) => code.includes(res(h, a));
+  push("dc_btts", [
+    out("1X & Yes", sum((h, a) => inDc("1X", h, a) && btts(h, a))),
+    out("1X & No", sum((h, a) => inDc("1X", h, a) && !btts(h, a))),
+    out("12 & Yes", sum((h, a) => inDc("12", h, a) && btts(h, a))),
+    out("12 & No", sum((h, a) => inDc("12", h, a) && !btts(h, a))),
+    out("X2 & Yes", sum((h, a) => inDc("X2", h, a) && btts(h, a))),
+    out("X2 & No", sum((h, a) => inDc("X2", h, a) && !btts(h, a))),
+  ]);
+
+  // Resultado + más/menos 2.5
+  const RL = 2.5;
+  push("result_totals", [
+    out("1 & Over", sum((h, a) => res(h, a) === "1" && h + a > RL), RL),
+    out("1 & Under", sum((h, a) => res(h, a) === "1" && h + a < RL), RL),
+    out("X & Over", sum((h, a) => res(h, a) === "X" && h + a > RL), RL),
+    out("X & Under", sum((h, a) => res(h, a) === "X" && h + a < RL), RL),
+    out("2 & Over", sum((h, a) => res(h, a) === "2" && h + a > RL), RL),
+    out("2 & Under", sum((h, a) => res(h, a) === "2" && h + a < RL), RL),
+  ]);
+
+  // Rango de goles
+  push("total_goals_band", [
+    out("0-1", sum((h, a) => h + a <= 1)),
+    out("2-3", sum((h, a) => h + a >= 2 && h + a <= 3)),
+    out("4-6", sum((h, a) => h + a >= 4 && h + a <= 6)),
+    out("7+", sum((h, a) => h + a >= 7)),
+  ]);
+
+  // Gana sin recibir gol
+  push("win_to_nil", [
+    out(home, sum((h, a) => h > a && a === 0)),
+    out(away, sum((h, a) => a > h && h === 0)),
+  ]);
 }
+
+
 
 
 function teamName(c: EspnCompetitor | undefined) {
