@@ -32,7 +32,7 @@ import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as VipMaintenanceRouteImport } from './routes/vip-maintenance'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as EventIdRouteImport } from './routes/event.$id'
-import { Route as NotificationsIdRouteImport } from './routes/notifications.$id'
+import { Route as NotificationIdRouteImport } from './routes/notification.$id'
 import { Route as TicketIdRouteImport } from './routes/ticket.$id'
 import { Route as ApiPublicLivePulseRouteImport } from './routes/api/public/live-pulse'
 import { Route as ApiPublicWarmFeedRouteImport } from './routes/api/public/warm-feed'
@@ -152,10 +152,10 @@ const EventIdRoute = EventIdRouteImport.update({
   path: '/event/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NotificationsIdRoute = NotificationsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => NotificationsRoute,
+const NotificationIdRoute = NotificationIdRouteImport.update({
+  id: '/notification/$id',
+  path: '/notification/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const TicketIdRoute = TicketIdRouteImport.update({
   id: '/ticket/$id',
@@ -185,7 +185,7 @@ export interface FileRoutesByFullPath {
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
-  '/notifications': typeof NotificationsRouteWithChildren
+  '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
@@ -197,7 +197,7 @@ export interface FileRoutesByFullPath {
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/event/$id': typeof EventIdRoute
-  '/notifications/$id': typeof NotificationsIdRoute
+  '/notification/$id': typeof NotificationIdRoute
   '/ticket/$id': typeof TicketIdRoute
   '/api/public/live-pulse': typeof ApiPublicLivePulseRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
@@ -214,7 +214,7 @@ export interface FileRoutesByTo {
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
-  '/notifications': typeof NotificationsRouteWithChildren
+  '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
@@ -226,7 +226,7 @@ export interface FileRoutesByTo {
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/event/$id': typeof EventIdRoute
-  '/notifications/$id': typeof NotificationsIdRoute
+  '/notification/$id': typeof NotificationIdRoute
   '/ticket/$id': typeof TicketIdRoute
   '/api/public/live-pulse': typeof ApiPublicLivePulseRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
@@ -244,7 +244,7 @@ export interface FileRoutesById {
   '/insurance': typeof InsuranceRoute
   '/live': typeof LiveRoute
   '/membership': typeof MembershipRoute
-  '/notifications': typeof NotificationsRouteWithChildren
+  '/notifications': typeof NotificationsRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/promotions': typeof PromotionsRoute
@@ -256,7 +256,7 @@ export interface FileRoutesById {
   '/vip-maintenance': typeof VipMaintenanceRoute
   '/wallet': typeof WalletRoute
   '/event/$id': typeof EventIdRoute
-  '/notifications/$id': typeof NotificationsIdRoute
+  '/notification/$id': typeof NotificationIdRoute
   '/ticket/$id': typeof TicketIdRoute
   '/api/public/live-pulse': typeof ApiPublicLivePulseRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
@@ -287,7 +287,7 @@ export interface FileRouteTypes {
     | '/vip-maintenance'
     | '/wallet'
     | '/event/$id'
-    | '/notifications/$id'
+    | '/notification/$id'
     | '/ticket/$id'
     | '/api/public/live-pulse'
     | '/api/public/warm-feed'
@@ -316,7 +316,7 @@ export interface FileRouteTypes {
     | '/vip-maintenance'
     | '/wallet'
     | '/event/$id'
-    | '/notifications/$id'
+    | '/notification/$id'
     | '/ticket/$id'
     | '/api/public/live-pulse'
     | '/api/public/warm-feed'
@@ -345,7 +345,7 @@ export interface FileRouteTypes {
     | '/vip-maintenance'
     | '/wallet'
     | '/event/$id'
-    | '/notifications/$id'
+    | '/notification/$id'
     | '/ticket/$id'
     | '/api/public/live-pulse'
     | '/api/public/warm-feed'
@@ -363,7 +363,7 @@ export interface RootRouteChildren {
   InsuranceRoute: typeof InsuranceRoute
   LiveRoute: typeof LiveRoute
   MembershipRoute: typeof MembershipRoute
-  NotificationsRoute: typeof NotificationsRouteWithChildren
+  NotificationsRoute: typeof NotificationsRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   PromotionsRoute: typeof PromotionsRoute
@@ -375,6 +375,7 @@ export interface RootRouteChildren {
   VipMaintenanceRoute: typeof VipMaintenanceRoute
   WalletRoute: typeof WalletRoute
   EventIdRoute: typeof EventIdRoute
+  NotificationIdRoute: typeof NotificationIdRoute
   TicketIdRoute: typeof TicketIdRoute
   ApiPublicLivePulseRoute: typeof ApiPublicLivePulseRoute
   ApiPublicWarmFeedRoute: typeof ApiPublicWarmFeedRoute
@@ -543,12 +544,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/notifications/$id': {
-      id: '/notifications/$id'
-      path: '/$id'
-      fullPath: '/notifications/$id'
-      preLoaderRoute: typeof NotificationsIdRouteImport
-      parentRoute: typeof NotificationsRoute
+    '/notification/$id': {
+      id: '/notification/$id'
+      path: '/notification/$id'
+      fullPath: '/notification/$id'
+      preLoaderRoute: typeof NotificationIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/ticket/$id': {
       id: '/ticket/$id'
@@ -574,18 +575,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface NotificationsRouteChildren {
-  NotificationsIdRoute: typeof NotificationsIdRoute
-}
-
-const NotificationsRouteChildren: NotificationsRouteChildren = {
-  NotificationsIdRoute: NotificationsIdRoute,
-}
-
-const NotificationsRouteWithChildren = NotificationsRoute._addFileChildren(
-  NotificationsRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
@@ -598,7 +587,7 @@ const rootRouteChildren: RootRouteChildren = {
   InsuranceRoute: InsuranceRoute,
   LiveRoute: LiveRoute,
   MembershipRoute: MembershipRoute,
-  NotificationsRoute: NotificationsRouteWithChildren,
+  NotificationsRoute: NotificationsRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   PromotionsRoute: PromotionsRoute,
@@ -610,6 +599,7 @@ const rootRouteChildren: RootRouteChildren = {
   VipMaintenanceRoute: VipMaintenanceRoute,
   WalletRoute: WalletRoute,
   EventIdRoute: EventIdRoute,
+  NotificationIdRoute: NotificationIdRoute,
   TicketIdRoute: TicketIdRoute,
   ApiPublicLivePulseRoute: ApiPublicLivePulseRoute,
   ApiPublicWarmFeedRoute: ApiPublicWarmFeedRoute,

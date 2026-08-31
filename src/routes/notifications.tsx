@@ -95,7 +95,7 @@ function NotificationsPage() {
           {(data ?? []).map((n) => (
             <Link
               key={n.id}
-              to="/notifications/$id"
+              to="/notification/$id"
               params={{ id: n.id }}
               className={`flex gap-3 px-3 py-3 ${
                 n.read ? "opacity-70" : "border-l-2 border-l-gold bg-gold/5"
