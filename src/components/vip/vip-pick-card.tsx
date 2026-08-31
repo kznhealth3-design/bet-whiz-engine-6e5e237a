@@ -168,7 +168,7 @@ export function VipPickCard({ legs }: { legs: VipPickRow[] }) {
                         point?: number | null;
                       }>)
                     : undefined,
-                  commenceTime: p.commence_time,
+                  commenceTime: p.commence_time ?? null,
                   minStakeUsd: minUsd,
                   hidden: true,
                 }),
