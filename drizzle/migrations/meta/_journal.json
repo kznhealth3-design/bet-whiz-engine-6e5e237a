@@ -64,6 +64,13 @@
       "when": 1788156258509,
       "tag": "0008_harden_local_welcome_bonus_conversion",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1788196371909,
+      "tag": "0009_cron_use_www_domain",
+      "breakpoints": true
     }
   ]
 }
