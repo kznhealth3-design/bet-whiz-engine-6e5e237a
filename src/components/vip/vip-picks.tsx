@@ -132,6 +132,16 @@ export function VipPicks() {
               {head.note && (
                 <p className="mt-2 text-[11px] text-muted-foreground">{head.note}</p>
               )}
+              {settled ? (
+                <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    Resultado final
+                  </p>
+                  <p className="flex items-center gap-1 font-display text-sm font-bold text-success">
+                    <Check className="size-4 stroke-[3]" /> GANADO
+                  </p>
+                </div>
+              ) : (
               <div className="mt-2 flex items-center justify-between gap-2">
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
