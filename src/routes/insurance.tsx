@@ -38,11 +38,11 @@ export const Route = createFileRoute("/insurance")({
   component: InsurancePage,
 });
 
-const COVERAGE = [
+const COVERAGE = (maxRefund: string) => [
   {
     Icon: RefreshCcw,
     title: "Reembolso siempre que pierdas",
-    text: "Cada vez que pierdas un boleto te devolvemos el stake, con una cobertura de hasta $5.000.",
+    text: `Cada vez que pierdas un boleto te devolvemos el stake, con una cobertura de hasta ${maxRefund}.`,
   },
   {
     Icon: TrendingUp,
@@ -66,13 +66,16 @@ function InsurancePage() {
   const [busy, setBusy] = useState(false);
   const [noFunds, setNoFunds] = useState(false);
   const navigate = useNavigate();
+  const { toLocal } = useFx();
+  const price = toLocal(INSURANCE_PRICE);
+  const maxRefund = money(toLocal(INSURANCE_MAX_REFUND));
 
   const activate = async () => {
     if (!user) {
       void navigate({ to: "/auth", search: { redirect: "/insurance" } });
       return;
     }
-    if (balance < INSURANCE_PRICE) {
+    if (balance < price) {
       setNoFunds(true);
       return;
     }
@@ -108,14 +111,14 @@ function InsurancePage() {
                 SEGURO DE <span className="text-gold">APUESTAS</span>
               </h1>
               <p className="text-xs text-muted-foreground">
-                Te devolvemos el stake siempre que pierdas, hasta $5.000 al año.
+                Te devolvemos el stake siempre que pierdas, hasta {maxRefund} al año.
               </p>
             </div>
           </div>
 
           <div className="mt-4 flex items-end justify-between border-t border-border pt-4">
             <div>
-              <p className="font-display text-3xl font-bold text-gold">$250</p>
+              <p className="font-display text-3xl font-bold text-gold">{money(price)}</p>
               <p className="text-[11px] text-muted-foreground">pago único · 1 año de cobertura</p>
             </div>
             <span
@@ -138,7 +141,7 @@ function InsurancePage() {
 
       <h2 className="mt-5 px-3 font-display text-sm font-bold">QUÉ CUBRE</h2>
       <div className="mx-3 mt-2 space-y-2">
-        {COVERAGE.map(({ Icon, title, text }) => (
+        {COVERAGE(maxRefund).map(({ Icon, title, text }) => (
           <div key={title} className="surface-card flex gap-3 rounded-xl p-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-elevated">
               <Icon className="size-5 text-gold" />
@@ -155,8 +158,8 @@ function InsurancePage() {
         <p className="font-display text-sm font-bold">Cómo funciona</p>
         <ol className="mt-2 space-y-2 text-xs text-muted-foreground">
           <li>
-            <span className="font-bold text-gold">1.</span> Activas el seguro con un pago único de
-            $250 descontado de tu saldo.
+            <span className="font-bold text-gold">1.</span> Activas el seguro con un pago único de{" "}
+            {money(price)} descontado de tu saldo.
           </li>
           <li>
             <span className="font-bold text-gold">2.</span> Apuestas con normalidad; cada boleto
@@ -164,11 +167,11 @@ function InsurancePage() {
           </li>
           <li>
             <span className="font-bold text-gold">3.</span> Cada vez que pierdas, el reembolso se
-            acredita a tu saldo en menos de 24 horas, hasta $5.000 al año.
+            acredita a tu saldo en menos de 24 horas, hasta {maxRefund} al año.
           </li>
         </ol>
         <p className="mt-3 border-t border-border pt-3 text-[10px] text-muted-foreground">
-          Condiciones: reembolso ilimitado en número de boletos con un tope acumulado de $5.000
+          Condiciones: reembolso ilimitado en número de boletos con un tope acumulado de {maxRefund}
           durante el año de cobertura; no aplica a apuestas liquidadas como anuladas ni a cashout
           anticipado.
         </p>
@@ -192,7 +195,7 @@ function InsurancePage() {
             ? "SEGURO ACTIVO"
             : busy
               ? "ACTIVANDO…"
-              : "ACTIVAR SEGURO · $250 / AÑO"}
+              : `ACTIVAR SEGURO · ${money(price)} / AÑO`}
         </Button>
         <p className="mt-2 text-center text-[10px] text-muted-foreground">
           Se descuenta de tu saldo disponible ({money(balance)}).
@@ -203,7 +206,7 @@ function InsurancePage() {
         open={noFunds}
         onOpenChange={setNoFunds}
         concept="el seguro de apuestas"
-        price={INSURANCE_PRICE}
+        price={price}
         balance={balance}
       />
     </div>
