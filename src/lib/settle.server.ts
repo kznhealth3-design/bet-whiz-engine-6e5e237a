@@ -325,7 +325,7 @@ export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: 
       const winner = h > a ? "1" : a > h ? "2" : "X";
       const parts = p.split("&").map((s) => s.trim());
       const pickOver = parts[1]?.startsWith("O") || parts[1]?.startsWith("M");
-      const totalsOk = pickOver === total > sel.point;
+      const totalsOk = (total > sel.point) === pickOver;
       return parts[0] === winner && totalsOk ? "ganada" : "perdida";
     }
     case "total_goals_band": {
