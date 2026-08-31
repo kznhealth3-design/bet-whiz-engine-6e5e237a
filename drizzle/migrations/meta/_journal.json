@@ -57,6 +57,13 @@
       "when": 1788155564875,
       "tag": "0007_restore_existing_bonus_balances",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1788156258509,
+      "tag": "0008_harden_local_welcome_bonus_conversion",
+      "breakpoints": true
     }
   ]
 }

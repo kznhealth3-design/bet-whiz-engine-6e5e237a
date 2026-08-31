@@ -45,6 +45,13 @@ export const getProfile = createServerFn({ method: "GET" })
     const email = typeof context.claims?.email === "string" ? context.claims.email : null;
     const firstName = typeof metadata["first_name"] === "string" ? metadata["first_name"] : null;
     const lastName = typeof metadata["last_name"] === "string" ? metadata["last_name"] : null;
+    const currency =
+      typeof metadata["currency"] === "string" ? metadata["currency"].toUpperCase() : "USD";
+    const { data: localizedWelcomeBonus, error: conversionError } = await context.supabase.rpc(
+      "usd_to_local",
+      { _usd: 500, _currency: currency },
+    );
+    if (conversionError) throw new Error(conversionError.message);
     const { data: created, error: createError } = await supabaseAdmin
       .from("profiles")
       .upsert({
@@ -62,7 +69,9 @@ export const getProfile = createServerFn({ method: "GET" })
         date_of_birth:
           typeof metadata["date_of_birth"] === "string" ? metadata["date_of_birth"] : null,
         country: typeof metadata["country"] === "string" ? metadata["country"] : null,
-        currency: typeof metadata["currency"] === "string" ? metadata["currency"] : "USD",
+        currency,
+        bonus: 0,
+        bonus_locked: Number(localizedWelcomeBonus),
         membership_plan:
           typeof metadata["membership_plan"] === "string"
             ? metadata["membership_plan"]

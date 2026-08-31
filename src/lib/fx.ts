@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getRates } from "@/lib/fx.functions";
+import { fallbackFxRate } from "@/lib/fx-fallback";
 import { useApp } from "@/lib/store";
 
 /** Minimum deposit expressed in USD (converted to the user's local currency). */
@@ -18,8 +19,9 @@ export function useFx() {
     refetchInterval: 60 * 60 * 1000,
   });
 
-  const rate = currency === "USD" ? 1 : (data?.rates?.[currency] ?? 1);
-  const ready = currency === "USD" || Boolean(data?.rates?.[currency]);
+  const liveRate = data?.rates?.[currency];
+  const rate = currency === "USD" ? 1 : (liveRate ?? fallbackFxRate(currency));
+  const ready = currency === "USD" || Boolean(liveRate) || fallbackFxRate(currency) !== 1;
 
   const toLocal = (usd: number) => {
     const v = usd * rate;
