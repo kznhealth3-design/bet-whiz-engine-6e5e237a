@@ -445,10 +445,9 @@ function derived(
     out("No", sum((h) => h > 0)),
   ]);
 
-  // Marcador exacto: rejilla completa hasta 5-5 (ordenada por probabilidad)
-  // para que el marcador real siempre tenga una cuota publicada.
+  // Marcador exacto: rejilla completa de 0-0 a 4-4.
   const cs = joint
-    .filter((c) => c.h <= 5 && c.a <= 5)
+    .filter((c) => c.h <= 4 && c.a <= 4)
     .sort((x, y) => y.p - x.p)
     .map((c) => out(`${c.h}-${c.a}`, c.p))
     .filter((o): o is Outcome => o !== null);
@@ -668,7 +667,7 @@ function liveMarkets(
     if (btts.length === 2) markets.btts = btts;
 
     const cs = joint
-      .filter((c) => c.h <= 6 && c.a <= 6)
+      .filter((c) => c.h <= 4 && c.a <= 4)
       .sort((x, y) => y.p - x.p)
       .map((c) => out(`${c.h}-${c.a}`, c.p))
       .filter((o): o is Outcome => o !== null);

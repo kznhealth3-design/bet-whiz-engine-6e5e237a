@@ -169,12 +169,37 @@ export function snapshotOdds(
   return Number.isFinite(price) && price > 1 ? price : null;
 }
 
-/**
- * Cuota aproximada cuando el resultado real no figura en el mercado guardado
- * (por ejemplo un marcador exacto poco probable): se usa el marcador espejo
- * (3-2 ↔ 2-3) y, si tampoco existe, la cuota más alta del mercado. Así nunca
- * se muestra la cuota que publicó el admin para un resultado distinto.
- */
+function factorial(value: number) {
+  let result = 1;
+  for (let i = 2; i <= value; i += 1) result *= i;
+  return result;
+}
+
+/** Reconstructs a missing exact-score price from the saved market's Poisson curve. */
+function modeledCorrectScoreOdds(
+  snapshot: unknown,
+  outcome: { pick: string; point: number | null },
+): number | null {
+  const match = /^(\d+)\s*-\s*(\d+)$/.exec(outcome.pick.trim());
+  if (!match) return null;
+  const zeroZero = snapshotOdds(snapshot, { pick: "0-0", point: null });
+  const oneZero = snapshotOdds(snapshot, { pick: "1-0", point: null });
+  const zeroOne = snapshotOdds(snapshot, { pick: "0-1", point: null });
+  if (!zeroZero || !oneZero || !zeroOne) return null;
+
+  // For the same overround, λhome = price(0-0) / price(1-0), likewise away.
+  const lambdaHome = zeroZero / oneZero;
+  const lambdaAway = zeroZero / zeroOne;
+  const homeGoals = Number(match[1]);
+  const awayGoals = Number(match[2]);
+  const price =
+    (zeroZero * factorial(homeGoals) * factorial(awayGoals)) /
+    (Math.pow(lambdaHome, homeGoals) * Math.pow(lambdaAway, awayGoals));
+  if (!Number.isFinite(price) || price <= 1.02) return null;
+  return Math.min(79.99, Math.round(price * 100) / 100);
+}
+
+/** Uses the saved market curve when an exact outcome was absent from an old snapshot. */
 function approxOddsFromSnapshot(
   baseKey: string,
   snapshot: unknown,
@@ -182,11 +207,7 @@ function approxOddsFromSnapshot(
 ): number | null {
   if (!Array.isArray(snapshot) || snapshot.length === 0) return null;
   if (baseKey === "correct_score") {
-    const m = /^(\d+)\s*-\s*(\d+)$/.exec(outcome.pick.trim());
-    if (m) {
-      const mirror = snapshotOdds(snapshot, { pick: `${m[2]}-${m[1]}`, point: null });
-      if (mirror) return mirror;
-    }
+    return modeledCorrectScoreOdds(snapshot, outcome);
   }
   const prices = snapshot
     .map((item) => Number((item as { price?: unknown })?.price))
