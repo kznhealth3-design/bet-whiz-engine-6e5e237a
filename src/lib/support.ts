@@ -15,6 +15,8 @@ export const SUPPORT_MESSAGES = {
     `Hola, quiero depositar ${amount} en mi cuenta. Por favor envíenme los datos de la cuenta receptora para completar el depósito.`,
   withdrawal: (ref?: string) =>
     `Hola, tengo una consulta sobre mi retiro${ref ? ` (${ref})` : ""}. Por favor revisen el estado de mi solicitud.`,
+  transaction: (ref?: string) =>
+    `Hola, tengo una consulta sobre un movimiento de mi cuenta${ref ? ` (${ref})` : ""}. Por favor revisen el detalle.`,
   generic: () => "Hola, necesito ayuda con mi cuenta.",
 } as const;
 

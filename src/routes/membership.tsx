@@ -7,6 +7,7 @@ import { MEMBERSHIP_PLANS, TELEGRAM_VIP_URL, type PlanKey } from "@/lib/vip";
 import { InsufficientFundsDialog } from "@/components/vip/insufficient-funds-dialog";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
+import { useFx } from "@/lib/fx";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/membership")({
@@ -58,6 +59,9 @@ function MembershipPage() {
   const [selected, setSelected] = useState<PlanKey>(plan.key);
   const navigate = useNavigate();
   const chosen = MEMBERSHIP_PLANS.find((p) => p.key === selected) ?? MEMBERSHIP_PLANS[0]!;
+  const { toLocal } = useFx();
+  /** Precio del plan en la moneda de la cuenta. */
+  const priceOf = (usd: number) => toLocal(usd);
 
   useEffect(() => setSelected(plan.key), [plan.key]);
 
@@ -66,7 +70,7 @@ function MembershipPage() {
       void navigate({ to: "/auth", search: { redirect: "/membership" } });
       return;
     }
-    if (balance < chosen.price) {
+    if (balance < priceOf(chosen.price)) {
       setNoFunds(true);
       return;
     }
@@ -108,7 +112,7 @@ function MembershipPage() {
               Acceso completo a los pronósticos y beneficios exclusivos de VIPBET.
             </p>
             <p className="mt-4 font-display text-4xl font-bold text-gold">
-              ${chosen.price}
+              {money(priceOf(chosen.price))}
               <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">
                 / {chosen.days} días · {chosen.label}
               </span>
@@ -182,7 +186,7 @@ function MembershipPage() {
               </span>
               <span className="block text-[11px] text-muted-foreground">{p.tagline}</span>
             </span>
-            <span className="font-display text-sm font-bold text-gold">${p.price}</span>
+            <span className="font-display text-sm font-bold text-gold">{money(priceOf(p.price))}</span>
           </button>
         ))}
       </div>
@@ -220,7 +224,7 @@ function MembershipPage() {
             disabled={busy}
             className="gold-gradient h-12 w-full font-display text-sm font-bold tracking-wide text-primary-foreground"
           >
-            {busy ? "ACTIVANDO…" : `ACTIVAR ${chosen.label.toUpperCase()} · $${chosen.price}`}
+            {busy ? "ACTIVANDO…" : `ACTIVAR ${chosen.label.toUpperCase()} · ${money(priceOf(chosen.price))}`}
           </Button>
         )}
         <p className="mt-2 text-center text-[10px] text-muted-foreground">
@@ -232,7 +236,7 @@ function MembershipPage() {
         open={noFunds}
         onOpenChange={setNoFunds}
         concept={`la membresía ${chosen.label}`}
-        price={chosen.price}
+        price={priceOf(chosen.price)}
         balance={balance}
       />
     </div>

@@ -91,7 +91,7 @@ export function BetSlip() {
       return;
     }
     if (minStake > 0 && stake < minStake) {
-      toast.error(`El monto mínimo para este pronóstico VIP es ${money(minStake)} (${minUsd} USD)`);
+      toast.error(`El monto mínimo para este pronóstico VIP es ${money(minStake)}`);
       return;
     }
     setBusy(true);
@@ -297,7 +297,7 @@ export function BetSlip() {
               )}
               {minStake > 0 && (
                 <p className="rounded-md border border-gold/40 bg-gold/10 px-2 py-1.5 text-[11px] text-gold">
-                  Pronóstico VIP: monto mínimo {money(minStake)} ({minUsd} USD).
+                  Pronóstico VIP: monto mínimo {money(minStake)}.
                 </p>
               )}
               <p className="text-[10px] text-muted-foreground">

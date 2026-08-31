@@ -76,20 +76,22 @@ export const adminDecideDeposit = createServerFn({ method: "POST" })
       .maybeSingle();
     if (row) {
       const { notifyUser } = await import("./email.server");
+      const { moneyFor } = await import("./money.server");
+      const amountText = (await moneyFor(row.user_id)).fmtLocal(Number(row.amount));
       await notifyUser(
         row.user_id,
         data.approve
           ? {
               title: "Depósito aprobado",
-              body: `Tu depósito de ${row.amount} fue acreditado en tu saldo.`,
+              body: `Tu depósito de ${amountText} fue acreditado en tu saldo.`,
               kind: "deposito",
-              html: `<p>Confirmamos tu depósito de <b>${row.amount}</b>. Ya está disponible en tu saldo.</p>`,
+              html: `<p>Confirmamos tu depósito de <b>${amountText}</b>. Ya está disponible en tu saldo.</p>`,
             }
           : {
               title: "Depósito cancelado",
-              body: `Tu solicitud de depósito de ${row.amount} fue cancelada.`,
+              body: `Tu solicitud de depósito de ${amountText} fue cancelada.`,
               kind: "deposito",
-              html: `<p>Tu solicitud de depósito de <b>${row.amount}</b> fue cancelada.</p><p>Si crees que es un error, contacta con soporte.</p>`,
+              html: `<p>Tu solicitud de depósito de <b>${amountText}</b> fue cancelada.</p><p>Si crees que es un error, contacta con soporte.</p>`,
             },
       );
     }
@@ -260,20 +262,22 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
       .maybeSingle();
     if (row) {
       const { notifyUser } = await import("./email.server");
+      const { moneyFor } = await import("./money.server");
+      const amountText = (await moneyFor(row.user_id)).fmtLocal(Number(row.amount));
       await notifyUser(
         row.user_id,
         data.approve
           ? {
               title: "Retiro procesado",
-              body: `Tu retiro de ${row.amount} fue aprobado y enviado a ${row.bank}.`,
+              body: `Tu retiro de ${amountText} fue aprobado y enviado a ${row.bank}.`,
               kind: "retiro",
-              html: `<p>Tu retiro de <b>${row.amount}</b> fue aprobado y enviado a <b>${row.bank}</b>.</p><p>El abono puede tardar hasta 24 horas hábiles.</p>`,
+              html: `<p>Tu retiro de <b>${amountText}</b> fue aprobado y enviado a <b>${row.bank}</b>.</p><p>El abono puede tardar hasta 24 horas hábiles.</p>`,
             }
           : {
               title: "Retiro rechazado",
-              body: `Tu solicitud de retiro de ${row.amount} fue rechazada.`,
+              body: `Tu solicitud de retiro de ${amountText} fue rechazada.`,
               kind: "retiro",
-              html: `<p>Tu solicitud de retiro de <b>${row.amount}</b> fue rechazada.</p><p>Contacta con soporte para más detalles.</p>`,
+              html: `<p>Tu solicitud de retiro de <b>${amountText}</b> fue rechazada.</p><p>Contacta con soporte para más detalles.</p>`,
             },
       );
     }
@@ -358,14 +362,16 @@ export const adminCreatePick = createServerFn({ method: "POST" })
       .select("id")
       .eq("vip_maintenance", true);
     const { notifyUser } = await import("./email.server");
+    const { moneyFor } = await import("./money.server");
     // El aviso nunca revela el pronóstico ni la cuota: solo indica que hay un
     // boleto VIP nuevo disponible dentro de la app.
     for (const t of targets ?? []) {
+      const minText = (await moneyFor(t.id)).fmt(data.minStakeUsd);
       await notifyUser(t.id, {
         title: "Nuevo pronóstico VIP disponible",
-        body: `El equipo VIP publicó un nuevo boleto (mínimo ${data.minStakeUsd} USD). Ábrelo en la app.`,
+        body: `El equipo VIP publicó un nuevo boleto (mínimo ${minText}). Ábrelo en la app.`,
         kind: "vip",
-        html: `<p>El equipo VIP acaba de publicar un <b>nuevo boleto VIP</b>.</p><p>Monto mínimo recomendado: <b>${data.minStakeUsd} USD</b>.</p><p>Por seguridad, el pronóstico y la cuota solo se muestran dentro de la app. Entra a la sección VIP para jugarlo antes del cierre.</p>`,
+        html: `<p>El equipo VIP acaba de publicar un <b>nuevo boleto VIP</b>.</p><p>Monto mínimo recomendado: <b>${minText}</b>.</p><p>Por seguridad, el pronóstico y la cuota solo se muestran dentro de la app. Entra a la sección VIP para jugarlo antes del cierre.</p>`,
       });
     }
     return { ok: true, groupId };

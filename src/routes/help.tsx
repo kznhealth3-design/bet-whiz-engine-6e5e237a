@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/vip/legal";
+import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
+import { MIN_WITHDRAW_USD } from "@/lib/banks";
+import { INSURANCE_MAX_REFUND, INSURANCE_PRICE, MEMBERSHIP_PLANS } from "@/lib/vip";
+import { money } from "@/lib/sports";
 
 export const Route = createFileRoute("/help")({
   head: () => ({
@@ -18,18 +22,21 @@ export const Route = createFileRoute("/help")({
 });
 
 function HelpPage() {
+  const { toLocal } = useFx();
+  const m = (usd: number) => money(toLocal(usd));
+
   return (
     <LegalPage title="Centro de ayuda">
       <h2>¿Cómo deposito?</h2>
       <p>
-        Entra en Billetera, escribe el importe (mínimo 30 USD) y confirma. Tu solicitud queda
+        Entra en Billetera, escribe el importe (mínimo {m(MIN_DEPOSIT_USD)}) y confirma. Tu solicitud queda
         pendiente durante 3 horas mientras el equipo verifica el pago. Recibirás un correo y una
         notificación cuando se apruebe.
       </p>
 
       <h2>¿Cuánto tarda un retiro?</h2>
       <p>
-        El mínimo es de 3.000 USD. Tras la aprobación, el abono en tu banco puede tardar hasta 24
+        El mínimo es de {m(MIN_WITHDRAW_USD)}. Tras la aprobación, el abono en tu banco puede tardar hasta 24
         horas hábiles.
       </p>
 
@@ -41,13 +48,14 @@ function HelpPage() {
 
       <h2>¿Qué incluye la membresía VIP?</h2>
       <p>
-        Pronósticos del equipo VIP, grupo privado de Telegram y atención prioritaria. Se activa por
-        100 USD según el plan elegido (30, 60 o 90 días).
+        Pronósticos del equipo VIP, grupo privado de Telegram y atención prioritaria. Se activa
+        desde {m(MEMBERSHIP_PLANS[0]!.price)} según el plan elegido (30, 60 o 90 días).
       </p>
 
       <h2>¿Cómo funciona el seguro de apuestas?</h2>
       <p>
-        Cuesta 250 USD al año y reembolsa tus apuestas perdidas hasta un total de 5.000 USD.
+        Cuesta {m(INSURANCE_PRICE)} al año y reembolsa tus apuestas perdidas hasta un total de{" "}
+        {m(INSURANCE_MAX_REFUND)}.
       </p>
 
       <h2>No recibí el código de verificación</h2>

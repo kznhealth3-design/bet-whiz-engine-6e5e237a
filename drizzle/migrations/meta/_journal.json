@@ -36,6 +36,13 @@
       "when": 1788152297472,
       "tag": "0004_secure_vip_market_snapshot_copy",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1788154582094,
+      "tag": "0005_localize_activation_prices",
+      "breakpoints": true
     }
   ]
 }
