@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { to: "/", label: "Inicio", Icon: Home },
   { to: "/live", label: "En Vivo", Icon: Radio },
-  { to: "/bets", label: "Mis Apuestas", Icon: ScrollText },
+  { to: "/bets", label: "Apuestas", Icon: ScrollText },
   { to: "/wallet", label: "Billetera", Icon: Wallet },
   { to: "/club-vip", label: "Club VIP", Icon: Crown },
   { to: "/profile", label: "Perfil", Icon: UserRound },
@@ -34,7 +34,7 @@ export function BottomNav() {
             key={to}
             to={to}
             activeOptions={{ exact: to === "/" }}
-            className="group relative flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] text-muted-foreground transition-colors"
+            className="group relative flex flex-1 flex-col items-center gap-1 whitespace-nowrap rounded-xl py-1.5 text-[10px] text-muted-foreground transition-colors"
             activeProps={{
               className: "bg-gold/10 font-bold text-gold ring-1 ring-gold/40",
               "aria-current": "page",
