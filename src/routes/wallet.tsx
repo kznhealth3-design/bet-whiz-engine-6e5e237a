@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -44,6 +44,12 @@ import { formatAmountInput, parseAmount } from "@/lib/format";
 
 export const Route = createFileRoute("/wallet")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>): { mode?: "deposit" | "withdraw" } =>
+    search["mode"] === "withdraw"
+      ? { mode: "withdraw" }
+      : search["mode"] === "deposit"
+        ? { mode: "deposit" }
+        : {},
   head: () => ({
     meta: [
       { title: "Billetera | Depósitos y retiros VIPBET" },
@@ -65,8 +71,10 @@ type DepositRow = Awaited<ReturnType<typeof getMyDeposits>>[number];
 type WithdrawalRow = Awaited<ReturnType<typeof getMyWithdrawals>>[number];
 
 function WalletPage() {
+  const { mode: modeParam } = Route.useSearch();
   const { balance, bonus, bonusLocked, user, country, refresh } = useApp();
-  const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
+  const [mode, setMode] = useState<"deposit" | "withdraw">(modeParam ?? "deposit");
+  useEffect(() => { if (modeParam) setMode(modeParam); }, [modeParam]);
   const [amountStr, setAmountStr] = useState("");
   const amount = parseAmount(amountStr);
   const [method, setMethod] = useState(METHODS[0]!);

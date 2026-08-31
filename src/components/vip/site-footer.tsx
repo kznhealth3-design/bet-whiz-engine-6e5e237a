@@ -23,7 +23,8 @@ const GROUPS = [
     links: [
       { to: "/help", label: "Centro de ayuda" },
       { to: "/about", label: "Sobre APUESTAVIP" },
-      { to: "/promotions", label: "Promociones" },
+      { to: "/wallet", label: "Depositar" },
+      { to: "/wallet", label: "Retirar" },
     ],
   },
 ] as const;
@@ -39,7 +40,7 @@ export function SiteFooter() {
             </h2>
             <ul className="mt-2 space-y-1.5">
               {g.links.map((l) => (
-                <li key={l.to}>
+                <li key={l.label}>
                   <Link to={l.to} className="text-[11px] text-muted-foreground hover:text-foreground">
                     {l.label}
                   </Link>
