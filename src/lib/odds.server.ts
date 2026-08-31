@@ -464,6 +464,10 @@ function teamName(c: EspnCompetitor | undefined) {
   return c?.team?.displayName ?? c?.team?.shortDisplayName ?? c?.team?.name ?? "";
 }
 
+function teamLogo(c: EspnCompetitor | undefined): string | null {
+  return c?.team?.logo ?? c?.team?.logos?.[0]?.href ?? null;
+}
+
 function score(c: EspnCompetitor | undefined): number | null {
   if (!c || c.score === undefined || c.score === null || c.score === "") return null;
   const n = Number(c.score);
@@ -658,6 +662,8 @@ function toEvent(raw: EspnEvent, sport: string, league: string, leagueName: stri
     league: leagueName,
     home,
     away,
+    homeLogo: teamLogo(homeC),
+    awayLogo: teamLogo(awayC),
     commenceTime: comp.date ?? raw.date ?? new Date().toISOString(),
     completed,
     live,
