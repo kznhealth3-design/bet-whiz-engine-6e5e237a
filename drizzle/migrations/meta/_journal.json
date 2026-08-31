@@ -43,6 +43,13 @@
       "when": 1788154582094,
       "tag": "0005_localize_activation_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1788155242513,
+      "tag": "0006_gradual_welcome_bonus",
+      "breakpoints": true
     }
   ]
 }
