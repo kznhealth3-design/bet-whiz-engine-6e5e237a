@@ -57,8 +57,8 @@ async function pulse({ request }: { request: Request }) {
   let backfill: unknown = null;
   try {
     backfill = await backfillSettledVipBets();
-  } catch {
-    backfill = "error";
+  } catch (err) {
+    backfill = { error: err instanceof Error ? err.message : String(err) };
   }
 
   return Response.json({
