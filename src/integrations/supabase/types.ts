@@ -840,6 +840,10 @@ export type Database = {
         }
       }
       trigger_live_pulse: { Args: never; Returns: undefined }
+      usd_to_local: {
+        Args: { _currency: string; _usd: number }
+        Returns: number
+      }
       wallet_move: { Args: { _amount: number; _kind: string }; Returns: number }
     }
     Enums: {
