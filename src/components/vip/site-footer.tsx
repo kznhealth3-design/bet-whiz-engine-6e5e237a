@@ -23,7 +23,8 @@ const GROUPS = [
     links: [
       { to: "/help", label: "Centro de ayuda" },
       { to: "/about", label: "Sobre APUESTAVIP" },
-      { to: "/promotions", label: "Promociones" },
+      { to: "/wallet", label: "Depositar" },
+      { to: "/wallet", label: "Retirar" },
     ],
   },
 ] as const;
