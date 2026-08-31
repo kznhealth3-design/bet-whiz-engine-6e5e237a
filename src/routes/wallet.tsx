@@ -44,8 +44,8 @@ import { formatAmountInput, parseAmount } from "@/lib/format";
 
 export const Route = createFileRoute("/wallet")({
   ssr: false,
-  validateSearch: (search: Record<string, unknown>) => ({
-    mode: search["mode"] === "withdraw" ? ("withdraw" as const) : ("deposit" as const),
+  validateSearch: (search: Record<string, unknown>): { mode?: "deposit" | "withdraw" } => ({
+    mode: search["mode"] === "withdraw" ? "withdraw" : search["mode"] === "deposit" ? "deposit" : undefined,
   }),
   head: () => ({
     meta: [
