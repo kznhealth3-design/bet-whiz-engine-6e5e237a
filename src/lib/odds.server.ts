@@ -877,6 +877,8 @@ async function pool<T>(items: string[], fn: (i: string) => Promise<T[]>, size = 
 
 async function sportFixtures(sport: string, leagues?: string[]): Promise<ScoreEvent[]> {
   const list = leagues ?? PROVIDER_LEAGUES[sport] ?? [];
+  // Una sola consulta trae la caché de todas las ligas de golpe.
+  await warmCache(list.map((l) => `espnv2:${sport}:${l}:${ymd()}`));
   const base = await pool(list, (l) => leagueEvents(sport, l));
   const map = new Map(base.map((e) => [e.id, e]));
   // Refresh leagues that have an in-play game, or one that kicked off recently
