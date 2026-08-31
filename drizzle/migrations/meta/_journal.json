@@ -85,6 +85,13 @@
       "when": 1788196920400,
       "tag": "0011_restore_automatic_bet_settlement_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1788210640388,
+      "tag": "0012_vip_history_full_visibility",
+      "breakpoints": true
     }
   ]
 }
