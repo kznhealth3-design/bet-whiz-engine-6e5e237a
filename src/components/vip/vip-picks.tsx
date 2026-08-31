@@ -68,32 +68,66 @@ export function VipPicks() {
           const minUsd = Number(head.min_stake_usd);
           const ids = legs.map((l) => `vip-${l.id}`);
           const picked = ids.every((id) => isPicked(id));
-          const closed = legs.some((p) => hasEnded(p.commence_time));
+          const settled = legs.every((p) => p.result === "ganada");
+          const closed = !settled && legs.some((p) => hasEnded(p.commence_time));
           return (
             <div key={groupId} className="surface-card rounded-xl border border-gold/40 p-3">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] font-bold text-gold">
                   {legs.length > 1 ? `COMBINADA DE ${legs.length}` : "APUESTA SIMPLE"}
                 </p>
-                {legs.some((p) => isLive(p.commence_time)) && (
-                  <span className="rounded bg-destructive px-1.5 py-0.5 text-[9px] font-bold uppercase text-destructive-foreground">
-                    En vivo
+                {settled ? (
+                  <span className="flex items-center gap-1 rounded bg-success px-1.5 py-0.5 text-[9px] font-bold uppercase text-success-foreground">
+                    <Check className="size-3 stroke-[3]" /> Ganado
                   </span>
+                ) : (
+                  legs.some((p) => isLive(p.commence_time)) && (
+                    <span className="rounded bg-destructive px-1.5 py-0.5 text-[9px] font-bold uppercase text-destructive-foreground">
+                      En vivo
+                    </span>
+                  )
                 )}
               </div>
               <div className="mt-1.5 space-y-2">
-                {legs.map((p) => (
-                  <div key={p.id}>
-                    <p className="text-[11px] text-muted-foreground">
-                      {p.league || "VIP"} · {fmt(p.commence_time)}
-                    </p>
-                    <p className="text-sm font-semibold">{p.match_name}</p>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                      <Lock className="size-3 text-gold" />
-                      Tipo de apuesta: <span className="text-foreground">{p.market}</span>
-                    </p>
-                  </div>
-                ))}
+                {legs.map((p) =>
+                  settled ? (
+                    <div key={p.id} className="rounded-lg bg-elevated p-2.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="flex items-center gap-1.5 text-sm font-semibold text-success">
+                          {p.resolved_pick ?? p.pick}
+                          {p.resolved_point !== null ? ` ${p.resolved_point}` : ""}
+                          <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-success">
+                            <Check className="size-3.5 stroke-[3] text-success-foreground" />
+                          </span>
+                        </p>
+                        <span className="text-base font-bold">
+                          {Number(p.resolved_odds ?? p.odds).toFixed(2)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{p.market}</p>
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="text-sm font-semibold">{p.match_name}</p>
+                        <span className="whitespace-nowrap text-sm font-bold">
+                          {p.score_summary ?? "-:-"}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        {p.league || "VIP"} · {fmt(p.commence_time)}
+                      </p>
+                    </div>
+                  ) : (
+                    <div key={p.id}>
+                      <p className="text-[11px] text-muted-foreground">
+                        {p.league || "VIP"} · {fmt(p.commence_time)}
+                      </p>
+                      <p className="text-sm font-semibold">{p.match_name}</p>
+                      <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                        <Lock className="size-3 text-gold" />
+                        Tipo de apuesta: <span className="text-foreground">{p.market}</span>
+                      </p>
+                    </div>
+                  ),
+                )}
               </div>
               {head.note && (
                 <p className="mt-2 text-[11px] text-muted-foreground">{head.note}</p>
