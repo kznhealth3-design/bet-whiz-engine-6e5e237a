@@ -28,7 +28,7 @@ const LEGAL = [
 export function Header() {
   const { balance, user } = useApp();
   const [menu, setMenu] = useState(false);
-  const [search, setSearch] = useState(false);
+  
 
   const { data: notifications } = useQuery({
     queryKey: ["notifications", user?.id],
