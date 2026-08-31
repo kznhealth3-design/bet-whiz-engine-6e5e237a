@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { OddsButton } from "./odds-button";
+import { TeamLogo } from "./team-logo";
 import type { NormalizedEvent, Outcome } from "@/lib/odds.server";
 import type { Selection } from "@/lib/store";
 import { cn } from "@/lib/utils";

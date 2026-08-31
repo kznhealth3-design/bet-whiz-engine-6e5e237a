@@ -90,8 +90,10 @@ function EventPage() {
                 minute: "2-digit",
               })}
         </p>
-        <h1 className="mt-2 font-display text-base font-bold leading-tight">
+        <h1 className="mt-2 flex flex-wrap items-center gap-2 font-display text-base font-bold leading-tight">
+          <TeamLogo src={ev.homeLogo} name={ev.home} className="size-6" />
           {ev.home} <span className="text-muted-foreground">vs</span> {ev.away}
+          <TeamLogo src={ev.awayLogo} name={ev.away} className="size-6" />
         </h1>
         {(ev.live || ev.completed) && (
           <p className="mt-1 font-display text-2xl font-bold text-gold">
