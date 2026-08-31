@@ -50,6 +50,13 @@
       "when": 1788155242513,
       "tag": "0006_gradual_welcome_bonus",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1788155564875,
+      "tag": "0007_restore_existing_bonus_balances",
+      "breakpoints": true
     }
   ]
 }
