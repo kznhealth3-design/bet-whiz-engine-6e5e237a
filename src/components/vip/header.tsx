@@ -174,8 +174,9 @@ export function Header() {
           <nav className="mt-6 flex flex-col">
             {MENU.map((m) => (
               <Link
-                key={m.to}
+                key={m.label}
                 to={m.to}
+                {...("search" in m ? { search: m.search as never } : {})}
                 onClick={() => setMenu(false)}
                 className="border-b border-border/60 py-3.5 text-sm font-medium text-foreground"
                 activeProps={{ className: "text-gold" }}
