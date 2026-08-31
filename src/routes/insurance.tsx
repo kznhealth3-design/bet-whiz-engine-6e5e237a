@@ -15,6 +15,8 @@ import { INSURANCE_PRICE } from "@/lib/vip";
 import { InsufficientFundsDialog } from "@/components/vip/insufficient-funds-dialog";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
+import { useFx } from "@/lib/fx";
+import { INSURANCE_MAX_REFUND } from "@/lib/vip";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/insurance")({
