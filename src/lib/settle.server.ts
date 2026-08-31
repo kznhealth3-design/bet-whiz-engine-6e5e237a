@@ -414,6 +414,7 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
     if (odds) update.odds = odds;
 
     await supabaseAdmin.from("bet_selections").update(update).eq("id", s.id);
+    await revealVipPick(ev, baseKey, actual);
     touched.add(s.bet_id);
     rewritten += 1;
   }
