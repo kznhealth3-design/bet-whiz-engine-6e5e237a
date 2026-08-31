@@ -191,6 +191,7 @@ export function VipPicks() {
                   )}
                 </button>
               </div>
+              )}
             </div>
           );
         })}
