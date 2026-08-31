@@ -11,7 +11,7 @@ export type SelectionInput = {
   pick: string;
   point?: number | null;
   odds: number;
-  marketOutcomes?: Array<{ name: string; price: number; point?: number | null }>;
+  marketOutcomes?: Array<{ name: string; price: number; point?: number | null }> | undefined;
   commenceTime?: string | null;
 };
 

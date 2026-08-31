@@ -26,7 +26,7 @@ export type Selection = {
   point?: number | null;
   odds: number;
   /** Snapshot completo de las cuotas del mercado al publicarse el pronóstico VIP. */
-  marketOutcomes?: Array<{ name: string; price: number; point?: number | null }>;
+  marketOutcomes?: Array<{ name: string; price: number; point?: number | null }> | undefined;
   commenceTime?: string | null;
   /** Monto mínimo en USD fijado por el equipo VIP (solo pronósticos VIP). */
   minStakeUsd?: number | null;
