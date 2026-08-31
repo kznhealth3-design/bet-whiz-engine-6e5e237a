@@ -695,7 +695,7 @@ async function getJson(url: string): Promise<Record<string, unknown> | null> {
 /** All events of one league for the next few days, odds included. */
 async function leagueEvents(sport: string, league: string): Promise<ScoreEvent[]> {
   return cached(
-    `espn:${sport}:${league}:${ymd()}`,
+    `espnv2:${sport}:${league}:${ymd()}`,
     async () => {
       const url = `${BASE}/${sport}/${league}/scoreboard?dates=${ymd()}-${ymd(4)}&limit=200`;
       const json = await getJson(url);
@@ -719,7 +719,7 @@ async function leagueEvents(sport: string, league: string): Promise<ScoreEvent[]
 /** Same league but only in-play data, refreshed much more often. */
 async function leagueLive(sport: string, league: string): Promise<ScoreEvent[]> {
   return cached(
-    `espnlive:${sport}:${league}`,
+    `espnlivev2:${sport}:${league}`,
     async () => {
       const json = await getJson(`${BASE}/${sport}/${league}/scoreboard?dates=${ymd()}`);
       if (!json) return [];
@@ -874,7 +874,7 @@ export async function fetchEventResults(eventIds: string[], ttl = 30 * 60_000): 
       const [sport, league, rawId] = eventId.split(":");
       if (!sport || !league || !rawId) return [];
       const ev = await cached(
-        `espnres:regulation-v2:${eventId}`,
+        `espnres:regulation-v3:${eventId}`,
         async () => {
           // Summary is event-specific and includes period scores. The scoreboard
           // endpoint can ignore `event=` and return a different match.
