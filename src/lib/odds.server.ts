@@ -159,6 +159,44 @@ function hasData(d: unknown) {
   return Array.isArray(d) ? d.length > 0 : Boolean(d);
 }
 
+/**
+ * Claves ya consultadas en la base de datos (existan o no), para no repetir
+ * una consulta por liga en cada arranque en frío.
+ */
+const dbChecked = new Set<string>();
+
+/**
+ * Trae en UNA sola consulta la caché guardada de muchas ligas a la vez.
+ * Sin esto, un arranque en frío hacía ~230 consultas sueltas antes de poder
+ * pintar nada, que es lo que hacía que los partidos tardaran en aparecer.
+ */
+async function warmCache(keys: string[]) {
+  const missing = keys.filter((k) => !cache.has(k) && !dbChecked.has(k));
+  if (missing.length === 0) return;
+  for (const k of missing) dbChecked.add(k);
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    for (let i = 0; i < missing.length; i += 200) {
+      const chunk = missing.slice(i, i + 200);
+      const { data } = await supabaseAdmin
+        .from("feed_cache")
+        .select("key, payload, updated_at")
+        .in("key", chunk);
+      for (const row of data ?? []) {
+        const value = (row.payload as { v: unknown } | null)?.v;
+        if (!hasData(value)) continue;
+        cache.set(row.key as string, {
+          at: new Date(row.updated_at as string).getTime(),
+          data: value,
+        });
+      }
+    }
+  } catch {
+    /* best effort: si falla, cada clave cae a su lectura individual */
+  }
+}
+
+
 /** Peticiones en curso, para no disparar la misma llamada dos veces. */
 const inFlight = new Map<string, Promise<unknown>>();
 /** Máxima antigüedad aceptable al servir datos mientras se refrescan. */
@@ -188,7 +226,8 @@ async function cached<T>(k: string, fn: () => Promise<T>, ttl = TTL): Promise<T>
   if (hit && Date.now() - hit.at < ttl) return hit.data as T;
 
   let stale: { at: number; data: unknown } | null = hit ?? null;
-  if (!stale) {
+  if (!stale && !dbChecked.has(k)) {
+    dbChecked.add(k);
     stale = await dbRead(k);
     if (stale && hasData(stale.data)) {
       cache.set(k, stale);
@@ -838,6 +877,8 @@ async function pool<T>(items: string[], fn: (i: string) => Promise<T[]>, size = 
 
 async function sportFixtures(sport: string, leagues?: string[]): Promise<ScoreEvent[]> {
   const list = leagues ?? PROVIDER_LEAGUES[sport] ?? [];
+  // Una sola consulta trae la caché de todas las ligas de golpe.
+  await warmCache(list.map((l) => `espnv2:${sport}:${l}:${ymd()}`));
   const base = await pool(list, (l) => leagueEvents(sport, l));
   const map = new Map(base.map((e) => [e.id, e]));
   // Refresh leagues that have an in-play game, or one that kicked off recently
