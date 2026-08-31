@@ -563,7 +563,6 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
     )
     .neq("result", "abierta")
     .or("market_key.like.vip-%,market.ilike.VIP%")
-    .order("id", { ascending: true })
     .limit(limit);
   if (userId) selQuery = selQuery.eq("bets.user_id", userId);
   let { data: sels, error: selectError } = await selQuery;
@@ -575,7 +574,6 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
       )
       .neq("result", "abierta")
       .or("market_key.like.vip-%,market.ilike.VIP%")
-      .order("id", { ascending: true })
       .limit(limit);
     if (userId) legacyQuery = legacyQuery.eq("bets.user_id", userId);
     const legacy = await legacyQuery;
