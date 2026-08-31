@@ -57,6 +57,27 @@ export function actualOutcome(
       const team = d > 0 ? ev.home : ev.away;
       return { pick: `${team} ${Math.abs(d) >= 2 ? "+2" : "1"}`, point: null };
     }
+    case "result_btts": {
+      const r = h > a ? "1" : a > h ? "2" : "X";
+      return { pick: `${r} & ${h > 0 && a > 0 ? "Yes" : "No"}`, point: null };
+    }
+    case "dc_btts": {
+      const dc = h > a ? "1X" : a > h ? "X2" : "1X";
+      return { pick: `${dc} & ${h > 0 && a > 0 ? "Yes" : "No"}`, point: null };
+    }
+    case "result_totals": {
+      const r = h > a ? "1" : a > h ? "2" : "X";
+      const line = point ?? 2.5;
+      return { pick: `${r} & ${total > line ? "Over" : "Under"}`, point: line };
+    }
+    case "total_goals_band": {
+      const band = total <= 1 ? "0-1" : total <= 3 ? "2-3" : total <= 6 ? "4-6" : "7+";
+      return { pick: band, point: null };
+    }
+    case "win_to_nil": {
+      if (h === a) return null;
+      return { pick: h > a && a === 0 ? ev.home : a > h && h === 0 ? ev.away : "None", point: null };
+    }
     case "team_total_home":
     case "team_total_away": {
       const scored = baseKey.endsWith("home") ? h : a;
@@ -283,6 +304,48 @@ export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: 
       const isHome = p.startsWith(home.toLowerCase());
       const m = isHome ? diff : -diff;
       return (plus ? m >= 2 : m === 1) ? "ganada" : "perdida";
+    }
+    case "result_btts":
+    case "dc_btts": {
+      const p = sel.pick.toUpperCase();
+      const winner = h > a ? "1" : a > h ? "2" : "X";
+      const both = h > 0 && a > 0;
+      const parts = p.split("&").map((s) => s.trim());
+      const code = parts[0] ?? "";
+      const pickYes = parts[1]?.startsWith("Y") ?? parts[1]?.startsWith("S");
+      const resultOk =
+        sel.market_key === "dc_btts" ? code.includes(winner) : code === winner;
+      const bttsOk = pickYes === both;
+      return resultOk && bttsOk ? "ganada" : "perdida";
+    }
+    case "result_totals": {
+      if (sel.point === null) return "anulada";
+      if (total === sel.point) return "anulada";
+      const p = sel.pick.toUpperCase();
+      const winner = h > a ? "1" : a > h ? "2" : "X";
+      const parts = p.split("&").map((s) => s.trim());
+      const pickOver = parts[1]?.startsWith("O") ?? parts[1]?.startsWith("M");
+      return (parts[0] === winner ? "ganada" : "perdida") === "ganada" &&
+        pickOver === total > sel.point
+        ? "ganada"
+        : "perdida";
+    }
+    case "total_goals_band": {
+      const p = sel.pick.trim();
+      const m = /^(\d+)-(\d+)$/.exec(p);
+      const inBand = m
+        ? total >= Number(m[1]) && total <= Number(m[2])
+        : p.endsWith("+")
+          ? total >= Number(p.slice(0, -1))
+          : false;
+      return inBand ? "ganada" : "perdida";
+    }
+    case "win_to_nil": {
+      const p = sel.pick.trim().toLowerCase();
+      const isHome = p === home.toLowerCase();
+      if (isHome) return h > a && a === 0 ? "ganada" : "perdida";
+      if (p === away.toLowerCase()) return a > h && h === 0 ? "ganada" : "perdida";
+      return "anulada";
     }
     case "team_total_home":
     case "team_total_away": {

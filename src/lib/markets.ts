@@ -16,6 +16,11 @@ export const MARKET_LABEL: Record<string, string> = {
   clean_sheet_home: "Local sin recibir gol",
   clean_sheet_away: "Visitante sin recibir gol",
   winning_margin: "Margen de victoria",
+  result_btts: "Resultado y ambos anotan",
+  dc_btts: "Doble oportunidad y ambos anotan",
+  result_totals: "Resultado y total de goles",
+  total_goals_band: "Rango de goles",
+  win_to_nil: "Gana sin recibir gol",
 };
 
 /** Etiqueta corta y visible del pronóstico (revela la selección). */
@@ -35,6 +40,14 @@ export function outcomeLabel(marketKey: string, o: Outcome, e: { home: string; a
   if (marketKey === "spreads")
     return `${o.name} ${o.point && o.point > 0 ? "+" : ""}${o.point ?? ""}`;
   if (marketKey === "btts") return o.name === "Yes" ? "Sí" : "No";
+  if (marketKey === "result_btts" || marketKey === "dc_btts")
+    return o.name.replace("Yes", "Sí").replace("No", "No");
+  if (marketKey === "result_totals")
+    return o.name
+      .replace("Over", `Más de ${o.point ?? ""}`)
+      .replace("Under", `Menos de ${o.point ?? ""}`);
+  if (marketKey === "total_goals_band") return o.name;
+  if (marketKey === "win_to_nil") return o.name;
   return o.name;
 }
 
