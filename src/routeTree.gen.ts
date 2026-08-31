@@ -34,6 +34,7 @@ import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as EventIdRouteImport } from './routes/event.$id'
 import { Route as NotificationIdRouteImport } from './routes/notification.$id'
 import { Route as TicketIdRouteImport } from './routes/ticket.$id'
+import { Route as TransactionIdRouteImport } from './routes/transaction.$id'
 import { Route as ApiPublicLivePulseRouteImport } from './routes/api/public/live-pulse'
 import { Route as ApiPublicWarmFeedRouteImport } from './routes/api/public/warm-feed'
 
@@ -162,6 +163,11 @@ const TicketIdRoute = TicketIdRouteImport.update({
   path: '/ticket/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TransactionIdRoute = TransactionIdRouteImport.update({
+  id: '/transaction/$id',
+  path: '/transaction/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLivePulseRoute = ApiPublicLivePulseRouteImport.update({
   id: '/api/public/live-pulse',
   path: '/api/public/live-pulse',
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/event/$id': typeof EventIdRoute
   '/notification/$id': typeof NotificationIdRoute
   '/ticket/$id': typeof TicketIdRoute
+  '/transaction/$id': typeof TransactionIdRoute
   '/api/public/live-pulse': typeof ApiPublicLivePulseRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
 }
@@ -228,6 +235,7 @@ export interface FileRoutesByTo {
   '/event/$id': typeof EventIdRoute
   '/notification/$id': typeof NotificationIdRoute
   '/ticket/$id': typeof TicketIdRoute
+  '/transaction/$id': typeof TransactionIdRoute
   '/api/public/live-pulse': typeof ApiPublicLivePulseRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
 }
@@ -258,6 +266,7 @@ export interface FileRoutesById {
   '/event/$id': typeof EventIdRoute
   '/notification/$id': typeof NotificationIdRoute
   '/ticket/$id': typeof TicketIdRoute
+  '/transaction/$id': typeof TransactionIdRoute
   '/api/public/live-pulse': typeof ApiPublicLivePulseRoute
   '/api/public/warm-feed': typeof ApiPublicWarmFeedRoute
 }
@@ -289,6 +298,7 @@ export interface FileRouteTypes {
     | '/event/$id'
     | '/notification/$id'
     | '/ticket/$id'
+    | '/transaction/$id'
     | '/api/public/live-pulse'
     | '/api/public/warm-feed'
   fileRoutesByTo: FileRoutesByTo
@@ -318,6 +328,7 @@ export interface FileRouteTypes {
     | '/event/$id'
     | '/notification/$id'
     | '/ticket/$id'
+    | '/transaction/$id'
     | '/api/public/live-pulse'
     | '/api/public/warm-feed'
   id:
@@ -347,6 +358,7 @@ export interface FileRouteTypes {
     | '/event/$id'
     | '/notification/$id'
     | '/ticket/$id'
+    | '/transaction/$id'
     | '/api/public/live-pulse'
     | '/api/public/warm-feed'
   fileRoutesById: FileRoutesById
@@ -377,6 +389,7 @@ export interface RootRouteChildren {
   EventIdRoute: typeof EventIdRoute
   NotificationIdRoute: typeof NotificationIdRoute
   TicketIdRoute: typeof TicketIdRoute
+  TransactionIdRoute: typeof TransactionIdRoute
   ApiPublicLivePulseRoute: typeof ApiPublicLivePulseRoute
   ApiPublicWarmFeedRoute: typeof ApiPublicWarmFeedRoute
 }
@@ -558,6 +571,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TicketIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/transaction/$id': {
+      id: '/transaction/$id'
+      path: '/transaction/$id'
+      fullPath: '/transaction/$id'
+      preLoaderRoute: typeof TransactionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/live-pulse': {
       id: '/api/public/live-pulse'
       path: '/api/public/live-pulse'
@@ -601,6 +621,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventIdRoute: EventIdRoute,
   NotificationIdRoute: NotificationIdRoute,
   TicketIdRoute: TicketIdRoute,
+  TransactionIdRoute: TransactionIdRoute,
   ApiPublicLivePulseRoute: ApiPublicLivePulseRoute,
   ApiPublicWarmFeedRoute: ApiPublicWarmFeedRoute,
 }
