@@ -158,6 +158,19 @@ export const getTransactions = createServerFn({ method: "GET" })
     return data ?? [];
   });
 
+export const getTransaction = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => d)
+  .handler(async ({ data, context }) => {
+    const { data: tx } = await context.supabase
+      .from("wallet_transactions")
+      .select("*")
+      .eq("id", data.id)
+      .maybeSingle();
+    return tx;
+  });
+
+
 export const settleMyBets = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
