@@ -65,7 +65,7 @@ type DepositRow = Awaited<ReturnType<typeof getMyDeposits>>[number];
 type WithdrawalRow = Awaited<ReturnType<typeof getMyWithdrawals>>[number];
 
 function WalletPage() {
-  const { balance, bonus, user, country, refresh } = useApp();
+  const { balance, bonus, bonusLocked, user, country, refresh } = useApp();
   const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
   const [amountStr, setAmountStr] = useState("");
   const amount = parseAmount(amountStr);
