@@ -110,7 +110,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     enabled: !!user,
     queryFn: () => getProfile(),
     staleTime: 10_000,
+    retry: 3,
+    placeholderData: (prev) => prev,
   });
+
 
   useEffect(() => {
     setActiveCurrency(profile?.currency ?? "USD");
