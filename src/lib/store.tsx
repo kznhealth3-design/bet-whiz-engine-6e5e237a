@@ -25,6 +25,8 @@ export type Selection = {
   pick: string;
   point?: number | null;
   odds: number;
+  /** Snapshot completo de las cuotas del mercado al publicarse el pronóstico VIP. */
+  marketOutcomes?: Array<{ name: string; price: number; point?: number | null }>;
   commenceTime?: string | null;
   /** Monto mínimo en USD fijado por el equipo VIP (solo pronósticos VIP). */
   minStakeUsd?: number | null;
@@ -184,6 +186,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
               pick: s.pick,
               point: s.point ?? null,
               odds: s.odds,
+              marketOutcomes: s.marketOutcomes,
               commenceTime: s.commenceTime ?? null,
             })),
           },
@@ -217,6 +220,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
                   pick: s.pick,
                   point: s.point ?? null,
                   odds: s.odds,
+                  marketOutcomes: s.marketOutcomes,
                   commenceTime: s.commenceTime ?? null,
                 },
               ],

@@ -167,6 +167,13 @@ export function VipPicks() {
                         pick: p.pick,
                         point: p.point === null ? null : Number(p.point),
                         odds: Number(p.odds),
+                        marketOutcomes: Array.isArray(p.market_outcomes)
+                          ? (p.market_outcomes as Array<{
+                              name: string;
+                              price: number;
+                              point?: number | null;
+                            }>)
+                          : undefined,
                         commenceTime: p.commence_time,
                         minStakeUsd: minUsd,
                         hidden: true,

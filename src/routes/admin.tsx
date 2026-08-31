@@ -520,7 +520,7 @@ function Picks() {
         .slice(0, 12)
     : [];
 
-  const addLeg = (e: NormalizedEvent, marketKey: string, o: Outcome) => {
+  const addLeg = (e: NormalizedEvent, marketKey: string, o: Outcome, outcomes: Outcome[]) => {
     const key = `${e.id}-${marketKey}-${o.name}-${o.point ?? ""}`;
     setLegs((p) =>
       p.some((l) => l.key === key)
@@ -538,6 +538,11 @@ function Picks() {
               pick: o.name,
               point: o.point ?? null,
               odds: o.price,
+              marketOutcomes: outcomes.map((outcome) => ({
+                name: outcome.name,
+                price: outcome.price,
+                point: outcome.point ?? null,
+              })),
               commenceTime: e.commenceTime,
             },
           ],
@@ -643,7 +648,7 @@ function Picks() {
                             return (
                               <button
                                 key={key}
-                                onClick={() => addLeg(e, mk, o)}
+                                onClick={() => addLeg(e, mk, o, outs)}
                                 className={cn(
                                   "rounded-md border px-2 py-1 text-[11px] font-semibold",
                                   on

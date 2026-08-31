@@ -288,6 +288,7 @@ export type PickLegInput = {
   pick: string;
   point?: number | null;
   odds: number;
+  marketOutcomes: Array<{ name: string; price: number; point?: number | null }>;
   commenceTime?: string | null;
 };
 
@@ -342,6 +343,7 @@ export const adminCreatePick = createServerFn({ method: "POST" })
       pick: l.pick,
       point: l.point ?? null,
       odds: l.odds,
+      market_outcomes: l.marketOutcomes,
       min_stake_usd: data.minStakeUsd,
       note: data.note ?? null,
       commence_time: l.commenceTime || null,

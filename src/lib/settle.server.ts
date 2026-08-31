@@ -13,6 +13,7 @@ type SelRow = {
   point: number | null;
   match_name: string;
   commence_time?: string | null;
+  market_outcomes?: unknown;
 };
 
 type Grade = "abierta" | "ganada" | "perdida" | "anulada";
@@ -115,6 +116,33 @@ export function realOdds(
   return hit && Number.isFinite(hit.price) && hit.price > 1 ? hit.price : null;
 }
 
+/** Busca la cuota del resultado ganador dentro del snapshot guardado al publicar. */
+export function snapshotOdds(
+  snapshot: unknown,
+  outcome: { pick: string; point: number | null },
+): number | null {
+  if (!Array.isArray(snapshot)) return null;
+  const norm = (value: unknown) => String(value ?? "").trim().toLowerCase();
+  const candidates = snapshot.filter(
+    (item): item is { name: string; price: number; point?: number | null } =>
+      typeof item === "object" &&
+      item !== null &&
+      typeof (item as { name?: unknown }).name === "string" &&
+      Number.isFinite(Number((item as { price?: unknown }).price)),
+  );
+  const exact = candidates.find(
+    (item) =>
+      norm(item.name) === norm(outcome.pick) &&
+      (outcome.point === null ||
+        item.point === undefined ||
+        item.point === null ||
+        Number(item.point) === outcome.point),
+  );
+  const named = exact ?? candidates.find((item) => norm(item.name) === norm(outcome.pick));
+  const price = Number(named?.price);
+  return Number.isFinite(price) && price > 1 ? price : null;
+}
+
 
 /**
  * Cuota real del mercado para el resultado ganador. Si el marcador del
@@ -125,7 +153,10 @@ export async function resolveRealOdds(
   baseKey: string,
   ev: ScoreEvent,
   outcome: { pick: string; point: number | null },
+  marketOutcomes?: unknown,
 ): Promise<number | null> {
+  const saved = snapshotOdds(marketOutcomes, outcome);
+  if (saved) return saved;
   const direct = realOdds(baseKey, ev, outcome);
   if (direct) return direct;
   try {
@@ -149,21 +180,26 @@ export async function revealVipPick(
   if (!ev.completed || ev.homeScore === null || ev.awayScore === null) return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const label = vipOutcomeLabel(baseKey, actual, ev);
-  const odds = await resolveRealOdds(baseKey, ev, actual);
-  const update = {
-    result: "ganada",
-    resolved_pick: label,
-    resolved_point: actual.point,
-    resolved_odds: odds,
-    score_summary: `${ev.homeScore}:${ev.awayScore}`,
-    settled_at: new Date().toISOString(),
-  };
-  await supabaseAdmin
+  const { data: picks } = await supabaseAdmin
     .from("vip_picks")
-    .update(update)
+    .select("id, market_outcomes")
     .eq("event_id", ev.id)
     .eq("market_key", baseKey)
     .is("settled_at", null);
+  for (const pick of picks ?? []) {
+    const odds = await resolveRealOdds(baseKey, ev, actual, pick.market_outcomes);
+    await supabaseAdmin
+      .from("vip_picks")
+      .update({
+        result: "ganada",
+        resolved_pick: label,
+        resolved_point: actual.point,
+        resolved_odds: odds,
+        score_summary: `${ev.homeScore}:${ev.awayScore}`,
+        settled_at: new Date().toISOString(),
+      })
+      .eq("id", pick.id);
+  }
 }
 
 
@@ -270,7 +306,7 @@ async function settleBets(userId?: string) {
   const betIds = bets.map((b) => b.id);
   const { data: sels } = await supabaseAdmin
     .from("bet_selections")
-    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, league, commence_time")
+    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, league, commence_time, market_outcomes")
     .in("bet_id", betIds)
     .eq("result", "abierta");
   if (!sels || sels.length === 0) return { graded: 0, settled: 0 };
@@ -319,7 +355,7 @@ async function settleBets(userId?: string) {
       if (actual) {
         update.pick = vipOutcomeLabel(baseKey, actual, ev);
         update.point = actual.point;
-        const odds = await resolveRealOdds(baseKey, ev, actual);
+        const odds = await resolveRealOdds(baseKey, ev, actual, s.market_outcomes);
         if (odds) update.odds = odds;
         await revealVipPick(ev, baseKey, actual);
       }
@@ -375,7 +411,7 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
 
   let selQuery = supabaseAdmin
     .from("bet_selections")
-    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, result, bets!inner(user_id)")
+    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, result, market_outcomes, bets!inner(user_id)")
     .neq("result", "abierta")
     .or("market_key.like.vip-%,market.ilike.VIP%")
     .order("id", { ascending: true })
@@ -398,7 +434,7 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
     const actual = actualOutcome(baseKey, ev, s.point);
     if (!actual) continue;
     const label = vipOutcomeLabel(baseKey, actual, ev);
-    const odds = await resolveRealOdds(baseKey, ev, actual);
+    const odds = await resolveRealOdds(baseKey, ev, actual, s.market_outcomes);
     const update: {
       result: Grade;
       pick: string;
