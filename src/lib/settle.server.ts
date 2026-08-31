@@ -414,13 +414,25 @@ async function settleBets(userId?: string) {
   if (!bets || bets.length === 0) return { graded: 0, settled: 0 };
 
   const betIds = bets.map((b) => b.id);
-  const { data: sels } = await supabaseAdmin
+  const selectionColumns =
+    "id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, league, commence_time, market_outcomes";
+  const legacySelectionColumns =
+    "id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, league, commence_time";
+  let { data: sels, error: selectionsError } = await supabaseAdmin
     .from("bet_selections")
-    .select(
-      "id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, league, commence_time, market_outcomes",
-    )
+    .select(selectionColumns)
     .in("bet_id", betIds)
     .eq("result", "abierta");
+  if (selectionsError?.message.includes("market_outcomes")) {
+    const legacy = await supabaseAdmin
+      .from("bet_selections")
+      .select(legacySelectionColumns)
+      .in("bet_id", betIds)
+      .eq("result", "abierta");
+    sels = legacy.data?.map((selection) => ({ ...selection, market_outcomes: null })) ?? null;
+    selectionsError = legacy.error;
+  }
+  if (selectionsError) throw new Error(`No se pudieron consultar las apuestas: ${selectionsError.message}`);
   if (!sels || sels.length === 0) return { graded: 0, settled: 0 };
 
   const scores = new Map<string, ScoreEvent>();
@@ -538,7 +550,22 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
     .order("id", { ascending: true })
     .limit(limit);
   if (userId) selQuery = selQuery.eq("bets.user_id", userId);
-  const { data: sels, error: selectError } = await selQuery;
+  let { data: sels, error: selectError } = await selQuery;
+  if (selectError?.message.includes("market_outcomes")) {
+    let legacyQuery = supabaseAdmin
+      .from("bet_selections")
+      .select(
+        "id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, result, bets!inner(user_id)",
+      )
+      .neq("result", "abierta")
+      .or("market_key.like.vip-%,market.ilike.VIP%")
+      .order("id", { ascending: true })
+      .limit(limit);
+    if (userId) legacyQuery = legacyQuery.eq("bets.user_id", userId);
+    const legacy = await legacyQuery;
+    sels = legacy.data?.map((selection) => ({ ...selection, market_outcomes: null })) ?? null;
+    selectError = legacy.error;
+  }
   if (selectError)
     throw new Error(`No se pudieron consultar las apuestas VIP: ${selectError.message}`);
   const vip = (sels ?? []).filter((s) => isVipSelection(s as unknown as SelRow));
