@@ -51,9 +51,9 @@ export const getProfile = createServerFn({ method: "GET" })
         });
         const converted = Number(local ?? 0);
         if (converted > 500) {
-          const patch: Record<string, number> = {};
-          if (bonus === 500) patch["bonus"] = converted;
-          if (locked === 500) patch["bonus_locked"] = converted;
+          const patch: { bonus?: number; bonus_locked?: number } = {};
+          if (bonus === 500) patch.bonus = converted;
+          if (locked === 500) patch.bonus_locked = converted;
           const { error: fixError } = await context.supabase
             .from("profiles")
             .update(patch)
