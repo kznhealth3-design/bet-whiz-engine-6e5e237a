@@ -299,6 +299,7 @@ export type Database = {
         Row: {
           balance: number
           bonus: number
+          bonus_locked: number
           country: string | null
           created_at: string
           currency: string
@@ -326,6 +327,7 @@ export type Database = {
         Insert: {
           balance?: number
           bonus?: number
+          bonus_locked?: number
           country?: string | null
           created_at?: string
           currency?: string
@@ -353,6 +355,7 @@ export type Database = {
         Update: {
           balance?: number
           bonus?: number
+          bonus_locked?: number
           country?: string | null
           created_at?: string
           currency?: string
@@ -569,6 +572,7 @@ export type Database = {
         Returns: {
           balance: number
           bonus: number
+          bonus_locked: number
           country: string | null
           created_at: string
           currency: string
@@ -605,6 +609,7 @@ export type Database = {
         Returns: {
           balance: number
           bonus: number
+          bonus_locked: number
           country: string | null
           created_at: string
           currency: string
@@ -641,6 +646,7 @@ export type Database = {
         Returns: {
           balance: number
           bonus: number
+          bonus_locked: number
           country: string | null
           created_at: string
           currency: string

@@ -65,7 +65,7 @@ type DepositRow = Awaited<ReturnType<typeof getMyDeposits>>[number];
 type WithdrawalRow = Awaited<ReturnType<typeof getMyWithdrawals>>[number];
 
 function WalletPage() {
-  const { balance, bonus, user, country, refresh } = useApp();
+  const { balance, bonus, bonusLocked, user, country, refresh } = useApp();
   const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
   const [amountStr, setAmountStr] = useState("");
   const amount = parseAmount(amountStr);
@@ -208,12 +208,19 @@ function WalletPage() {
         <p className="mt-1 font-display text-3xl font-bold text-gold">{money(balance)}</p>
         <Link
           to="/bonus"
-          className="mt-2 flex items-center justify-between rounded-lg border border-gold/40 bg-elevated px-3 py-2"
+          className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-gold/40 bg-elevated px-3 py-2"
         >
-          <span className="text-xs text-muted-foreground">
+          <span className="min-w-0 text-xs text-muted-foreground">
             Bono (no retirable): <b className="text-gold">{money(bonus)}</b>
+            {bonusLocked > 0 && (
+              <>
+                <br />
+                Por liberar con tus depósitos:{" "}
+                <b className="text-gold">{money(bonusLocked)}</b>
+              </>
+            )}
           </span>
-          <span className="text-[10px] font-bold text-gold">VER BONO</span>
+          <span className="shrink-0 text-[10px] font-bold text-gold">VER BONO</span>
         </Link>
       </div>
 

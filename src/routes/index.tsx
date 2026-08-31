@@ -510,7 +510,7 @@ function Index() {
         <div className="min-w-0 flex-1">
           <p className="font-display text-sm font-bold">BONO DE BIENVENIDA</p>
           <p className="text-xs text-muted-foreground">
-            Recibe hasta <span className="font-bold text-gold">100%</span> en tu primer{" "}
+            Se libera <span className="font-bold text-gold">poco a poco</span> con cada{" "}
             <span className="text-gold">depósito</span>
           </p>
         </div>

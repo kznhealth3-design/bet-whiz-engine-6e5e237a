@@ -4,7 +4,7 @@ import { Gift, Lock, ShieldCheck, Wallet } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { getTransactions } from "@/lib/betting.functions";
 import { money } from "@/lib/sports";
-import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
+import { useFx } from "@/lib/fx";
 
 export const Route = createFileRoute("/bonus")({
   ssr: false,
@@ -30,15 +30,17 @@ export const Route = createFileRoute("/bonus")({
 
 const RULES = [
   "El bono es un saldo promocional independiente de tu saldo real.",
+  "El bono de bienvenida se libera poco a poco: por cada depósito aprobado recibes la misma cantidad en bono, hasta agotarlo.",
   "El bono no se puede retirar, pero sí puedes apostarlo.",
   "Las ganancias de una apuesta pagada con bono se acreditan a tu saldo real y sí son retirables.",
   "No se puede usar para activar la membresía VIP ni el seguro de apuestas.",
   "No se puede usar en los pronósticos VIP que envía el equipo.",
 ];
 
+const WELCOME_BONUS_USD = 500;
 
 function BonusPage() {
-  const { user, balance, bonus, authReady } = useApp();
+  const { user, balance, bonus, bonusLocked, authReady } = useApp();
   const { toLocal } = useFx();
 
   const { data: txs = [] } = useQuery({
@@ -63,13 +65,18 @@ function BonusPage() {
       </div>
     );
 
+  const total = bonus + bonusLocked;
+  const progress = total > 0 ? Math.min(100, Math.round((bonus / total) * 100)) : 0;
+
   return (
     <div className="px-3 pb-6 pt-3">
       <div className="surface-card rounded-2xl border border-gold/50 p-4 text-center">
         <span className="gold-gradient mx-auto mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground">
           <Gift className="size-7" />
         </span>
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">Saldo de bono</p>
+        <p className="text-xs uppercase tracking-wider text-muted-foreground">
+          Bono disponible
+        </p>
         <p className="mt-1 font-display text-3xl font-bold text-gold">{money(bonus)}</p>
         <p className="mt-1 text-[11px] text-muted-foreground">
           Saldo real disponible: <b>{money(balance)}</b>
@@ -77,19 +84,27 @@ function BonusPage() {
       </div>
 
       <div className="surface-card mt-3 rounded-xl p-4">
-        <p className="font-display text-sm font-bold">100% EN TU PRIMER DEPÓSITO</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Deposita desde {money(toLocal(MIN_DEPOSIT_USD))} y el equipo acreditará automáticamente un
-          bono igual al monto de tu primer depósito aprobado. Recibirás un aviso por correo y en tus
-          notificaciones.
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-muted-foreground">Bono de bienvenida por liberar</span>
+          <b className="text-gold">{money(bonusLocked)}</b>
+        </div>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-elevated">
+          <div className="gold-gradient h-full rounded-full" style={{ width: `${progress}%` }} />
+        </div>
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          Tu bono de bienvenida ({money(toLocal(WELCOME_BONUS_USD))}) se libera poco a poco: por
+          cada depósito aprobado se te acredita la misma cantidad en bono hasta agotarlo. Por
+          ejemplo, si depositas {money(toLocal(100))} recibirás {money(toLocal(100))} de bono y
+          quedarán {money(toLocal(400))} por liberar.
         </p>
         <Link
           to="/wallet"
           className="gold-gradient mt-3 flex h-11 items-center justify-center gap-2 rounded-xl font-display text-sm font-bold text-primary-foreground"
         >
-          <Wallet className="size-4" /> DEPOSITAR Y RECLAMAR
+          <Wallet className="size-4" /> DEPOSITAR Y LIBERAR BONO
         </Link>
       </div>
+
 
       <h2 className="mt-5 font-display text-sm font-bold">CONDICIONES DEL BONO</h2>
       <div className="surface-card mt-2 divide-y divide-border rounded-xl">

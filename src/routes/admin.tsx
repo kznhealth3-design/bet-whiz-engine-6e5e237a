@@ -913,6 +913,12 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
               <Row label="Moneda" value={p.currency} />
               <Row label="Saldo" value={Number(p.balance).toFixed(2)} />
               <Row label="Bono" value={Number(p.bonus).toFixed(2)} />
+              <Row
+                label="Bono por liberar"
+                value={Number(
+                  (p as { bonus_locked?: number }).bonus_locked ?? 0,
+                ).toFixed(2)}
+              />
               <Row label="Membresía" value={`${p.membership_plan} · ${p.membership_status}`} />
               <Row label="Vence" value={fmtDate(p.membership_expires_at)} />
               <Row label="Seguro" value={p.insurance_status} />

@@ -39,6 +39,7 @@ type Ctx = {
   authReady: boolean;
   balance: number;
   bonus: number;
+  bonusLocked: number;
   currency: string;
   country: string | null;
   fullName: string;
@@ -139,6 +140,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     authReady,
     balance: Number(profile?.balance ?? 0),
     bonus: Number(profile?.bonus ?? 0),
+    bonusLocked: Number(
+      (profile as { bonus_locked?: number } | undefined)?.bonus_locked ?? 0,
+    ),
     currency: profile?.currency ?? "USD",
     country: profile?.country ?? null,
     fullName:
