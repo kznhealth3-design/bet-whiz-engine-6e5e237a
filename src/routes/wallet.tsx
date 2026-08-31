@@ -70,8 +70,8 @@ type WithdrawalRow = Awaited<ReturnType<typeof getMyWithdrawals>>[number];
 function WalletPage() {
   const { mode: modeParam } = Route.useSearch();
   const { balance, bonus, bonusLocked, user, country, refresh } = useApp();
-  const [mode, setMode] = useState<"deposit" | "withdraw">(modeParam);
-  useEffect(() => setMode(modeParam), [modeParam]);
+  const [mode, setMode] = useState<"deposit" | "withdraw">(modeParam ?? "deposit");
+  useEffect(() => { if (modeParam) setMode(modeParam); }, [modeParam]);
   const [amountStr, setAmountStr] = useState("");
   const amount = parseAmount(amountStr);
   const [method, setMethod] = useState(METHODS[0]!);
