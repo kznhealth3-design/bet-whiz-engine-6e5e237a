@@ -22,6 +22,13 @@
       "when": 1788150401650,
       "tag": "0002_vip_picks_read_settled",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1788152250920,
+      "tag": "0003_store_vip_market_outcomes",
+      "breakpoints": true
     }
   ]
 }
