@@ -149,6 +149,32 @@ export function snapshotOdds(
 }
 
 /**
+ * Cuota aproximada cuando el resultado real no figura en el mercado guardado
+ * (por ejemplo un marcador exacto poco probable): se usa el marcador espejo
+ * (3-2 ↔ 2-3) y, si tampoco existe, la cuota más alta del mercado. Así nunca
+ * se muestra la cuota que publicó el admin para un resultado distinto.
+ */
+function approxOddsFromSnapshot(
+  baseKey: string,
+  snapshot: unknown,
+  outcome: { pick: string; point: number | null },
+): number | null {
+  if (!Array.isArray(snapshot) || snapshot.length === 0) return null;
+  if (baseKey === "correct_score") {
+    const m = /^(\d+)\s*-\s*(\d+)$/.exec(outcome.pick.trim());
+    if (m) {
+      const mirror = snapshotOdds(snapshot, { pick: `${m[2]}-${m[1]}`, point: null });
+      if (mirror) return mirror;
+    }
+  }
+  const prices = snapshot
+    .map((item) => Number((item as { price?: unknown })?.price))
+    .filter((p) => Number.isFinite(p) && p > 1);
+  if (prices.length === 0) return null;
+  return Math.max(...prices);
+}
+
+/**
  * Cuota real del mercado para el resultado ganador. Si el marcador del
  * proveedor no trae cuotas, se consultan las del partido en su liga. Nunca se
  * usa la cuota que publicó el admin.
@@ -165,11 +191,14 @@ export async function resolveRealOdds(
   if (direct) return direct;
   try {
     const markets = await fetchEventMarkets(ev.id);
-    return realOdds(baseKey, { ...ev, markets }, outcome);
+    const live = realOdds(baseKey, { ...ev, markets }, outcome);
+    if (live) return live;
   } catch {
-    return null;
+    /* sin cuotas del proveedor */
   }
+  return approxOddsFromSnapshot(baseKey, marketOutcomes, outcome);
 }
+
 
 /**
  * Revela el resultado en el pronóstico VIP publicado: al terminar el partido
