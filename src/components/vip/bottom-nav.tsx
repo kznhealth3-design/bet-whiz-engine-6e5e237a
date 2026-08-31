@@ -10,6 +10,7 @@ const ITEMS = [
   { to: "/live", label: "En Vivo", Icon: Radio },
   { to: "/bets", label: "Mis Apuestas", Icon: ScrollText },
   { to: "/wallet", label: "Billetera", Icon: Wallet },
+  { to: "/club-vip", label: "Club VIP", Icon: Crown },
   { to: "/profile", label: "Perfil", Icon: UserRound },
 ] as const;
 
