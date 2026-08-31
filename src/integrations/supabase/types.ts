@@ -41,6 +41,7 @@ export type Database = {
           league: string
           market: string
           market_key: string
+          market_outcomes: Json | null
           match_name: string
           odds: number
           pick: string
@@ -57,6 +58,7 @@ export type Database = {
           league: string
           market: string
           market_key?: string
+          market_outcomes?: Json | null
           match_name: string
           odds: number
           pick: string
@@ -73,6 +75,7 @@ export type Database = {
           league?: string
           market?: string
           market_key?: string
+          market_outcomes?: Json | null
           match_name?: string
           odds?: number
           pick?: string
@@ -409,6 +412,7 @@ export type Database = {
           league: string
           market: string
           market_key: string
+          market_outcomes: Json | null
           match_name: string
           min_stake_usd: number
           note: string | null
@@ -435,6 +439,7 @@ export type Database = {
           league?: string
           market?: string
           market_key?: string
+          market_outcomes?: Json | null
           match_name: string
           min_stake_usd?: number
           note?: string | null
@@ -461,6 +466,7 @@ export type Database = {
           league?: string
           market?: string
           market_key?: string
+          market_outcomes?: Json | null
           match_name?: string
           min_stake_usd?: number
           note?: string | null

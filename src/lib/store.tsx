@@ -25,6 +25,8 @@ export type Selection = {
   pick: string;
   point?: number | null;
   odds: number;
+  /** Snapshot completo de las cuotas del mercado al publicarse el pronóstico VIP. */
+  marketOutcomes?: Array<{ name: string; price: number; point?: number | null }> | undefined;
   commenceTime?: string | null;
   /** Monto mínimo en USD fijado por el equipo VIP (solo pronósticos VIP). */
   minStakeUsd?: number | null;
@@ -63,7 +65,6 @@ type Ctx = {
   refresh: () => void;
   signOut: () => Promise<void>;
 };
-
 
 const KEY = "vipbet-slip-v2";
 const AppCtx = createContext<Ctx | null>(null);
@@ -125,7 +126,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // abre cuando quiera desde el botón del boleto.
   }, []);
 
-
   const totalOdds = useMemo(() => slip.reduce((acc, s) => acc * s.odds, 1), [slip]);
 
   const refresh = useCallback(() => {
@@ -157,9 +157,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     slipOpen,
     totalOdds,
     toggle,
-    refreshSelection: (s) => setSlip((current) => current.map((item) =>
-      item.id === s.id && item.odds !== s.odds ? { ...item, odds: s.odds } : item,
-    )),
+    refreshSelection: (s) =>
+      setSlip((current) =>
+        current.map((item) =>
+          item.id === s.id && item.odds !== s.odds ? { ...item, odds: s.odds } : item,
+        ),
+      ),
     isPicked: (id) => slip.some((s) => s.id === id),
     clearSlip: () => {
       setSlip([]);
@@ -184,6 +187,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
               pick: s.pick,
               point: s.point ?? null,
               odds: s.odds,
+              marketOutcomes: s.marketOutcomes,
               commenceTime: s.commenceTime ?? null,
             })),
           },
@@ -217,6 +221,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
                   pick: s.pick,
                   point: s.point ?? null,
                   odds: s.odds,
+                  marketOutcomes: s.marketOutcomes,
                   commenceTime: s.commenceTime ?? null,
                 },
               ],

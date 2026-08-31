@@ -160,7 +160,10 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
     for (const table of ["deposit_requests", "withdrawal_requests", "kyc_requests"] as const) {
       await supabaseAdmin.from(table).update({ decided_by: null }).eq("decided_by", data.userId);
     }
-    await supabaseAdmin.from("vip_picks").update({ created_by: null }).eq("created_by", data.userId);
+    await supabaseAdmin
+      .from("vip_picks")
+      .update({ created_by: null })
+      .eq("created_by", data.userId);
     await supabaseAdmin.from("profiles").delete().eq("id", data.userId);
 
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
@@ -193,7 +196,6 @@ export const adminDeleteWithdrawal = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
-
 
 export const adminActivateMembership = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -288,6 +290,7 @@ export type PickLegInput = {
   pick: string;
   point?: number | null;
   odds: number;
+  marketOutcomes: Array<{ name: string; price: number; point?: number | null }>;
   commenceTime?: string | null;
 };
 
@@ -342,6 +345,7 @@ export const adminCreatePick = createServerFn({ method: "POST" })
       pick: l.pick,
       point: l.point ?? null,
       odds: l.odds,
+      market_outcomes: l.marketOutcomes,
       min_stake_usd: data.minStakeUsd,
       note: data.note ?? null,
       commence_time: l.commenceTime || null,
