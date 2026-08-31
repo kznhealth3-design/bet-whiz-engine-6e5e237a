@@ -126,7 +126,7 @@ export function Header() {
       {popup && (
         <div className="pointer-events-none absolute right-2 top-14 z-50 w-[min(20rem,calc(100vw-1rem))]">
           <Link
-            to="/notifications/$id"
+            to="/notification/$id"
             params={{ id: popup.id }}
             onClick={() => setPopup(null)}
             onTouchStart={(e) => {

@@ -5,7 +5,7 @@ import { ArrowLeft, Bell } from "lucide-react";
 import { getNotification } from "@/lib/notifications.functions";
 import { useApp } from "@/lib/store";
 
-export const Route = createFileRoute("/notifications/$id")({
+export const Route = createFileRoute("/notification/$id")({
   ssr: false,
   head: () => ({
     meta: [
