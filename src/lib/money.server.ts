@@ -5,6 +5,8 @@
  * Server-only: nunca importar desde componentes.
  */
 
+import { fallbackFxRate } from "@/lib/fx-fallback";
+
 const KEY = "fx-usd-rates";
 
 type Rates = { base: "USD"; rates: Record<string, number>; updatedAt: string };
@@ -66,7 +68,7 @@ export async function moneyFor(userId: string) {
     /* ignore */
   }
   const table = currency === "USD" ? { USD: 1 } : await rates();
-  const rate = currency === "USD" ? 1 : (table[currency] ?? 1);
+  const rate = currency === "USD" ? 1 : (table[currency] ?? fallbackFxRate(currency));
   const toLocal = (usd: number) => {
     const v = usd * rate;
     return rate >= 50 ? Math.ceil(v) : Math.ceil(v * 100) / 100;

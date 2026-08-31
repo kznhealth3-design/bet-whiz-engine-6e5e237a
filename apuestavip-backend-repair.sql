@@ -410,25 +410,22 @@ END $$;
 
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
-DECLARE _metadata jsonb:=COALESCE(NEW.raw_user_meta_data,'{}'::jsonb);
+DECLARE
+  _metadata jsonb:=COALESCE(NEW.raw_user_meta_data,'{}'::jsonb);
+  _currency text:=upper(COALESCE(NULLIF(NEW.raw_user_meta_data->>'currency',''),'USD'));
+  _welcome_bonus numeric:=public.usd_to_local(500,upper(COALESCE(NULLIF(NEW.raw_user_meta_data->>'currency',''),'USD')));
 BEGIN
   INSERT INTO public.profiles(
-    id,email,display_name,balance,bonus,first_name,middle_name,last_name,phone,
+    id,email,display_name,balance,bonus,bonus_locked,first_name,middle_name,last_name,phone,
     date_of_birth,country,currency,membership_plan
   ) VALUES (
     NEW.id,NEW.email,
     COALESCE(NULLIF(trim(COALESCE(_metadata->>'first_name','')||' '||COALESCE(_metadata->>'last_name','')),''),_metadata->>'display_name',split_part(NEW.email,'@',1)),
-    0,500,_metadata->>'first_name',_metadata->>'middle_name',_metadata->>'last_name',_metadata->>'phone',
+    0,0,_welcome_bonus,_metadata->>'first_name',_metadata->>'middle_name',_metadata->>'last_name',_metadata->>'phone',
     NULLIF(_metadata->>'date_of_birth','')::date,_metadata->>'country',
-    COALESCE(NULLIF(_metadata->>'currency',''),'USD'),
+    _currency,
     COALESCE(NULLIF(_metadata->>'membership_plan',''),'estandar')
   ) ON CONFLICT(id) DO NOTHING;
-  INSERT INTO public.wallet_transactions(user_id,label,amount)
-  SELECT NEW.id,'Bono de bienvenida',500
-  WHERE NOT EXISTS (
-    SELECT 1 FROM public.wallet_transactions
-    WHERE user_id=NEW.id AND label='Bono de bienvenida'
-  );
   IF lower(COALESCE(NEW.email,''))='eprofessionaltips@gmail.com' THEN
     INSERT INTO public.user_roles(user_id,role) VALUES(NEW.id,'admin'::public.app_role)
     ON CONFLICT(user_id,role) DO NOTHING;
