@@ -322,14 +322,15 @@ export const getVipPicks = createServerFn({ method: "GET" })
     // that historical row before reading the homepage cards instead of relying
     // exclusively on the scheduled job.
     try {
-      const { backfillSettledVipBets } = await import("./settle.server");
-      await backfillSettledVipBets(context.userId, 500);
+      const { backfillSettledVipBetsThrottled } = await import("./settle.server");
+      await backfillSettledVipBetsThrottled(context.userId);
     } catch (error) {
       console.warn(
         "getVipPicks backfill failed:",
         error instanceof Error ? error.message : String(error),
       );
     }
+
 
     const since = new Date(Date.now() - 7 * 24 * 3600_000).toISOString();
     const { data, error } = await context.supabase
