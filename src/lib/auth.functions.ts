@@ -69,12 +69,16 @@ export const verifyEmailCode = createServerFn({ method: "POST" })
         <li>Retiros a tu banco local</li></ul>
         <p>¡Mucha suerte!</p>`,
     });
+    const { moneyFor } = await import("./money.server");
+    const { MEMBERSHIP_PLANS } = await import("./vip");
+    const fx = await moneyFor(context.userId);
+    const planPrice = fx.fmt(MEMBERSHIP_PLANS[0]!.price);
     await notifyUser(context.userId, {
       title: "Activa tu membresía VIP",
-      body: "Tu membresía está pendiente. Actívala por 100 USD para recibir los pronósticos VIP.",
+      body: `Tu membresía está pendiente. Actívala desde ${planPrice} para recibir los pronósticos VIP.`,
       kind: "membresia",
       html: `<p>Tu membresía aparece como <b>pendiente</b>.</p>
-        <p>Actívala por <b>100 USD</b> y obtén acceso a los pronósticos VIP, al grupo privado de Telegram y a la atención prioritaria.</p>
+        <p>Actívala desde <b>${planPrice}</b> y obtén acceso a los pronósticos VIP, al grupo privado de Telegram y a la atención prioritaria.</p>
         <p>Recuerda que el <b>seguro de apuestas es obligatorio</b> para operar con retiros garantizados.</p>`,
     });
     return { ok: true };

@@ -86,11 +86,15 @@ export const activateInsurance = createServerFn({ method: "POST" })
     const { error } = await context.supabase.rpc("activate_insurance");
     if (error) throw new Error(error.message);
     const { notifyUser } = await import("./email.server");
+    const { moneyFor } = await import("./money.server");
+    const { INSURANCE_MAX_REFUND } = await import("./vip");
+    const fx = await moneyFor(context.userId);
+    const cap = fx.fmt(INSURANCE_MAX_REFUND);
     await notifyUser(context.userId, {
       title: "Seguro de apuestas activado",
-      body: "Tu seguro está activo por 1 año con reembolso de hasta 5.000 USD.",
+      body: `Tu seguro está activo por 1 año con reembolso de hasta ${cap}.`,
       kind: "seguro",
-      html: `<p>Tu <b>seguro de apuestas</b> quedó activado por 12 meses.</p><p>Reembolsamos tus apuestas perdidas hasta un total de <b>5.000 USD</b>.</p>`,
+      html: `<p>Tu <b>seguro de apuestas</b> quedó activado por 12 meses.</p><p>Reembolsamos tus apuestas perdidas hasta un total de <b>${cap}</b>.</p>`,
     });
     return { ok: true };
   });
