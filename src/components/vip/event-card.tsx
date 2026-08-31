@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { OddsButton } from "./odds-button";
+import { TeamLogo } from "./team-logo";
 import type { NormalizedEvent, Outcome } from "@/lib/odds.server";
 import type { Selection } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -88,12 +89,18 @@ export function EventCard({
           params={{ id: e.id }}
           className="min-w-0 flex-1 text-left active:opacity-70"
         >
-          <div className="flex justify-between gap-2">
-            <span className="truncate text-sm font-medium">{e.home}</span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <TeamLogo src={e.homeLogo} name={e.home} />
+              <span className="truncate text-sm font-medium">{e.home}</span>
+            </span>
             {score && <span className="text-sm font-bold text-gold">{score.homeScore}</span>}
           </div>
-          <div className="mt-1 flex justify-between gap-2">
-            <span className="truncate text-sm font-medium">{e.away}</span>
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <TeamLogo src={e.awayLogo} name={e.away} />
+              <span className="truncate text-sm font-medium">{e.away}</span>
+            </span>
             {score && <span className="text-sm font-bold">{score.awayScore}</span>}
           </div>
           <span className="mt-1 block text-[10px] text-gold">Ver todos los mercados →</span>

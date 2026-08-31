@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { getEvent } from "@/lib/odds.functions";
 import { OddsButton } from "@/components/vip/odds-button";
+import { TeamLogo } from "@/components/vip/team-logo";
 import { marketName, outcomeLabel, orderOutcomes } from "@/lib/markets";
 import type { Outcome, NormalizedEvent } from "@/lib/odds.server";
 import type { Selection } from "@/lib/store";
@@ -90,8 +91,10 @@ function EventPage() {
                 minute: "2-digit",
               })}
         </p>
-        <h1 className="mt-2 font-display text-base font-bold leading-tight">
+        <h1 className="mt-2 flex flex-wrap items-center gap-2 font-display text-base font-bold leading-tight">
+          <TeamLogo src={ev.homeLogo} name={ev.home} className="size-6" />
           {ev.home} <span className="text-muted-foreground">vs</span> {ev.away}
+          <TeamLogo src={ev.awayLogo} name={ev.away} className="size-6" />
         </h1>
         {(ev.live || ev.completed) && (
           <p className="mt-1 font-display text-2xl font-bold text-gold">

@@ -23,6 +23,8 @@ export type NormalizedEvent = {
   league: string;
   home: string;
   away: string;
+  homeLogo: string | null;
+  awayLogo: string | null;
   commenceTime: string;
   markets: Partial<Record<MarketKey, Outcome[]>>;
   marketCount: number;
@@ -183,6 +185,8 @@ export type ScoreEvent = {
   league: string;
   home: string;
   away: string;
+  homeLogo: string | null;
+  awayLogo: string | null;
   commenceTime: string;
   completed: boolean;
   live: boolean;
@@ -197,7 +201,13 @@ type EspnCompetitor = {
   homeAway?: string;
   score?: string | number;
   linescores?: Array<{ value?: number; displayValue?: string }>;
-  team?: { displayName?: string; shortDisplayName?: string; name?: string };
+  team?: {
+    displayName?: string;
+    shortDisplayName?: string;
+    name?: string;
+    logo?: string;
+    logos?: Array<{ href?: string }>;
+  };
 };
 type EspnOddsSide = { open?: { odds?: string; line?: string }; close?: { odds?: string; line?: string } };
 type EspnOdds = {
@@ -454,6 +464,10 @@ function teamName(c: EspnCompetitor | undefined) {
   return c?.team?.displayName ?? c?.team?.shortDisplayName ?? c?.team?.name ?? "";
 }
 
+function teamLogo(c: EspnCompetitor | undefined): string | null {
+  return c?.team?.logo ?? c?.team?.logos?.[0]?.href ?? null;
+}
+
 function score(c: EspnCompetitor | undefined): number | null {
   if (!c || c.score === undefined || c.score === null || c.score === "") return null;
   const n = Number(c.score);
@@ -648,6 +662,8 @@ function toEvent(raw: EspnEvent, sport: string, league: string, leagueName: stri
     league: leagueName,
     home,
     away,
+    homeLogo: teamLogo(homeC),
+    awayLogo: teamLogo(awayC),
     commenceTime: comp.date ?? raw.date ?? new Date().toISOString(),
     completed,
     live,
@@ -679,7 +695,7 @@ async function getJson(url: string): Promise<Record<string, unknown> | null> {
 /** All events of one league for the next few days, odds included. */
 async function leagueEvents(sport: string, league: string): Promise<ScoreEvent[]> {
   return cached(
-    `espn:${sport}:${league}:${ymd()}`,
+    `espnv2:${sport}:${league}:${ymd()}`,
     async () => {
       const url = `${BASE}/${sport}/${league}/scoreboard?dates=${ymd()}-${ymd(4)}&limit=200`;
       const json = await getJson(url);
@@ -703,7 +719,7 @@ async function leagueEvents(sport: string, league: string): Promise<ScoreEvent[]
 /** Same league but only in-play data, refreshed much more often. */
 async function leagueLive(sport: string, league: string): Promise<ScoreEvent[]> {
   return cached(
-    `espnlive:${sport}:${league}`,
+    `espnlivev2:${sport}:${league}`,
     async () => {
       const json = await getJson(`${BASE}/${sport}/${league}/scoreboard?dates=${ymd()}`);
       if (!json) return [];
@@ -789,6 +805,8 @@ function toNormalized(f: ScoreEvent): NormalizedEvent {
     league: f.league,
     home: f.home,
     away: f.away,
+    homeLogo: f.homeLogo,
+    awayLogo: f.awayLogo,
     commenceTime: f.commenceTime,
     markets,
     marketCount: Object.keys(markets).length,
@@ -856,7 +874,7 @@ export async function fetchEventResults(eventIds: string[], ttl = 30 * 60_000): 
       const [sport, league, rawId] = eventId.split(":");
       if (!sport || !league || !rawId) return [];
       const ev = await cached(
-        `espnres:regulation-v2:${eventId}`,
+        `espnres:regulation-v3:${eventId}`,
         async () => {
           // Summary is event-specific and includes period scores. The scoreboard
           // endpoint can ignore `event=` and return a different match.
@@ -942,6 +960,8 @@ export async function fetchScores(sportKey: string) {
       league: e.league,
       home: e.home,
       away: e.away,
+      homeLogo: e.homeLogo,
+      awayLogo: e.awayLogo,
       commenceTime: e.commenceTime,
       homeScore: e.homeScore ?? 0,
       awayScore: e.awayScore ?? 0,
