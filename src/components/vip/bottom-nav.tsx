@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Home, Radio, ScrollText, Wallet, UserRound } from "lucide-react";
+import { Crown, Home, Radio, ScrollText, Wallet, UserRound } from "lucide-react";
 import { getMyBets } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
