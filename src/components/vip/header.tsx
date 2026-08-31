@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Menu, Plus, Search, X } from "lucide-react";
+import { Bell, Menu, Plus, X } from "lucide-react";
 import { Logo } from "./logo";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
@@ -160,19 +160,6 @@ export function Header() {
         </div>
       )}
 
-      {search && (
-        <div className="flex items-center gap-2 border-t border-border px-3 py-2">
-          <Search className="size-4 text-muted-foreground" />
-          <input
-            autoFocus
-            placeholder="Buscar equipos, ligas o eventos"
-            className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-          />
-          <button aria-label="Cerrar búsqueda" onClick={() => setSearch(false)}>
-            <X className="size-4 text-muted-foreground" />
-          </button>
-        </div>
-      )}
 
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="left" className="w-72 overflow-y-auto border-border bg-card">
