@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { getEvent } from "@/lib/odds.functions";
 import { OddsButton } from "@/components/vip/odds-button";
+import { TeamLogo } from "@/components/vip/team-logo";
 import { marketName, outcomeLabel, orderOutcomes } from "@/lib/markets";
 import type { Outcome, NormalizedEvent } from "@/lib/odds.server";
 import type { Selection } from "@/lib/store";
