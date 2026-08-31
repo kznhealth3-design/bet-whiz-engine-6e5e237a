@@ -66,7 +66,6 @@ type Ctx = {
   signOut: () => Promise<void>;
 };
 
-
 const KEY = "vipbet-slip-v2";
 const AppCtx = createContext<Ctx | null>(null);
 
@@ -127,7 +126,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // abre cuando quiera desde el botón del boleto.
   }, []);
 
-
   const totalOdds = useMemo(() => slip.reduce((acc, s) => acc * s.odds, 1), [slip]);
 
   const refresh = useCallback(() => {
@@ -159,9 +157,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     slipOpen,
     totalOdds,
     toggle,
-    refreshSelection: (s) => setSlip((current) => current.map((item) =>
-      item.id === s.id && item.odds !== s.odds ? { ...item, odds: s.odds } : item,
-    )),
+    refreshSelection: (s) =>
+      setSlip((current) =>
+        current.map((item) =>
+          item.id === s.id && item.odds !== s.odds ? { ...item, odds: s.odds } : item,
+        ),
+      ),
     isPicked: (id) => slip.some((s) => s.id === id),
     clearSlip: () => {
       setSlip([]);

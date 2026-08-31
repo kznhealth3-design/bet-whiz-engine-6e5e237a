@@ -1,7 +1,6 @@
 import { fetchEventMarkets, fetchEventResults, type Outcome, type ScoreEvent } from "./odds.server";
 import { outcomeLabel } from "./markets";
 
-
 type SelRow = {
   id: string;
   bet_id: string;
@@ -111,7 +110,10 @@ export function realOdds(
     outs.find(
       (o) =>
         norm(o.name) === norm(outcome.pick) &&
-        (outcome.point === null || o.point === undefined || o.point === null || o.point === outcome.point),
+        (outcome.point === null ||
+          o.point === undefined ||
+          o.point === null ||
+          o.point === outcome.point),
     ) ?? outs.find((o) => norm(o.name) === norm(outcome.pick));
   return hit && Number.isFinite(hit.price) && hit.price > 1 ? hit.price : null;
 }
@@ -122,7 +124,10 @@ export function snapshotOdds(
   outcome: { pick: string; point: number | null },
 ): number | null {
   if (!Array.isArray(snapshot)) return null;
-  const norm = (value: unknown) => String(value ?? "").trim().toLowerCase();
+  const norm = (value: unknown) =>
+    String(value ?? "")
+      .trim()
+      .toLowerCase();
   const candidates = snapshot.filter(
     (item): item is { name: string; price: number; point?: number | null } =>
       typeof item === "object" &&
@@ -142,7 +147,6 @@ export function snapshotOdds(
   const price = Number(named?.price);
   return Number.isFinite(price) && price > 1 ? price : null;
 }
-
 
 /**
  * Cuota real del mercado para el resultado ganador. Si el marcador del
@@ -200,7 +204,6 @@ export async function revealVipPick(
       .eq("id", pick.id);
   }
 }
-
 
 export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: string): Grade {
   if (!ev.completed || ev.homeScore === null || ev.awayScore === null) return "abierta";
@@ -294,10 +297,7 @@ export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: 
 async function settleBets(userId?: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-  let betQuery = supabaseAdmin
-    .from("bets")
-    .select("id")
-    .eq("status", "abierta");
+  let betQuery = supabaseAdmin.from("bets").select("id").eq("status", "abierta");
   if (userId) betQuery = betQuery.eq("user_id", userId);
   const { data: bets } = await betQuery;
   if (!bets || bets.length === 0) return { graded: 0, settled: 0 };
@@ -305,7 +305,9 @@ async function settleBets(userId?: string) {
   const betIds = bets.map((b) => b.id);
   const { data: sels } = await supabaseAdmin
     .from("bet_selections")
-    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, league, commence_time, market_outcomes")
+    .select(
+      "id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, league, commence_time, market_outcomes",
+    )
     .in("bet_id", betIds)
     .eq("result", "abierta");
   if (!sels || sels.length === 0) return { graded: 0, settled: 0 };
@@ -321,9 +323,10 @@ async function settleBets(userId?: string) {
       // provider event ID. They can never receive a real score, so cancel and
       // refund them after the event date instead of leaving funds locked.
       const legacy = !/^[a-z-]+:[a-z0-9._-]+:\d+$/i.test(s.event_id);
-      const old = "commence_time" in s && typeof s.commence_time === "string"
-        ? Date.now() - new Date(s.commence_time).getTime() > 24 * 3600_000
-        : false;
+      const old =
+        "commence_time" in s && typeof s.commence_time === "string"
+          ? Date.now() - new Date(s.commence_time).getTime() > 24 * 3600_000
+          : false;
       if (legacy && old) {
         await supabaseAdmin
           .from("bet_selections")
@@ -371,8 +374,15 @@ async function settleBets(userId?: string) {
       .select("odds, result")
       .eq("bet_id", id);
     if (!legs || legs.length === 0) continue;
-    const totalOdds = legs.reduce((acc, l) => acc * (l.result === "anulada" ? 1 : Number(l.odds)), 1);
-    const { data: bet } = await supabaseAdmin.from("bets").select("stake").eq("id", id).maybeSingle();
+    const totalOdds = legs.reduce(
+      (acc, l) => acc * (l.result === "anulada" ? 1 : Number(l.odds)),
+      1,
+    );
+    const { data: bet } = await supabaseAdmin
+      .from("bets")
+      .select("stake")
+      .eq("id", id)
+      .maybeSingle();
     if (!bet) continue;
     await supabaseAdmin
       .from("bets")
@@ -382,7 +392,6 @@ async function settleBets(userId?: string) {
       })
       .eq("id", id);
   }
-
 
   let settled = 0;
   for (const id of betIds) {
@@ -410,14 +419,17 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
 
   let selQuery = supabaseAdmin
     .from("bet_selections")
-    .select("id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, result, market_outcomes, bets!inner(user_id)")
+    .select(
+      "id, bet_id, event_id, sport_key, market, market_key, pick, point, match_name, result, market_outcomes, bets!inner(user_id)",
+    )
     .neq("result", "abierta")
     .or("market_key.like.vip-%,market.ilike.VIP%")
     .order("id", { ascending: true })
     .limit(limit);
   if (userId) selQuery = selQuery.eq("bets.user_id", userId);
   const { data: sels, error: selectError } = await selQuery;
-  if (selectError) throw new Error(`No se pudieron consultar las apuestas VIP: ${selectError.message}`);
+  if (selectError)
+    throw new Error(`No se pudieron consultar las apuestas VIP: ${selectError.message}`);
   const vip = (sels ?? []).filter((s) => isVipSelection(s as unknown as SelRow));
   if (vip.length === 0) return { rewritten: 0, bets: 0 };
 
@@ -466,7 +478,10 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
       .maybeSingle();
     if (!legs || legs.length === 0 || !bet) continue;
     if (legs.some((l) => l.result === "abierta")) continue;
-    const totalOdds = legs.reduce((acc, l) => acc * (l.result === "anulada" ? 1 : Number(l.odds)), 1);
+    const totalOdds = legs.reduce(
+      (acc, l) => acc * (l.result === "anulada" ? 1 : Number(l.odds)),
+      1,
+    );
     const lost = legs.some((l) => l.result === "perdida");
     const newPayout = lost ? 0 : Number((Number(bet.stake) * totalOdds).toFixed(2));
     const delta = Number((newPayout - Number(bet.payout ?? 0)).toFixed(2));
@@ -502,4 +517,3 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
 
   return { rewritten, bets: touched.size };
 }
-

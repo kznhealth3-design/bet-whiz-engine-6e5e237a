@@ -129,9 +129,7 @@ export function VipPicks() {
                   ),
                 )}
               </div>
-              {head.note && (
-                <p className="mt-2 text-[11px] text-muted-foreground">{head.note}</p>
-              )}
+              {head.note && <p className="mt-2 text-[11px] text-muted-foreground">{head.note}</p>}
               {settled ? (
                 <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -142,62 +140,63 @@ export function VipPicks() {
                   </p>
                 </div>
               ) : (
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                    Monto mínimo
-                  </p>
-                  <p className="font-display text-sm font-bold text-gold">
-                    {money(toLocal(minUsd))}{" "}
-                    <span className="text-[10px] text-muted-foreground">({minUsd} USD)</span>
-                  </p>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      Monto mínimo
+                    </p>
+                    <p className="font-display text-sm font-bold text-gold">
+                      {money(toLocal(minUsd))}{" "}
+                      <span className="text-[10px] text-muted-foreground">({minUsd} USD)</span>
+                    </p>
+                  </div>
+                  <button
+                    disabled={closed}
+                    onClick={() =>
+                      legs.forEach((p) =>
+                        toggle({
+                          id: `vip-${p.id}`,
+                          eventId: p.event_id ?? p.id,
+                          sportKey: p.sport_key,
+                          match: p.match_name,
+                          league: p.league || "VIP",
+                          market: `${VIP_MARKET_PREFIX}${p.market}`,
+                          marketKey: `vip-${p.market_key}`,
+                          pick: p.pick,
+                          point: p.point === null ? null : Number(p.point),
+                          odds: Number(p.odds),
+                          marketOutcomes: Array.isArray(p.market_outcomes)
+                            ? (p.market_outcomes as Array<{
+                                name: string;
+                                price: number;
+                                point?: number | null;
+                              }>)
+                            : undefined,
+                          commenceTime: p.commence_time,
+                          minStakeUsd: minUsd,
+                          hidden: true,
+                        }),
+                      )
+                    }
+                    className={cn(
+                      "flex items-center gap-1 rounded-lg px-3 py-2 font-display text-xs font-bold",
+                      closed
+                        ? "border border-border text-muted-foreground opacity-60"
+                        : picked
+                          ? "border border-gold text-gold"
+                          : "gold-gradient text-primary-foreground",
+                    )}
+                  >
+                    {closed ? (
+                      "FINALIZADO"
+                    ) : (
+                      <>
+                        <Plus className="size-3.5" />{" "}
+                        {picked ? "EN EL BOLETO" : "AGREGAR AL BOLETO"}
+                      </>
+                    )}
+                  </button>
                 </div>
-                <button
-                  disabled={closed}
-                  onClick={() =>
-                    legs.forEach((p) =>
-                      toggle({
-                        id: `vip-${p.id}`,
-                        eventId: p.event_id ?? p.id,
-                        sportKey: p.sport_key,
-                        match: p.match_name,
-                        league: p.league || "VIP",
-                        market: `${VIP_MARKET_PREFIX}${p.market}`,
-                        marketKey: `vip-${p.market_key}`,
-                        pick: p.pick,
-                        point: p.point === null ? null : Number(p.point),
-                        odds: Number(p.odds),
-                        marketOutcomes: Array.isArray(p.market_outcomes)
-                          ? (p.market_outcomes as Array<{
-                              name: string;
-                              price: number;
-                              point?: number | null;
-                            }>)
-                          : undefined,
-                        commenceTime: p.commence_time,
-                        minStakeUsd: minUsd,
-                        hidden: true,
-                      }),
-                    )
-                  }
-                  className={cn(
-                    "flex items-center gap-1 rounded-lg px-3 py-2 font-display text-xs font-bold",
-                    closed
-                      ? "border border-border text-muted-foreground opacity-60"
-                      : picked
-                        ? "border border-gold text-gold"
-                        : "gold-gradient text-primary-foreground",
-                  )}
-                >
-                  {closed ? (
-                    "FINALIZADO"
-                  ) : (
-                    <>
-                      <Plus className="size-3.5" /> {picked ? "EN EL BOLETO" : "AGREGAR AL BOLETO"}
-                    </>
-                  )}
-                </button>
-              </div>
               )}
             </div>
           );
