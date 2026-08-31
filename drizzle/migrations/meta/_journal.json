@@ -78,6 +78,13 @@
       "when": 1788196385699,
       "tag": "0010_drop_apex_cron_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1788196920400,
+      "tag": "0011_restore_automatic_bet_settlement_schedule",
+      "breakpoints": true
     }
   ]
 }
