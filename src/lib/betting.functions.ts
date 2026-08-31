@@ -18,15 +18,27 @@ export type SelectionInput = {
 export const getProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const profileColumns =
-      "id, email, display_name, balance, bonus, bonus_locked, first_name, middle_name, last_name, phone, date_of_birth, country, currency, membership_plan, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at, vip_maintenance, email_verified, terms_accepted_at";
-    const { data, error } = await context.supabase
+    const baseColumns =
+      "id, email, display_name, balance, bonus, first_name, middle_name, last_name, phone, date_of_birth, country, currency, membership_plan, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at, vip_maintenance, email_verified, terms_accepted_at";
+    const profileColumns = `${baseColumns}, bonus_locked`;
+    let { data, error } = await context.supabase
       .from("profiles")
       .select(profileColumns)
       .eq("id", context.userId)
       .maybeSingle();
-    if (error) throw new Error(error.message);
+    if (error) {
+      // Fallback for environments where bonus_locked is not yet available:
+      // never let one missing column blank out the whole account.
+      const retry = await context.supabase
+        .from("profiles")
+        .select(baseColumns)
+        .eq("id", context.userId)
+        .maybeSingle();
+      if (retry.error) throw new Error(retry.error.message);
+      data = retry.data ? ({ ...retry.data, bonus_locked: 0 } as typeof data) : null;
+    }
     if (data) return data;
+
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const metadata = (context.claims?.user_metadata ?? {}) as Record<string, unknown>;
