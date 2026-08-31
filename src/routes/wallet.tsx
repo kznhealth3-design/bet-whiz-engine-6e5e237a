@@ -44,6 +44,9 @@ import { formatAmountInput, parseAmount } from "@/lib/format";
 
 export const Route = createFileRoute("/wallet")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>) => ({
+    mode: search["mode"] === "withdraw" ? ("withdraw" as const) : ("deposit" as const),
+  }),
   head: () => ({
     meta: [
       { title: "Billetera | Depósitos y retiros VIPBET" },
