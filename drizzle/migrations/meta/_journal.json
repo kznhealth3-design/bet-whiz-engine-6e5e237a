@@ -29,6 +29,13 @@
       "when": 1788152250920,
       "tag": "0003_store_vip_market_outcomes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1788152297472,
+      "tag": "0004_secure_vip_market_snapshot_copy",
+      "breakpoints": true
     }
   ]
 }
