@@ -351,3 +351,28 @@ export const getVipPicks = createServerFn({ method: "GET" })
       .limit(30);
     return fallback.data ?? [];
   });
+
+/**
+ * Historial completo del Club VIP: todos los pronósticos liquidados, sin
+ * límite de 7 días. Visible para cualquier usuario registrado, tenga o no
+ * membresía activa (la política "users read settled picks" lo permite).
+ */
+export const getVipHistory = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("vip_picks")
+      .select("*")
+      .not("settled_at", "is", null)
+      .order("settled_at", { ascending: false })
+      .limit(100);
+    if (!error) return data ?? [];
+    console.error("getVipHistory failed, using fallback:", error.message);
+    const fallback = await context.supabase
+      .from("vip_picks")
+      .select("*")
+      .eq("active", false)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    return fallback.data ?? [];
+  });

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Home, Radio, ScrollText, Wallet, UserRound } from "lucide-react";
+import { Crown, Home, Radio, ScrollText, Wallet, UserRound } from "lucide-react";
 import { getMyBets } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ const ITEMS = [
   { to: "/live", label: "En Vivo", Icon: Radio },
   { to: "/bets", label: "Mis Apuestas", Icon: ScrollText },
   { to: "/wallet", label: "Billetera", Icon: Wallet },
+  { to: "/club-vip", label: "Club VIP", Icon: Crown },
   { to: "/profile", label: "Perfil", Icon: UserRound },
 ] as const;
 
