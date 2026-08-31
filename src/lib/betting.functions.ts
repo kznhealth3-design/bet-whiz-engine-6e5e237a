@@ -317,6 +317,20 @@ export const getMyWithdrawals = createServerFn({ method: "GET" })
 export const getVipPicks = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    // Production can already have the user's ticket settled while the matching
+    // public VIP card is still stale (for example after a schema sync). Repair
+    // that historical row before reading the homepage cards instead of relying
+    // exclusively on the scheduled job.
+    try {
+      const { backfillSettledVipBets } = await import("./settle.server");
+      await backfillSettledVipBets(context.userId, 500);
+    } catch (error) {
+      console.warn(
+        "getVipPicks backfill failed:",
+        error instanceof Error ? error.message : String(error),
+      );
+    }
+
     const since = new Date(Date.now() - 7 * 24 * 3600_000).toISOString();
     const { data, error } = await context.supabase
       .from("vip_picks")
