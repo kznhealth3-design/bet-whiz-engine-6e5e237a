@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/vip/legal";
+import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
+import { MIN_WITHDRAW_USD } from "@/lib/banks";
+import { INSURANCE_MAX_REFUND, INSURANCE_PRICE, MEMBERSHIP_PLANS } from "@/lib/vip";
+import { money } from "@/lib/sports";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -21,6 +25,9 @@ export const Route = createFileRoute("/terms")({
 });
 
 function TermsPage() {
+  const { toLocal } = useFx();
+  const m = (usd: number) => money(toLocal(usd));
+
   return (
     <LegalPage title="Términos y condiciones">
       <h2>1. Aceptación de las condiciones</h2>
