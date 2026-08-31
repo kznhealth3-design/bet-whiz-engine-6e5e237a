@@ -4,7 +4,9 @@ function authorized(request: Request) {
   const expected = process.env["CRON_SECRET"] ?? process.env["LOVABLE_CRON_SECRET"];
   const supplied = request?.headers.get("authorization");
   const apiKey = request?.headers.get("apikey") ?? "";
+  const projectPublishableKey = "sb_publishable_p4HRaVtK39mu3j4yYSw7LQ_Z4U0ixwz";
   const keys = [
+    projectPublishableKey,
     process.env["VITE_SUPABASE_PUBLISHABLE_KEY"],
     process.env["SUPABASE_PUBLISHABLE_KEY"],
     process.env["SUPABASE_ANON_KEY"],
