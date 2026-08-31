@@ -255,14 +255,26 @@ export async function revealVipPick(
   if (!ev.completed || ev.homeScore === null || ev.awayScore === null) return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const label = vipOutcomeLabel(baseKey, actual, ev);
-  const { data: picks } = await supabaseAdmin
+  let picks: Array<{ id: string; market_outcomes?: unknown }> | null = null;
+  const primary = await supabaseAdmin
     .from("vip_picks")
     .select("id, market_outcomes")
     .eq("event_id", ev.id)
     .eq("market_key", baseKey);
+  if (primary.error) {
+    // Esquema antiguo sin `market_outcomes`: seguimos sin snapshot.
+    const legacy = await supabaseAdmin
+      .from("vip_picks")
+      .select("id")
+      .eq("event_id", ev.id)
+      .eq("market_key", baseKey);
+    picks = (legacy.data as Array<{ id: string }> | null) ?? [];
+  } else {
+    picks = (primary.data as Array<{ id: string; market_outcomes?: unknown }> | null) ?? [];
+  }
   for (const pick of picks ?? []) {
-    const odds = await resolveRealOdds(baseKey, ev, actual, pick.market_outcomes);
-    await supabaseAdmin
+    const odds = await resolveRealOdds(baseKey, ev, actual, (pick as any).market_outcomes ?? null);
+    const { error } = await supabaseAdmin
       .from("vip_picks")
       .update({
         result: "ganada",
@@ -273,7 +285,11 @@ export async function revealVipPick(
         settled_at: new Date().toISOString(),
       })
       .eq("id", pick.id);
+    if (error) {
+      console.warn("[revealVipPick] no se pudo revelar el pick (esquema desactualizado):", error.message);
+    }
   }
+
 }
 
 export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: string): Grade {
