@@ -146,8 +146,7 @@ export function VipPicks() {
                       Monto mínimo
                     </p>
                     <p className="font-display text-sm font-bold text-gold">
-                      {money(toLocal(minUsd))}{" "}
-                      <span className="text-[10px] text-muted-foreground">({minUsd} USD)</span>
+                      {money(toLocal(minUsd))}
                     </p>
                   </div>
                   <button
