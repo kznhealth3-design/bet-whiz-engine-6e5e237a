@@ -14,7 +14,8 @@ const MENU = [
   { to: "/sports", label: "Deportes" },
   { to: "/bets", label: "Mis Apuestas" },
   { to: "/wallet", label: "Billetera" },
-  { to: "/promotions", label: "Promociones" },
+  { to: "/wallet", label: "Depositar", search: { mode: "deposit" } },
+  { to: "/wallet", label: "Retirar", search: { mode: "withdraw" } },
   { to: "/profile", label: "Perfil" },
 ] as const;
 
