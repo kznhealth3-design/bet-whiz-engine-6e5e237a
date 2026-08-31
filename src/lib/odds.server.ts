@@ -159,6 +159,44 @@ function hasData(d: unknown) {
   return Array.isArray(d) ? d.length > 0 : Boolean(d);
 }
 
+/**
+ * Claves ya consultadas en la base de datos (existan o no), para no repetir
+ * una consulta por liga en cada arranque en frío.
+ */
+const dbChecked = new Set<string>();
+
+/**
+ * Trae en UNA sola consulta la caché guardada de muchas ligas a la vez.
+ * Sin esto, un arranque en frío hacía ~230 consultas sueltas antes de poder
+ * pintar nada, que es lo que hacía que los partidos tardaran en aparecer.
+ */
+async function warmCache(keys: string[]) {
+  const missing = keys.filter((k) => !cache.has(k) && !dbChecked.has(k));
+  if (missing.length === 0) return;
+  for (const k of missing) dbChecked.add(k);
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    for (let i = 0; i < missing.length; i += 200) {
+      const chunk = missing.slice(i, i + 200);
+      const { data } = await supabaseAdmin
+        .from("feed_cache")
+        .select("key, payload, updated_at")
+        .in("key", chunk);
+      for (const row of data ?? []) {
+        const value = (row.payload as { v: unknown } | null)?.v;
+        if (!hasData(value)) continue;
+        cache.set(row.key as string, {
+          at: new Date(row.updated_at as string).getTime(),
+          data: value,
+        });
+      }
+    }
+  } catch {
+    /* best effort: si falla, cada clave cae a su lectura individual */
+  }
+}
+
+
 /** Peticiones en curso, para no disparar la misma llamada dos veces. */
 const inFlight = new Map<string, Promise<unknown>>();
 /** Máxima antigüedad aceptable al servir datos mientras se refrescan. */
