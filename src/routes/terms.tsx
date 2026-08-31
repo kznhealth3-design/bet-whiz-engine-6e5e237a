@@ -72,14 +72,14 @@ function TermsPage() {
       <h2>5. Membresía VIP</h2>
       <p>
         La membresía se solicita durante el registro y se crea en estado <strong>pendiente</strong>.
-        Su activación tiene un coste de 100 USD y habilita el acceso a los pronósticos del equipo
+        Su activación tiene un coste desde {m(MEMBERSHIP_PLANS[0]!.price)} y habilita el acceso a los pronósticos del equipo
         VIP, al grupo privado de Telegram y a la atención prioritaria. Los planes disponibles son
         Estándar (30 días), Premium (60 días) y Ultimate (90 días). La membresía no es transferible
         ni reembolsable una vez activada.
       </p>
 
       <h2>6. Depósitos</h2>
-      <li>El depósito mínimo es de 30 USD o su equivalente en la moneda de la cuenta.</li>
+      <li>El depósito mínimo es de {m(MIN_DEPOSIT_USD)}.</li>
       <li>
         Las solicitudes se registran como pendientes y caducan automáticamente a las 3 horas si no
         se completa el pago.
@@ -92,7 +92,7 @@ function TermsPage() {
 
       <h2>7. Retiros</h2>
       <p>
-        El importe mínimo de retiro es de 3.000 USD o su equivalente. El usuario deberá seleccionar
+        El importe mínimo de retiro es de {m(MIN_WITHDRAW_USD)}. El usuario deberá seleccionar
         una entidad bancaria de su país, indicar el número de cuenta y el titular, y aportar el
         código VAT asignado individualmente a su cuenta. Los retiros se procesan en un plazo
         estimado de 24 horas hábiles desde su aprobación.
@@ -147,8 +147,8 @@ function TermsPage() {
         continuidad del servicio de pagos, la contratación y el mantenimiento del{" "}
         <strong>seguro de apuestas es de carácter obligatorio</strong> para toda cuenta que opere en
         la Plataforma, incluyendo la solicitud y liberación de retiros. El seguro tiene un coste de
-        250 USD por un periodo de doce meses y cubre el reembolso de apuestas perdidas hasta un
-        máximo acumulado de 5.000 USD. La ausencia o caducidad de la póliza puede motivar la
+        {m(INSURANCE_PRICE)} por un periodo de doce meses y cubre el reembolso de apuestas perdidas hasta un
+        máximo acumulado de {m(INSURANCE_MAX_REFUND)}. La ausencia o caducidad de la póliza puede motivar la
         retención temporal de las solicitudes de retiro hasta su regularización.
       </p>
 
