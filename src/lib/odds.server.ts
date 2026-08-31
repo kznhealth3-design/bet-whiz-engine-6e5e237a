@@ -159,6 +159,30 @@ function hasData(d: unknown) {
   return Array.isArray(d) ? d.length > 0 : Boolean(d);
 }
 
+/** Peticiones en curso, para no disparar la misma llamada dos veces. */
+const inFlight = new Map<string, Promise<unknown>>();
+/** Máxima antigüedad aceptable al servir datos mientras se refrescan. */
+const MAX_STALE = 30 * 60_000;
+
+function refresh<T>(k: string, fn: () => Promise<T>): Promise<T> {
+  const running = inFlight.get(k) as Promise<T> | undefined;
+  if (running) return running;
+  const job = (async () => {
+    try {
+      const data = await fn();
+      if (hasData(data)) {
+        cache.set(k, { at: Date.now(), data });
+        void dbWrite(k, data);
+      }
+      return data;
+    } finally {
+      inFlight.delete(k);
+    }
+  })();
+  inFlight.set(k, job);
+  return job;
+}
+
 async function cached<T>(k: string, fn: () => Promise<T>, ttl = TTL): Promise<T> {
   const hit = cache.get(k);
   if (hit && Date.now() - hit.at < ttl) return hit.data as T;
@@ -172,15 +196,19 @@ async function cached<T>(k: string, fn: () => Promise<T>, ttl = TTL): Promise<T>
     }
   }
 
-  const data = await fn();
-  if (hasData(data)) {
-    cache.set(k, { at: Date.now(), data });
-    void dbWrite(k, data);
-    return data;
+  // Stale-while-revalidate: devolver de inmediato lo último conocido y
+  // refrescar en segundo plano, para que la portada nunca quede "cargando".
+  if (stale && hasData(stale.data) && Date.now() - stale.at < MAX_STALE) {
+    void refresh(k, fn).catch(() => undefined);
+    return stale.data as T;
   }
+
+  const data = await refresh(k, fn);
+  if (hasData(data)) return data;
   if (stale && hasData(stale.data)) return stale.data as T;
   return data;
 }
+
 
 /* --------------------------------- fetching -------------------------------- */
 

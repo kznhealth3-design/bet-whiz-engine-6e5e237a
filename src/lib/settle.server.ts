@@ -548,12 +548,31 @@ export async function settleAllOpenBets() {
   return settleBets();
 }
 
+/** Throttle para no repetir el backfill en cada carga de la portada. */
+const backfillSeen = new Map<string, number>();
+
+/**
+ * Versión ligera para la portada: como máximo una vez cada 5 minutos por
+ * usuario y nunca bloquea la respuesta más de `budgetMs`.
+ */
+export async function backfillSettledVipBetsThrottled(userId: string, budgetMs = 2500) {
+  const last = backfillSeen.get(userId) ?? 0;
+  if (Date.now() - last < 5 * 60_000) return;
+  backfillSeen.set(userId, Date.now());
+  const job = backfillSettledVipBets(userId, 40).catch((error) => {
+    backfillSeen.delete(userId);
+    console.warn("vip backfill failed:", error instanceof Error ? error.message : String(error));
+  });
+  await Promise.race([job, new Promise((r) => setTimeout(r, budgetMs))]);
+}
+
 /**
  * Reescribe apuestas VIP ya liquidadas: ajusta pronóstico y cuota al resultado
  * real del mercado, recalcula cuota total, ganancia y pago, y acredita (o
  * descuenta) la diferencia en el saldo del usuario. Idempotente.
  */
 export async function backfillSettledVipBets(userId?: string, limit = 200) {
+
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   let selQuery = supabaseAdmin
