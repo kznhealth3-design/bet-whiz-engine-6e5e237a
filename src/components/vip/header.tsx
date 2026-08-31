@@ -77,16 +77,7 @@ export function Header() {
         <Link to="/" className="min-w-0 shrink overflow-hidden">
           <Logo />
         </Link>
-        <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
-          <button
-            aria-label="Buscar"
-            onClick={() => setSearch((s) => !s)}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-border p-1.5 text-xs text-muted-foreground sm:px-3 sm:py-1.5"
-          >
-            <Search className="size-4" />
-            <span className="hidden sm:inline">Buscar</span>
-          </button>
-
+        <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-2">
           {user ? (
             <>
               <Link to="/notifications" aria-label="Notificaciones" className="relative shrink-0 p-1">
@@ -103,7 +94,7 @@ export function Header() {
                 to="/wallet"
                 className="flex min-w-0 items-center gap-1.5 rounded-md border border-gold/60 py-1 pl-2 pr-1"
               >
-                <span className="whitespace-nowrap text-[11px] font-semibold sm:text-xs">
+                <span className="truncate text-[11px] font-semibold sm:text-xs">
                   {money(balance)}
                 </span>
                 <span className="gold-gradient flex size-6 shrink-0 items-center justify-center rounded text-primary-foreground">
