@@ -39,6 +39,7 @@ type Ctx = {
   authReady: boolean;
   balance: number;
   bonus: number;
+  bonusLocked: number;
   currency: string;
   country: string | null;
   fullName: string;
