@@ -23,6 +23,8 @@ export type NormalizedEvent = {
   league: string;
   home: string;
   away: string;
+  homeLogo: string | null;
+  awayLogo: string | null;
   commenceTime: string;
   markets: Partial<Record<MarketKey, Outcome[]>>;
   marketCount: number;
@@ -183,6 +185,8 @@ export type ScoreEvent = {
   league: string;
   home: string;
   away: string;
+  homeLogo: string | null;
+  awayLogo: string | null;
   commenceTime: string;
   completed: boolean;
   live: boolean;
@@ -197,7 +201,13 @@ type EspnCompetitor = {
   homeAway?: string;
   score?: string | number;
   linescores?: Array<{ value?: number; displayValue?: string }>;
-  team?: { displayName?: string; shortDisplayName?: string; name?: string };
+  team?: {
+    displayName?: string;
+    shortDisplayName?: string;
+    name?: string;
+    logo?: string;
+    logos?: Array<{ href?: string }>;
+  };
 };
 type EspnOddsSide = { open?: { odds?: string; line?: string }; close?: { odds?: string; line?: string } };
 type EspnOdds = {
