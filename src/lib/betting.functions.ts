@@ -254,11 +254,21 @@ export const getVipPicks = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const since = new Date(Date.now() - 7 * 24 * 3600_000).toISOString();
-    const { data } = await context.supabase
+    const { data, error } = await context.supabase
       .from("vip_picks")
       .select("*")
       .or(`active.eq.true,settled_at.gte.${since}`)
       .order("created_at", { ascending: false })
       .limit(30);
-    return data ?? [];
+    if (!error) return data ?? [];
+    // Fallback para bases de datos sin las columnas nuevas (settled_at, etc.):
+    // nunca dejar la sección VIP vacía por un error de esquema.
+    console.error("getVipPicks primary query failed, using fallback:", error.message);
+    const fallback = await context.supabase
+      .from("vip_picks")
+      .select("*")
+      .eq("active", true)
+      .order("created_at", { ascending: false })
+      .limit(30);
+    return fallback.data ?? [];
   });
