@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Crown, Lock, Plus } from "lucide-react";
+import { Check, Crown, Lock, Plus } from "lucide-react";
 import { getVipPicks } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
 import { useFx } from "@/lib/fx";
