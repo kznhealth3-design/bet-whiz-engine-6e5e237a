@@ -252,10 +252,11 @@ export const getMyWithdrawals = createServerFn({ method: "GET" })
 export const getVipPicks = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const since = new Date(Date.now() - 7 * 24 * 3600_000).toISOString();
     const { data } = await context.supabase
       .from("vip_picks")
       .select("*")
-      .eq("active", true)
+      .or(`active.eq.true,settled_at.gte.${since}`)
       .order("created_at", { ascending: false })
       .limit(30);
     return data ?? [];

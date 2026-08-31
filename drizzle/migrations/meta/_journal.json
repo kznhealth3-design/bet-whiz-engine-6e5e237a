@@ -15,6 +15,13 @@
       "when": 1788052058184,
       "tag": "0001_vip_picks_reveal_result",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1788150401650,
+      "tag": "0002_vip_picks_read_settled",
+      "breakpoints": true
     }
   ]
 }

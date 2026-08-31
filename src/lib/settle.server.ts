@@ -150,14 +150,14 @@ export async function revealVipPick(
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const label = vipOutcomeLabel(baseKey, actual, ev);
   const odds = await resolveRealOdds(baseKey, ev, actual);
-  const update: Record<string, unknown> = {
+  const update = {
     result: "ganada",
     resolved_pick: label,
     resolved_point: actual.point,
+    resolved_odds: odds,
     score_summary: `${ev.homeScore}:${ev.awayScore}`,
     settled_at: new Date().toISOString(),
   };
-  if (odds) update["resolved_odds"] = odds;
   await supabaseAdmin
     .from("vip_picks")
     .update(update)
@@ -414,6 +414,7 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
     if (odds) update.odds = odds;
 
     await supabaseAdmin.from("bet_selections").update(update).eq("id", s.id);
+    await revealVipPick(ev, baseKey, actual);
     touched.add(s.bet_id);
     rewritten += 1;
   }
