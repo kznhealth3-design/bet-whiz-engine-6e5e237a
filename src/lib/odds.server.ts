@@ -614,10 +614,10 @@ function liveMarkets(
     const cs = joint
       .filter((c) => c.h <= 6 && c.a <= 6)
       .sort((x, y) => y.p - x.p)
-      .slice(0, 12)
       .map((c) => out(`${c.h}-${c.a}`, c.p))
       .filter((o): o is Outcome => o !== null);
     if (cs.length >= 2) markets.correct_score = cs;
+
 
     const oe = [
       out("Odd", sum((h, a) => (h + a) % 2 === 1)),
