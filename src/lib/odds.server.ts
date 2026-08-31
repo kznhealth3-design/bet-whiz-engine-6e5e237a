@@ -439,14 +439,15 @@ function derived(
     out("No", sum((h) => h > 0)),
   ]);
 
-  // Marcador exacto (los 12 más probables)
+  // Marcador exacto: rejilla completa hasta 5-5 (ordenada por probabilidad)
+  // para que el marcador real siempre tenga una cuota publicada.
   const cs = joint
     .filter((c) => c.h <= 5 && c.a <= 5)
     .sort((x, y) => y.p - x.p)
-    .slice(0, 12)
     .map((c) => out(`${c.h}-${c.a}`, c.p))
     .filter((o): o is Outcome => o !== null);
   if (cs.length >= 2) markets.correct_score = cs;
+
 
   // Margen de victoria
   const margin = [
@@ -613,10 +614,10 @@ function liveMarkets(
     const cs = joint
       .filter((c) => c.h <= 6 && c.a <= 6)
       .sort((x, y) => y.p - x.p)
-      .slice(0, 12)
       .map((c) => out(`${c.h}-${c.a}`, c.p))
       .filter((o): o is Outcome => o !== null);
     if (cs.length >= 2) markets.correct_score = cs;
+
 
     const oe = [
       out("Odd", sum((h, a) => (h + a) % 2 === 1)),
