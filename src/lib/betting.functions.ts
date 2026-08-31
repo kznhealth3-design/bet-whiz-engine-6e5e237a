@@ -37,7 +37,33 @@ export const getProfile = createServerFn({ method: "GET" })
       if (retry.error) throw new Error(retry.error.message);
       data = retry.data ? ({ ...retry.data, bonus_locked: 0 } as typeof data) : null;
     }
-    if (data) return data;
+    if (data) {
+      // Legacy repair: accounts created before the FX fix received the welcome
+      // bonus as a raw 500 in their local currency. Convert it once.
+      const row = data as Record<string, unknown>;
+      const currency = String(row["currency"] ?? "USD").toUpperCase();
+      const bonus = Number(row["bonus"] ?? 0);
+      const locked = Number(row["bonus_locked"] ?? 0);
+      if (currency !== "USD" && (bonus === 500 || locked === 500)) {
+        const { data: local } = await context.supabase.rpc("usd_to_local", {
+          _usd: 500,
+          _currency: currency,
+        });
+        const converted = Number(local ?? 0);
+        if (converted > 500) {
+          const patch: { bonus?: number; bonus_locked?: number } = {};
+          if (bonus === 500) patch.bonus = converted;
+          if (locked === 500) patch.bonus_locked = converted;
+          const { error: fixError } = await context.supabase
+            .from("profiles")
+            .update(patch)
+            .eq("id", context.userId);
+          if (!fixError) Object.assign(row, patch);
+        }
+      }
+      return data;
+    }
+
 
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
