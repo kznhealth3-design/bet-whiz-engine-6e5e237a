@@ -49,9 +49,13 @@ export function BetSlip() {
   const isParlay = slip.length > 1;
   const asSingles = isParlay && mode === "simples";
   const hasHidden = slip.some((s) => s.hidden);
+  const endedLegs = slip.filter((s) => hasEnded(s.commenceTime));
+  const hasEndedLeg = endedLegs.length > 0;
+  const removeEnded = () => endedLegs.forEach((s) => remove(s.id));
   const minUsd = Math.max(0, ...slip.map((s) => Number(s.minStakeUsd ?? 0)));
   const minStake = minUsd > 0 ? toLocal(minUsd) : 0;
   const singlesTotal = slip.reduce((a, s) => a + parseAmount(singleStakes[s.id] ?? ""), 0);
+
 
   async function submit() {
     if (!user) {
