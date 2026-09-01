@@ -63,7 +63,20 @@ export function BetSlip() {
       void navigate({ to: "/auth", search: { redirect: "/bets" } });
       return;
     }
+    if (hasEndedLeg) {
+      toast.error(
+        endedLegs.length === 1
+          ? "Un evento de tu boleto ya finalizó"
+          : `${endedLegs.length} eventos de tu boleto ya finalizaron`,
+        {
+          description: "Quítalos del boleto para poder apostar el resto.",
+          action: { label: "Quitar", onClick: removeEnded },
+        },
+      );
+      return;
+    }
     if (hasHidden && !membershipActive) {
+
       toast.error("Membresía no activada", {
         description: "Debes tener una membresía activa para poder apostar los pronósticos VIP.",
         action: { label: "Activar", onClick: () => void navigate({ to: "/membership" }) },
