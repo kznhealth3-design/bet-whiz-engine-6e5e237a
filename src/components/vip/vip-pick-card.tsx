@@ -128,13 +128,25 @@ export function VipPickCard({ legs }: { legs: VipPickRow[] }) {
       </div>
       {head.note && <p className="mt-2 text-[11px] text-muted-foreground">{head.note}</p>}
       {settled ? (
-        <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            Resultado final
-          </p>
-          <p className="flex items-center gap-1 font-display text-sm font-bold text-success">
-            <Check className="size-4 stroke-[3]" /> GANADO
-          </p>
+        <div className="mt-2 space-y-1 border-t border-border pt-2">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              Cuota total
+            </p>
+            <p className="font-display text-sm font-bold text-gold">
+              {legs
+                .reduce((acc, p) => acc * Number(p.resolved_odds ?? p.odds), 1)
+                .toFixed(2)}
+            </p>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              Resultado final
+            </p>
+            <p className="flex items-center gap-1 font-display text-sm font-bold text-success">
+              <Check className="size-4 stroke-[3]" /> GANADO
+            </p>
+          </div>
         </div>
       ) : (
         <div className="mt-2 flex items-center justify-between gap-2">
