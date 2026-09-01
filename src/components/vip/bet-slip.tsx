@@ -192,17 +192,18 @@ export function BetSlip() {
                   </button>
                 </div>
 
-                {s.hidden && hasEnded(s.commenceTime) && (
+                {hasEnded(s.commenceTime) && (
                   <button
                     onClick={() => remove(s.id)}
                     className="mt-2 flex w-full items-center justify-between rounded-md border border-destructive/50 bg-destructive/10 px-3 py-1.5 text-left"
                   >
                     <span className="text-[11px] font-medium text-destructive">
-                      Este pronóstico VIP ya finalizó y no se puede apostar.
+                      Este evento ya finalizó y no se puede apostar.
                     </span>
                     <span className="text-[11px] font-bold text-destructive">QUITAR</span>
                   </button>
                 )}
+
 
                 {asSingles && (
                   <div className="mt-2 flex items-center gap-2 rounded-md border border-border bg-elevated px-3 py-1.5">
