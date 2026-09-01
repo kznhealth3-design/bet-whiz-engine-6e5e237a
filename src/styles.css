@@ -196,8 +196,8 @@
 /* Chat de soporte (Smartsupp): en pantallas pequeñas el botón flotante
    cubría la barra de navegación inferior; se eleva por encima de ella. */
 @media (max-width: 767px) {
-  #smartsupp-widget-container {
-    bottom: calc(env(safe-area-inset-bottom) + 88px) !important;
+  #smartsupp-widget-container [data-testid="widgetButtonFrame"] {
+    bottom: calc(env(safe-area-inset-bottom) + 80px) !important;
   }
 }
 
