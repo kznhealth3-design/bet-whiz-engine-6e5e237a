@@ -458,7 +458,7 @@ function Index() {
       <MembershipDialog open={promptOpen} onOpenChange={setPromptOpen} />
       {user && !membershipActive && prompted && !promptOpen && <ActivateMembershipNotice />}
       {user && vipMaintenance && <VipMaintenanceNotice />}
-      {user && vipMaintenance && <VipPicks />}
+      {user && <VipPicks />}
       {user && <MembershipCard />}
       {user && <TelegramVipButton />}
       {user && <InsuranceBanner />}
