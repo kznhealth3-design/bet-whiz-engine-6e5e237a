@@ -357,21 +357,46 @@ export const adminCreatePick = createServerFn({ method: "POST" })
     }));
     const { error } = await context.supabase.from("vip_picks").insert(rows);
     if (error) throw new Error(error.message);
-    const { data: targets } = await context.supabase
-      .from("profiles")
-      .select("id")
-      .eq("vip_maintenance", true);
+    // Aviso para todos los usuarios registrados (la membresía solo hace falta
+    // para apostar, no para recibir/ver el boleto).
+    const { data: targets } = await context.supabase.from("profiles").select("id");
     const { notifyUser } = await import("./email.server");
     const { moneyFor } = await import("./money.server");
-    // El aviso nunca revela el pronóstico ni la cuota: solo indica que hay un
-    // boleto VIP nuevo disponible dentro de la app.
+    const fmtDate = (v?: string | null) =>
+      v
+        ? new Date(v).toLocaleString("es", {
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : "Por confirmar";
+    const kind = data.legs.length > 1 ? `COMBINADA DE ${data.legs.length}` : "APUESTA SIMPLE";
+    // Igual que en la portada: se muestra el partido y el tipo de apuesta,
+    // nunca el pronóstico ni la cuota.
+    const legsHtml = data.legs
+      .map(
+        (l) => `<div style="padding:10px 0;border-top:1px solid #eee">
+          <p style="margin:0;font-size:12px;color:#666">${l.league || "VIP"} · ${fmtDate(l.commenceTime)}</p>
+          <p style="margin:2px 0 0;font-size:14px;font-weight:bold">${l.match}</p>
+          <p style="margin:2px 0 0;font-size:12px;color:#666">🔒 Tipo de apuesta: <span style="color:#1a1a1a">${l.market}</span></p>
+        </div>`,
+      )
+      .join("");
     for (const t of targets ?? []) {
       const minText = (await moneyFor(t.id)).fmt(data.minStakeUsd);
       await notifyUser(t.id, {
         title: "Nuevo pronóstico VIP disponible",
         body: `El equipo VIP publicó un nuevo boleto (mínimo ${minText}). Ábrelo en la app.`,
         kind: "vip",
-        html: `<p>El equipo VIP acaba de publicar un <b>nuevo boleto VIP</b>.</p><p>Monto mínimo recomendado: <b>${minText}</b>.</p><p>Por seguridad, el pronóstico y la cuota solo se muestran dentro de la app. Entra a la sección VIP para jugarlo antes del cierre.</p>`,
+        html: `<div style="border:1px solid #d4af37;border-radius:12px;padding:12px">
+            <p style="margin:0 0 4px;font-size:11px;font-weight:bold;color:#b8860b">${kind}</p>
+            ${legsHtml}
+            <p style="margin:10px 0 0;font-size:11px;text-transform:uppercase;color:#666">Monto mínimo</p>
+            <p style="margin:0;font-size:15px;font-weight:bold;color:#b8860b">${minText}</p>
+          </div>
+          <p>Entra a tu cuenta para ver el pronóstico y la cuota, y agregar el boleto antes del cierre.</p>
+          <p style="font-size:12px;color:#666">Necesitas membresía activa para apostar los pronósticos VIP.</p>`,
       });
     }
     return { ok: true, groupId };
