@@ -49,9 +49,13 @@ export function BetSlip() {
   const isParlay = slip.length > 1;
   const asSingles = isParlay && mode === "simples";
   const hasHidden = slip.some((s) => s.hidden);
+  const endedLegs = slip.filter((s) => hasEnded(s.commenceTime));
+  const hasEndedLeg = endedLegs.length > 0;
+  const removeEnded = () => endedLegs.forEach((s) => remove(s.id));
   const minUsd = Math.max(0, ...slip.map((s) => Number(s.minStakeUsd ?? 0)));
   const minStake = minUsd > 0 ? toLocal(minUsd) : 0;
   const singlesTotal = slip.reduce((a, s) => a + parseAmount(singleStakes[s.id] ?? ""), 0);
+
 
   async function submit() {
     if (!user) {
@@ -59,7 +63,20 @@ export function BetSlip() {
       void navigate({ to: "/auth", search: { redirect: "/bets" } });
       return;
     }
+    if (hasEndedLeg) {
+      toast.error(
+        endedLegs.length === 1
+          ? "Un evento de tu boleto ya finalizó"
+          : `${endedLegs.length} eventos de tu boleto ya finalizaron`,
+        {
+          description: "Quítalos del boleto para poder apostar el resto.",
+          action: { label: "Quitar", onClick: removeEnded },
+        },
+      );
+      return;
+    }
     if (hasHidden && !membershipActive) {
+
       toast.error("Membresía no activada", {
         description: "Debes tener una membresía activa para poder apostar los pronósticos VIP.",
         action: { label: "Activar", onClick: () => void navigate({ to: "/membership" }) },
@@ -175,17 +192,18 @@ export function BetSlip() {
                   </button>
                 </div>
 
-                {s.hidden && hasEnded(s.commenceTime) && (
+                {hasEnded(s.commenceTime) && (
                   <button
                     onClick={() => remove(s.id)}
                     className="mt-2 flex w-full items-center justify-between rounded-md border border-destructive/50 bg-destructive/10 px-3 py-1.5 text-left"
                   >
                     <span className="text-[11px] font-medium text-destructive">
-                      Este pronóstico VIP ya finalizó y no se puede apostar.
+                      Este evento ya finalizó y no se puede apostar.
                     </span>
                     <span className="text-[11px] font-bold text-destructive">QUITAR</span>
                   </button>
                 )}
+
 
                 {asSingles && (
                   <div className="mt-2 flex items-center gap-2 rounded-md border border-border bg-elevated px-3 py-1.5">
