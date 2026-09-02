@@ -1,5 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
+
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
 export type SelectionInput = {
   eventId: string;
@@ -19,24 +22,28 @@ export const getProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const baseColumns =
-      "id, email, display_name, balance, bonus, first_name, middle_name, last_name, phone, date_of_birth, country, currency, membership_plan, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at, vip_maintenance, email_verified, terms_accepted_at, vat_code, cot_code";
-    const profileColumns = `${baseColumns}, bonus_locked, email_notifications`;
-    let { data, error } = await context.supabase
-      .from("profiles")
-      .select(profileColumns)
-      .eq("id", context.userId)
-      .maybeSingle();
-    if (error) {
-      // Fallback for environments where bonus_locked is not yet available:
-      // never let one missing column blank out the whole account.
-      const retry = await context.supabase
+      "id, email, display_name, balance, bonus, first_name, middle_name, last_name, phone, date_of_birth, country, currency, membership_plan, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at, vip_maintenance, email_verified, terms_accepted_at, vat_code";
+    const profileColumns = `${baseColumns}, cot_code, bonus_locked, email_notifications`;
+    // Nunca dejamos que una columna faltante en producción vacíe la cuenta:
+    // probamos de la selección completa a la mínima.
+    let data: Record<string, unknown> | null = null;
+    let lastError: string | null = null;
+    for (const columns of [profileColumns, `${baseColumns}, bonus_locked`, baseColumns, "*"]) {
+      const res = await context.supabase
         .from("profiles")
-        .select(baseColumns)
+        .select(columns)
         .eq("id", context.userId)
         .maybeSingle();
-      if (retry.error) throw new Error(retry.error.message);
-      data = retry.data ? ({ ...retry.data, bonus_locked: 0 } as typeof data) : null;
+      if (!res.error) {
+        data = (res.data ?? null) as Record<string, unknown> | null;
+        lastError = null;
+        break;
+      }
+      lastError = res.error.message;
     }
+    if (lastError) throw new Error(lastError);
+    if (data && data["bonus_locked"] === undefined) data["bonus_locked"] = 0;
+
     if (data) {
       // Legacy repair: accounts created before the FX fix received the welcome
       // bonus as a raw 500 in their local currency. Convert it once.
@@ -61,7 +68,7 @@ export const getProfile = createServerFn({ method: "GET" })
           if (!fixError) Object.assign(row, patch);
         }
       }
-      return data;
+      return data as unknown as ProfileRow;
     }
 
 
@@ -286,7 +293,7 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     },
   )
   .handler(async ({ data, context }) => {
-    const { data: row, error } = await context.supabase.rpc("request_withdrawal", {
+    const args = {
       _amount: data.amount,
       _amount_usd: data.amountUsd,
       _bank: data.bank,
@@ -294,8 +301,22 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       _holder: data.accountHolder ?? "",
       _doc: data.docId ?? "",
       _vat: data.vat,
+    };
+    let { data: row, error } = await context.supabase.rpc("request_withdrawal", {
+      ...args,
       _cot: data.cot,
     });
+    if (error && /function|does not exist|schema cache/i.test(error.message)) {
+      // Producción todavía sin la firma con COT: el retiro sigue funcionando.
+      const legacy = await (
+        context.supabase.rpc as unknown as (
+          fn: string,
+          params: Record<string, unknown>,
+        ) => Promise<{ data: unknown; error: { message: string } | null }>
+      )("request_withdrawal", args);
+      row = legacy.data as typeof row;
+      error = legacy.error as typeof error;
+    }
     if (error) throw new Error(error.message);
     // El comprobante se envía cuando el admin aprueba o rechaza el retiro.
     return row;
@@ -311,10 +332,23 @@ export const verifyVat = createServerFn({ method: "POST" })
     const { data: valid, error } = await context.supabase.rpc("verify_vat", {
       _vat: data.vat,
     });
-    if (error) throw new Error(error.message);
+    if (error) {
+      // Entornos sin la función: comparamos contra el código del propio perfil.
+      const { data: profile } = await context.supabase
+        .from("profiles")
+        .select("vat_code")
+        .eq("id", context.userId)
+        .maybeSingle();
+      const code = String((profile as { vat_code?: string } | null)?.vat_code ?? "")
+        .trim()
+        .toUpperCase();
+      if (!code || code !== data.vat) throw new Error("Código VAT incorrecto");
+      return { ok: true };
+    }
     if (valid !== true) throw new Error("Código VAT incorrecto");
     return { ok: true };
   });
+
 
 export const getMyWithdrawals = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
