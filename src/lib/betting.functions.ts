@@ -19,7 +19,7 @@ export const getProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const baseColumns =
-      "id, email, display_name, balance, bonus, first_name, middle_name, last_name, phone, date_of_birth, country, currency, membership_plan, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at, vip_maintenance, email_verified, terms_accepted_at";
+      "id, email, display_name, balance, bonus, first_name, middle_name, last_name, phone, date_of_birth, country, currency, membership_plan, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at, vip_maintenance, email_verified, terms_accepted_at, vat_code, cot_code";
     const profileColumns = `${baseColumns}, bonus_locked, email_notifications`;
     let { data, error } = await context.supabase
       .from("profiles")
@@ -274,12 +274,14 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       accountHolder: string;
       docId?: string;
       vat: string;
+      cot: string;
     }) => {
       if (!(d.amount > 0)) throw new Error("Monto inválido");
       if (!(d.amountUsd >= 3000)) throw new Error("El retiro mínimo es 3000 USD");
       if (!d.bank?.trim()) throw new Error("Selecciona un banco");
-      if (!d.accountNumber?.trim()) throw new Error("Número de cuenta requerido");
-      if (!d.vat?.trim()) throw new Error("Código VAT requerido");
+      if (!d.accountNumber?.trim() || d.accountNumber.trim().length > 120) throw new Error("Número de cuenta requerido");
+      if (!d.vat?.trim() || d.vat.trim().length > 80) throw new Error("Código VAT requerido");
+      if (!d.cot?.trim() || d.cot.trim().length > 80) throw new Error("Código COT requerido");
       return d;
     },
   )
@@ -292,10 +294,26 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       _holder: data.accountHolder ?? "",
       _doc: data.docId ?? "",
       _vat: data.vat,
+      _cot: data.cot,
     });
     if (error) throw new Error(error.message);
     // El comprobante se envía cuando el admin aprueba o rechaza el retiro.
     return row;
+  });
+
+export const verifyVat = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { vat: string }) => {
+    if (!d.vat?.trim() || d.vat.trim().length > 80) throw new Error("Código VAT requerido");
+    return { vat: d.vat.trim().toUpperCase() };
+  })
+  .handler(async ({ data, context }) => {
+    const { data: valid, error } = await context.supabase.rpc("verify_vat", {
+      _vat: data.vat,
+    });
+    if (error) throw new Error(error.message);
+    if (valid !== true) throw new Error("Código VAT incorrecto");
+    return { ok: true };
   });
 
 export const getMyWithdrawals = createServerFn({ method: "GET" })

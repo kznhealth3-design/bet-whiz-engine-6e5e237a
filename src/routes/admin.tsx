@@ -33,6 +33,7 @@ import {
   adminSetVipMaintenance,
   adminListKyc,
   adminDecideKyc,
+  adminGenerateCot,
 } from "@/lib/admin.functions";
 
 import type { PickLegInput } from "@/lib/admin.functions";
@@ -923,10 +924,12 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
               <Row label="Vence" value={fmtDate(p.membership_expires_at)} />
               <Row label="Seguro" value={p.insurance_status} />
               <Row label="Código VAT" value={p.vat_code ?? "—"} />
+              <Row label="Código COT" value={p.cot_code ?? "—"} />
               <Row label="Registro" value={fmtDate(p.created_at)} />
             </div>
 
             <VatSetter userId={p.id} current={p.vat_code ?? ""} onSaved={() => void refetch()} />
+            <CotSetter userId={p.id} current={p.cot_code ?? ""} onSaved={() => void refetch()} />
 
             <div className="flex flex-wrap gap-1">
               <StatusPill
@@ -1073,6 +1076,52 @@ function VatSetter({
       </div>
       <p className="mt-1 text-[10px] text-muted-foreground">
         Solo este código validará los retiros de esta cuenta.
+      </p>
+    </div>
+  );
+}
+
+function CotSetter({
+  userId,
+  current,
+  onSaved,
+}: {
+  userId: string;
+  current: string;
+  onSaved: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+
+  async function generate() {
+    setBusy(true);
+    try {
+      const result = await adminGenerateCot({ data: { userId } });
+      toast.success(`Código COT generado: ${result.code}`);
+      onSaved();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo generar el código COT");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div>
+      <p className="font-display text-xs font-bold">CÓDIGO COT DEL USUARIO</p>
+      <div className="mt-1 flex items-center gap-2">
+        <div className="min-w-0 flex-1 rounded-lg border border-border bg-elevated px-3 py-2 text-xs font-bold tracking-widest">
+          {current || "NO GENERADO"}
+        </div>
+        <button
+          disabled={busy}
+          onClick={generate}
+          className="gold-gradient rounded-lg px-3 py-2 text-xs font-bold text-primary-foreground disabled:opacity-60"
+        >
+          {current ? "NUEVO" : "GENERAR"}
+        </button>
+      </div>
+      <p className="mt-1 text-[10px] text-muted-foreground">
+        Genera o reemplaza el código que el usuario necesitará para confirmar el retiro.
       </p>
     </div>
   );
