@@ -1,11 +1,12 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Headphones, ShieldCheck } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Headphones } from "lucide-react";
 import { getTransaction } from "@/lib/betting.functions";
 import { openSmartsuppChat, SUPPORT_MESSAGES } from "@/lib/support";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/vip/logo";
 
 export const Route = createFileRoute("/transaction/$id")({
   ssr: false,
@@ -77,10 +78,12 @@ function TransactionDetail() {
         <p className="mt-4 text-sm text-muted-foreground">Este movimiento no está disponible.</p>
       ) : (
         <>
-          <div className="surface-card mt-3 rounded-2xl border border-gold/50 p-5 text-center">
-            <span className="gold-gradient mx-auto mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground">
-              <ShieldCheck className="size-7" />
-            </span>
+           <div className="mt-3 overflow-hidden rounded-xl border border-success bg-card text-center">
+             <div className="flex items-center justify-between bg-success px-4 py-3 text-success-foreground">
+               <Logo compact />
+               <span className="flex items-center gap-1.5 font-display text-sm font-bold"><BadgeCheck className="size-4" /> COMPLETADO</span>
+             </div>
+             <div className="p-5">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
               {kindOf(data.label)}
             </p>
@@ -94,6 +97,7 @@ function TransactionDetail() {
               {money(Math.abs(amount))}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">{data.label}</p>
+             </div>
           </div>
 
           <div className="surface-card mt-3 divide-y divide-border rounded-xl">

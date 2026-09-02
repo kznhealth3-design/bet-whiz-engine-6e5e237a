@@ -24,7 +24,7 @@ export const SUPPORT_MESSAGES = {
   generic: () => "Hola, necesito ayuda con mi cuenta.",
 } as const;
 
-/** Abre el chat de soporte usando la API estable que funcionaba anteriormente. */
+/** Abre el chat y deja el mensaje escrito para que el usuario pulse Enviar. */
 export async function openSmartsuppChat(message?: string) {
   if (typeof window === "undefined") return;
 
@@ -48,12 +48,16 @@ export async function openSmartsuppChat(message?: string) {
   sp("chat:open");
   if (!message) return;
 
-  // Restore the supported command that was used before the prefill regression.
-  setTimeout(() => {
+  // `chat:message` es la API oficial de Smartsupp para prellenar sin enviar.
+  // Se ejecuta inmediatamente, como en la integración que funcionaba, y se
+  // repite brevemente por si el compositor termina de montarse después.
+  const prefill = () => {
     try {
       sp("chat:message", message);
     } catch {
       /* ignore */
     }
-  }, 800);
+  };
+  prefill();
+  for (const delay of [250, 700, 1400]) window.setTimeout(prefill, delay);
 }
