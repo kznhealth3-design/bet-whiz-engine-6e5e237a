@@ -141,6 +141,7 @@ export type Database = {
       }
       deposit_requests: {
         Row: {
+          admin_hidden: boolean
           admin_note: string | null
           amount: number
           created_at: string
@@ -154,6 +155,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          admin_hidden?: boolean
           admin_note?: string | null
           amount: number
           created_at?: string
@@ -167,6 +169,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          admin_hidden?: boolean
           admin_note?: string | null
           amount?: number
           created_at?: string
@@ -306,6 +309,7 @@ export type Database = {
           date_of_birth: string | null
           display_name: string | null
           email: string | null
+          email_notifications: boolean
           email_verified: boolean
           first_name: string | null
           id: string
@@ -334,6 +338,7 @@ export type Database = {
           date_of_birth?: string | null
           display_name?: string | null
           email?: string | null
+          email_notifications?: boolean
           email_verified?: boolean
           first_name?: string | null
           id: string
@@ -362,6 +367,7 @@ export type Database = {
           date_of_birth?: string | null
           display_name?: string | null
           email?: string | null
+          email_notifications?: boolean
           email_verified?: boolean
           first_name?: string | null
           id?: string
@@ -515,6 +521,7 @@ export type Database = {
         Row: {
           account_holder: string
           account_number: string
+          admin_hidden: boolean
           admin_note: string | null
           amount: number
           amount_usd: number
@@ -531,6 +538,7 @@ export type Database = {
         Insert: {
           account_holder: string
           account_number: string
+          admin_hidden?: boolean
           admin_note?: string | null
           amount: number
           amount_usd?: number
@@ -547,6 +555,7 @@ export type Database = {
         Update: {
           account_holder?: string
           account_number?: string
+          admin_hidden?: boolean
           admin_note?: string | null
           amount?: number
           amount_usd?: number
@@ -579,6 +588,7 @@ export type Database = {
           date_of_birth: string | null
           display_name: string | null
           email: string | null
+          email_notifications: boolean
           email_verified: boolean
           first_name: string | null
           id: string
@@ -616,6 +626,7 @@ export type Database = {
           date_of_birth: string | null
           display_name: string | null
           email: string | null
+          email_notifications: boolean
           email_verified: boolean
           first_name: string | null
           id: string
@@ -653,6 +664,7 @@ export type Database = {
           date_of_birth: string | null
           display_name: string | null
           email: string | null
+          email_notifications: boolean
           email_verified: boolean
           first_name: string | null
           id: string
@@ -681,6 +693,7 @@ export type Database = {
       admin_decide_deposit: {
         Args: { _amount?: number; _approve: boolean; _id: string }
         Returns: {
+          admin_hidden: boolean
           admin_note: string | null
           amount: number
           created_at: string
@@ -727,6 +740,7 @@ export type Database = {
         Returns: {
           account_holder: string
           account_number: string
+          admin_hidden: boolean
           admin_note: string | null
           amount: number
           amount_usd: number
@@ -770,6 +784,7 @@ export type Database = {
       request_deposit: {
         Args: { _amount: number; _method: string }
         Returns: {
+          admin_hidden: boolean
           admin_note: string | null
           amount: number
           created_at: string
@@ -802,6 +817,7 @@ export type Database = {
         Returns: {
           account_holder: string
           account_number: string
+          admin_hidden: boolean
           admin_note: string | null
           amount: number
           amount_usd: number

@@ -99,6 +99,13 @@
       "when": 1788307700763,
       "tag": "0013_vip_history_permanent_read",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1788371325940,
+      "tag": "0014_admin_hidden_deposits_and_email_prefs",
+      "breakpoints": true
     }
   ]
 }
