@@ -577,67 +577,68 @@ function WalletPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Código VAT del retiro */}
+      {/* Verificación VAT del retiro */}
       <Dialog open={vatOpen} onOpenChange={(v) => !v && setVatOpen(false)}>
         <DialogContent className="max-h-[88vh] max-w-[92vw] overflow-y-auto rounded-2xl border-gold/60">
           <DialogHeader className="items-center text-center">
-            <span className="gold-gradient mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground">
-              <ShieldCheck className="size-7" />
+            <span className={cn("mb-2 flex size-14 items-center justify-center rounded-full", vatVerified ? "bg-success text-success-foreground" : "gold-gradient text-primary-foreground")}>
+              {vatVerified ? <BadgeCheck className="size-7" /> : <ShieldCheck className="size-7" />}
             </span>
             <DialogTitle className="font-display tracking-wide">
-              CÓDIGO VAT REQUERIDO
+              {vatVerified ? "VAT CONFIRMADO" : "CÓDIGO VAT REQUERIDO"}
             </DialogTitle>
             <DialogDescription className="text-left">
-              Por normativa fiscal y de prevención de fraude, todo retiro desde VIPBET debe
-              validarse con el <b className="text-gold">código VAT personal</b> asignado a tu
-              cuenta. Este código es único e intransferible: confirma que el titular de la cuenta
-              bancaria y el titular de la cuenta VIPBET son la misma persona, y libera el pago para
-              su procesamiento inmediato.
+              {vatVerified ? "Tu código VAT fue confirmado correctamente. Continúa con la segunda verificación de seguridad." : "Por normativa fiscal y de prevención de fraude, todo retiro debe validarse con el código VAT personal asignado a tu cuenta."}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-2 rounded-xl border border-border bg-elevated p-3 text-[11px] text-muted-foreground">
-            <p>
-              <b className="text-foreground">Retiro:</b> {money(amount)} · {bank}
-            </p>
-            <p>
-              <b className="text-foreground">Cuenta:</b> {accountNumber} — {accountHolder}
-            </p>
-            <p>• El código VAT no se comparte por chat público ni redes sociales.</p>
-            <p>• Un código incorrecto bloquea temporalmente la solicitud por seguridad.</p>
-            <p>• Si aún no tienes tu VAT, soporte te lo genera y entrega en minutos.</p>
-          </div>
+          {!vatVerified ? (
+            <>
+              <div className="space-y-2 rounded-xl border border-border bg-elevated p-3 text-[11px] text-muted-foreground">
+                <p><b className="text-foreground">Retiro:</b> {money(amount)} · {bank}</p>
+                <p><b className="text-foreground">Cuenta:</b> {accountNumber} — {accountHolder}</p>
+                <p>• El código VAT confirma la identidad y el cumplimiento de tu retiro.</p>
+              </div>
+              <div className="flex items-center gap-2 rounded-lg border border-gold/50 bg-elevated px-3 py-2.5">
+                <Lock className="size-4 text-gold" />
+                <input value={vat} onChange={(e) => setVat(e.target.value.toUpperCase())} placeholder="INGRESA TU CÓDIGO VAT" className="w-full bg-transparent text-sm font-bold tracking-widest outline-none" />
+              </div>
+              <button disabled={busy || vatChecking} onClick={confirmVat} className="gold-gradient flex h-11 w-full items-center justify-center gap-2 rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground disabled:opacity-60">
+                {vatChecking ? <><Loader2 className="size-4 animate-spin" /> VERIFICANDO VAT...</> : "CONFIRMAR CÓDIGO VAT"}
+              </button>
+              <button type="button" onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.vat(fullName, user?.email ?? ""))} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 font-display text-sm font-bold tracking-wide text-gold">
+                <Headphones className="size-4" /> CONTACTAR SOPORTE POR VAT
+              </button>
+            </>
+          ) : (
+            <button disabled={busy} onClick={() => { setVatOpen(false); setCotOpen(true); }} className="bg-success h-14 w-full rounded-xl font-display text-sm font-bold tracking-wide text-success-foreground disabled:opacity-60">
+              CONTINUAR A CÓDIGO COT
+            </button>
+          )}
+          <button onClick={() => setVatOpen(false)} className="text-[11px] text-muted-foreground underline">Cancelar</button>
+        </DialogContent>
+      </Dialog>
 
+      {/* Verificación COT del retiro */}
+      <Dialog open={cotOpen} onOpenChange={(v) => !v && setCotOpen(false)}>
+        <DialogContent className="max-h-[88vh] max-w-[92vw] overflow-y-auto rounded-2xl border-gold/60">
+          <DialogHeader className="items-center text-center">
+            <span className="gold-gradient mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground"><Lock className="size-7" /></span>
+            <DialogTitle className="font-display tracking-wide">CÓDIGO COT REQUERIDO</DialogTitle>
+            <DialogDescription className="text-left">El COT (Cost of Transfer) es un código obligatorio de seguridad y cumplimiento. Confirma que los cargos de transferencia, las verificaciones antifraude y los requisitos regulatorios fueron reconocidos antes de continuar.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 rounded-xl border border-border bg-elevated p-3 text-[11px] text-muted-foreground">
+            <p>• Verifica la autenticidad de la transacción.</p>
+            <p>• Evita transferencias incompletas o no autorizadas.</p>
+            <p>• Sin un COT válido, el retiro queda en espera.</p>
+          </div>
           <div className="flex items-center gap-2 rounded-lg border border-gold/50 bg-elevated px-3 py-2.5">
             <Lock className="size-4 text-gold" />
-            <input
-              value={vat}
-              onChange={(e) => setVat(e.target.value.toUpperCase())}
-              placeholder="INGRESA TU CÓDIGO VAT"
-              className="w-full bg-transparent text-sm font-bold tracking-widest outline-none"
-            />
+            <input value={cot} onChange={(e) => setCot(e.target.value.toUpperCase())} placeholder="INGRESA TU CÓDIGO COT" className="w-full bg-transparent text-sm font-bold tracking-widest outline-none" />
           </div>
-
-          <button
-            disabled={busy}
-            onClick={confirmWithdraw}
-            className="gold-gradient h-11 w-full rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground disabled:opacity-60"
-          >
-            VALIDAR Y RETIRAR
-          </button>
-          <button
-            type="button"
-            onClick={() => void openSmartsuppChat("Hola, necesito mi código VAT personal para completar un retiro.")}
-            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 font-display text-sm font-bold tracking-wide text-gold"
-          >
-            <Headphones className="size-4" /> NO TENGO MI CÓDIGO VAT
-          </button>
-          <button
-            onClick={() => setVatOpen(false)}
-            className="text-[11px] text-muted-foreground underline"
-          >
-            Cancelar
-          </button>
+          <button disabled={busy} onClick={confirmWithdraw} className="gold-gradient h-11 w-full rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground disabled:opacity-60">VALIDAR COT Y SOLICITAR RETIRO</button>
+          <button type="button" onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.cot(fullName, user?.email ?? ""))} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 font-display text-sm font-bold tracking-wide text-gold"><Headphones className="size-4" /> CONTACTAR SOPORTE POR COT</button>
+          <button onClick={() => setCotOpen(false)} className="text-[11px] text-muted-foreground underline">Cancelar</button>
         </DialogContent>
       </Dialog>
 
