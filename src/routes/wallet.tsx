@@ -183,9 +183,12 @@ function WalletPage() {
     setVatVerified(false);
     setCot("");
     setCotOpen(false);
+    setBusy(true);
     setVatChecking(true);
+    await new Promise((resolve) => window.setTimeout(resolve, 4000));
+    setVatChecking(false);
     setVatOpen(true);
-    window.setTimeout(() => setVatChecking(false), 4000);
+    setBusy(false);
   }
 
   async function confirmVat() {
