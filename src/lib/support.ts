@@ -45,17 +45,22 @@ export async function openSmartsuppChat(message?: string) {
   sp("chat:open");
   if (!message) return;
 
-  // Enviar el mensaje en nombre del visitante una vez que la sesión de chat
-  // está lista (abrir el widget tarda un instante).
-  setTimeout(() => {
+  // Enviar el mensaje en nombre del visitante. La sesión de chat tarda un
+  // instante en quedar lista tras abrir el widget, así que reintentamos
+  // varias veces hasta que el mensaje quede cargado en el chat.
+  const send = () => {
     try {
       sp("chat:message", message);
     } catch {
       /* ignore */
     }
-  }, 800);
+  };
+  send();
+  for (const delay of [800, 1600, 2600, 4000, 6000]) {
+    setTimeout(send, delay);
+  }
 
-
+  // Copia de seguridad: el texto también queda en el portapapeles.
   try {
     await navigator.clipboard.writeText(message);
   } catch {
