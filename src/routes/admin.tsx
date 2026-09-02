@@ -33,6 +33,7 @@ import {
   adminSetVipMaintenance,
   adminListKyc,
   adminDecideKyc,
+  adminGenerateCot,
 } from "@/lib/admin.functions";
 
 import type { PickLegInput } from "@/lib/admin.functions";

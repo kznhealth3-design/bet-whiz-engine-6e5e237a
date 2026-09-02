@@ -20,6 +20,7 @@ import {
   getTransactions,
   requestDeposit,
   requestWithdrawal,
+  verifyVat,
 } from "@/lib/betting.functions";
 import {
   Dialog,
