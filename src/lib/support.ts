@@ -25,43 +25,19 @@ export const SUPPORT_MESSAGES = {
 } as const;
 
 /** Abre el chat de soporte y deja el mensaje escrito, listo para enviar. */
-export async function openSmartsuppChat(message?: string) {
+export function openSmartsuppChat(message?: string) {
   if (typeof window === "undefined") return;
 
-  // El widget puede estar todavía cargando: esperamos a que la API responda.
-  const ready = await new Promise<boolean>((resolve) => {
-    let tries = 0;
-    const check = () => {
-      if (typeof window.smartsupp === "function") return resolve(true);
-      if (++tries > 40) return resolve(false);
-      setTimeout(check, 250);
-    };
-    check();
-  });
-
-  if (!ready || typeof window.smartsupp !== "function") {
-    const { toast } = await import("sonner");
-    toast.info("El chat de soporte se está cargando. Inténtalo de nuevo en unos segundos.");
-    return;
-  }
-
-  const sp = window.smartsupp;
-  sp("chat:open");
-  if (!message) return;
-
-  // Solo rellenamos el cuadro de texto: el usuario pulsa Enviar.
   const prefill = () => {
+    const sp = window.smartsupp;
+    if (typeof sp !== "function") return false;
     try {
       sp("chat:setInputText", message);
     } catch {
       /* ignore */
     }
-    // Respaldo: escribir directamente en el área de texto del widget.
     try {
-      const doc =
-        (document.querySelector<HTMLIFrameElement>("#smartsupp-widget-container iframe[title*='hat'], #smartsupp-widget-container iframe")
-          ?.contentDocument) ?? null;
-      const box = (doc ?? document).querySelector<HTMLTextAreaElement>(
+      const box = document.querySelector<HTMLTextAreaElement>(
         "textarea[data-testid='chatInput'], #smartsupp-widget-container textarea, textarea[placeholder]",
       );
       if (box && !box.value) {
@@ -73,16 +49,28 @@ export async function openSmartsuppChat(message?: string) {
         box.dispatchEvent(new Event("input", { bubbles: true }));
       }
     } catch {
-      /* iframe de otro origen */
+      /* ignore */
     }
+    return true;
   };
-  prefill();
-  for (const delay of [500, 1200, 2200, 3500]) setTimeout(prefill, delay);
 
-  // Copia de seguridad: el texto también queda en el portapapeles.
-  try {
-    await navigator.clipboard.writeText(message);
-  } catch {
-    /* ignore */
-  }
+  // Abrimos el chat de inmediato, sin bloquear la interfaz.
+  const open = () => {
+    const sp = window.smartsupp;
+    if (typeof sp !== "function") return false;
+    sp("chat:open");
+    if (message) {
+      prefill();
+      for (const delay of [300, 900, 1800]) setTimeout(prefill, delay);
+    }
+    return true;
+  };
+
+  if (open()) return;
+
+  // El widget aún está cargando: reintentamos en segundo plano.
+  let tries = 0;
+  const timer = setInterval(() => {
+    if (open() || ++tries > 30) clearInterval(timer);
+  }, 200);
 }
