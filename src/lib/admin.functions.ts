@@ -226,7 +226,8 @@ export const adminActivateMembership = createServerFn({ method: "POST" })
 export const adminSetVat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { userId: string; code: string }) => {
-    if (!d.code?.trim()) throw new Error("Código VAT inválido");
+    if (!d.userId?.trim() || !/^[0-9a-f-]{36}$/i.test(d.userId)) throw new Error("Usuario inválido");
+    if (!d.code?.trim() || d.code.trim().length > 80) throw new Error("Código VAT inválido");
     return d;
   })
   .handler(async ({ data, context }) => {
@@ -236,6 +237,20 @@ export const adminSetVat = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+export const adminGenerateCot = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string }) => {
+    if (!d.userId?.trim() || !/^[0-9a-f-]{36}$/i.test(d.userId)) throw new Error("Usuario inválido");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const { data: code, error } = await context.supabase.rpc("admin_generate_cot", {
+      _user_id: data.userId,
+    });
+    if (error) throw new Error(error.message);
+    return { code: String(code ?? "") };
   });
 
 export const adminListWithdrawals = createServerFn({ method: "GET" })
