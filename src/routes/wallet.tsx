@@ -141,7 +141,8 @@ function WalletPage() {
       try {
         await requestDeposit({ data: { amount, method } });
         await refetchDeposits();
-        setSupportOpen(true);
+        void openSmartsuppChat(SUPPORT_MESSAGES.deposit(money(amount)));
+        toast.success("Depósito registrado. Te atendemos en el chat de soporte.");
       } catch (e) {
         toast.error(e instanceof Error ? e.message : "Operación no permitida");
       } finally {
@@ -344,7 +345,13 @@ function WalletPage() {
               return (
                 <button
                   key={d.id}
-                  onClick={() => setDepositDetail(d)}
+                  onClick={() =>
+                    status === "pendiente"
+                      ? void openSmartsuppChat(
+                          SUPPORT_MESSAGES.deposit(money(Number(d.amount))),
+                        )
+                      : setDepositDetail(d)
+                  }
                   className="flex w-full items-center justify-between px-3 py-3 text-left"
                 >
                   <div>
@@ -360,7 +367,7 @@ function WalletPage() {
                     </p>
                     {status === "pendiente" ? (
                       <p className="mt-0.5 flex items-center gap-1 text-[11px] text-gold">
-                        <Clock className="size-3" /> Toca para ver los datos de pago
+                        <Clock className="size-3" /> Toca para abrir el chat de soporte
                       </p>
                     ) : status === "aprobada" ? (
                       <p className="mt-0.5 flex items-center gap-1 text-[11px] text-success">
