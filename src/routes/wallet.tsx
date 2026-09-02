@@ -9,6 +9,7 @@ import {
   Clock,
   CreditCard,
   Headphones,
+  Loader2,
   Lock,
   ShieldCheck,
 } from "lucide-react";
