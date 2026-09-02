@@ -241,6 +241,48 @@ export async function resolveRealOdds(
   return approxOddsFromSnapshot(baseKey, marketOutcomes, outcome);
 }
 
+/** Snapshot de mercado guardado por el admin al publicar el pronóstico VIP. */
+const vipSnapshotCache = new Map<string, unknown[]>();
+
+async function vipPickSnapshot(eventId: string, baseKey: string): Promise<unknown[]> {
+  const key = `${eventId}|${baseKey}`;
+  const cached = vipSnapshotCache.get(key);
+  if (cached) return cached;
+  let outcomes: unknown[] = [];
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin
+      .from("vip_picks")
+      .select("market_outcomes")
+      .eq("event_id", eventId)
+      .eq("market_key", baseKey)
+      .limit(1);
+    const snap = (data?.[0] as { market_outcomes?: unknown } | undefined)?.market_outcomes;
+    if (Array.isArray(snap)) outcomes = snap;
+  } catch {
+    /* esquema antiguo sin market_outcomes */
+  }
+  vipSnapshotCache.set(key, outcomes);
+  return outcomes;
+}
+
+/**
+ * Une el snapshot guardado en la selección del usuario con el del pronóstico
+ * VIP publicado, para que la apuesta y el historial del Club VIP liquiden
+ * siempre con la misma cuota real del mercado.
+ */
+async function vipMergedSnapshot(
+  eventId: string,
+  baseKey: string,
+  selSnapshot: unknown,
+): Promise<unknown[]> {
+  const published = await vipPickSnapshot(eventId, baseKey);
+  const own = Array.isArray(selSnapshot) ? selSnapshot : [];
+  return [...published, ...own];
+}
+
+
+
 
 /**
  * Revela el resultado en el pronóstico VIP publicado: al terminar el partido
