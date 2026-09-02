@@ -360,19 +360,23 @@ export const getVipPicks = createServerFn({ method: "GET" })
 export const getVipHistory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    // Historial permanente: pronósticos liquidados + pronósticos cuyo partido
+    // ya se jugó. Nunca se filtran por fecha ni por "activo".
+    const played = new Date(Date.now() - 4 * 3600_000).toISOString();
     const { data, error } = await context.supabase
       .from("vip_picks")
       .select("*")
-      .not("settled_at", "is", null)
-      .order("settled_at", { ascending: false })
-      .limit(100);
+      .or(`settled_at.not.is.null,commence_time.lt.${played}`)
+      .order("commence_time", { ascending: false })
+      .limit(500);
     if (!error) return data ?? [];
     console.error("getVipHistory failed, using fallback:", error.message);
     const fallback = await context.supabase
       .from("vip_picks")
       .select("*")
-      .eq("active", false)
-      .order("created_at", { ascending: false })
-      .limit(100);
+      .not("settled_at", "is", null)
+      .order("settled_at", { ascending: false })
+      .limit(500);
     return fallback.data ?? [];
   });
+

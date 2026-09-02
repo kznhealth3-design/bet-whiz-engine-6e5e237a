@@ -24,7 +24,7 @@ const isLive = (v?: string | null) => {
 
 /** El partido ya comenzó: el pronóstico se cierra y no se puede apostar. */
 const hasEnded = (v?: string | null) =>
-  Boolean(v && Date.now() - new Date(v).getTime() >= 3.5 * 3600_000);
+  Boolean(v && Date.now() - new Date(v).getTime() >= 5 * 3600_000);
 
 // Columnas nuevas añadidas tras la sincronización de esquema; no están en los
 // tipos generados, así que el pick se tipa de forma laxa aquí.

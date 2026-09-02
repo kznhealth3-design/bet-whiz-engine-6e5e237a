@@ -20,7 +20,7 @@ const isLive = (v?: string | null) => {
 
 /** El partido ya terminó: un pronóstico VIP con este estado ya no se puede apostar. */
 const hasEnded = (v?: string | null) =>
-  Boolean(v && Date.now() - new Date(v).getTime() >= 3.5 * 3600_000);
+  Boolean(v && Date.now() - new Date(v).getTime() >= 5 * 3600_000);
 
 export function BetSlip() {
   const {
