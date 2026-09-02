@@ -360,23 +360,25 @@ export const getVipPicks = createServerFn({ method: "GET" })
 export const getVipHistory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    // Historial permanente: pronósticos liquidados + pronósticos cuyo partido
-    // ya se jugó. Nunca se filtran por fecha ni por "activo".
-    const played = new Date(Date.now() - 4 * 3600_000).toISOString();
+    // Historial permanente: se traen todos los pronósticos visibles y se
+    // filtran en memoria para no depender de la sintaxis de filtros ni de
+    // columnas que puedan faltar en algún entorno.
     const { data, error } = await context.supabase
       .from("vip_picks")
       .select("*")
-      .or(`settled_at.not.is.null,commence_time.lt.${played}`)
-      .order("commence_time", { ascending: false })
-      .limit(500);
-    if (!error) return data ?? [];
-    console.error("getVipHistory failed, using fallback:", error.message);
-    const fallback = await context.supabase
-      .from("vip_picks")
-      .select("*")
-      .not("settled_at", "is", null)
-      .order("settled_at", { ascending: false })
-      .limit(500);
-    return fallback.data ?? [];
+      .order("created_at", { ascending: false })
+      .limit(1000);
+    if (error) {
+      console.error("getVipHistory failed:", error.message);
+      return [];
+    }
+    const playedBefore = Date.now() - 4 * 3600_000;
+    return (data ?? []).filter((row) => {
+      const r = row as Record<string, unknown>;
+      if (r["settled_at"]) return true;
+      const commence = r["commence_time"] ? Date.parse(String(r["commence_time"])) : NaN;
+      return Number.isFinite(commence) && commence < playedBefore;
+    });
   });
+
 
