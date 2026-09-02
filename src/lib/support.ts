@@ -20,24 +20,50 @@ export const SUPPORT_MESSAGES = {
   generic: () => "Hola, necesito ayuda con mi cuenta.",
 } as const;
 
-/** Abre el chat de soporte y, si se indica, deja el mensaje listo/enviado. */
+/** Abre el chat de soporte y deja el mensaje enviado automáticamente. */
 export async function openSmartsuppChat(message?: string) {
   if (typeof window === "undefined") return;
 
-  if (typeof window.smartsupp === "function") {
-    window.smartsupp("chat:open");
-    if (message) {
-      try {
-        window.smartsupp("chat:message", message);
-      } catch {
-        /* ignore */
-      }
-      try {
-        await navigator.clipboard.writeText(message);
-      } catch {
-        /* ignore */
-      }
+  // El widget puede estar todavía cargando: esperamos a que la API responda.
+  const ready = await new Promise<boolean>((resolve) => {
+    let tries = 0;
+    const check = () => {
+      if (typeof window.smartsupp === "function") return resolve(true);
+      if (++tries > 40) return resolve(false);
+      setTimeout(check, 250);
+    };
+    check();
+  });
+
+  if (!ready || typeof window.smartsupp !== "function") {
+    const { toast } = await import("sonner");
+    toast.info("El chat de soporte se está cargando. Inténtalo de nuevo en unos segundos.");
+    return;
+  }
+
+  const sp = window.smartsupp;
+  sp("chat:open");
+  if (!message) return;
+
+  // Enviar el mensaje en nombre del visitante. Reintentamos porque la sesión
+  // de chat puede tardar un instante en quedar lista tras abrir el widget.
+  const send = () => {
+    try {
+      sp("chat:message", message);
+    } catch {
+      /* ignore */
     }
+  };
+  send();
+  setTimeout(send, 1200);
+
+  try {
+    await navigator.clipboard.writeText(message);
+  } catch {
+    /* ignore */
+  }
+}
+
     return;
   }
 
