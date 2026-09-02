@@ -92,12 +92,13 @@ export async function notifyUser(
     kind: opts.kind ?? "general",
   });
   if (opts.email === false) return;
-  const { data: profile } = await supabaseAdmin
+  const { data: profile, error: profileError } = await supabaseAdmin
     .from("profiles")
     .select("email, email_notifications")
     .eq("id", userId)
     .maybeSingle();
-  if (profile?.email_notifications === false) return;
+  // Si un despliegue antiguo aún no tiene la preferencia, conservar el envío normal.
+  if (!profileError && profile?.email_notifications === false) return;
   const to = profile?.email ?? (await emailOf(userId));
   if (to) await sendEmail(to, opts.title, opts.title, opts.html ?? `<p>${opts.body}</p>`);
 }
