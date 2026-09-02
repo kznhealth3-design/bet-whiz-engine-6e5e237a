@@ -538,7 +538,8 @@ async function settleBets(userId?: string) {
       if (actual) {
         update.pick = vipOutcomeLabel(baseKey, actual, ev);
         update.point = actual.point;
-        const odds = await resolveRealOdds(baseKey, ev, actual, s.market_outcomes);
+        const snapshot = await vipMergedSnapshot(ev.id, baseKey, s.market_outcomes);
+        const odds = await resolveRealOdds(baseKey, ev, actual, snapshot);
         if (odds) update.odds = odds;
         await revealVipPick(ev, baseKey, actual);
       }
