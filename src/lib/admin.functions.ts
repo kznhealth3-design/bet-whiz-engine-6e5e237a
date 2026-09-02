@@ -30,13 +30,24 @@ export const adminGetUser = createServerFn({ method: "GET" })
       .select("*")
       .eq("id", data.userId)
       .maybeSingle();
-    const { data: deposits } = await context.supabase
+    let { data: deposits, error: depositsError } = await context.supabase
       .from("deposit_requests")
       .select("*")
       .eq("user_id", data.userId)
       .eq("admin_hidden", false)
       .order("created_at", { ascending: false })
       .limit(30);
+    if (depositsError && /admin_hidden|column|schema cache/i.test(depositsError.message)) {
+      const legacy = await context.supabase
+        .from("deposit_requests")
+        .select("*")
+        .eq("user_id", data.userId)
+        .order("created_at", { ascending: false })
+        .limit(30);
+      deposits = legacy.data;
+      depositsError = legacy.error;
+    }
+    if (depositsError) throw new Error(depositsError.message);
     const { data: bets } = await context.supabase
       .from("bets")
       .select("id, code, stake, status, payout, created_at")
@@ -50,13 +61,21 @@ export const adminListDeposits = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    await expirePending();
-    const { data, error } = await context.supabase
+    let { data, error } = await context.supabase
       .from("deposit_requests")
       .select("*")
       .eq("admin_hidden", false)
       .order("created_at", { ascending: false })
       .limit(100);
+    if (error && /admin_hidden|column|schema cache/i.test(error.message)) {
+      const legacy = await context.supabase
+        .from("deposit_requests")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      data = legacy.data;
+      error = legacy.error;
+    }
     if (error) throw new Error(error.message);
     return withUserInfo(data ?? []);
   });
@@ -246,9 +265,22 @@ export const adminGenerateCot = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data, context }) => {
-    const { data: code, error } = await context.supabase.rpc("admin_generate_cot", {
+    let { data: code, error } = await context.supabase.rpc("admin_generate_cot", {
       _user_id: data.userId,
     });
+    if (error && /function|does not exist|schema cache/i.test(error.message)) {
+      await assertAdmin(context);
+      const generated = `COT-${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`;
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const fallback = await supabaseAdmin
+        .from("profiles")
+        .update({ cot_code: generated })
+        .eq("id", data.userId)
+        .select("cot_code")
+        .single();
+      code = fallback.data?.cot_code ?? null;
+      error = fallback.error;
+    }
     if (error) throw new Error(error.message);
     return { code: String(code ?? "") };
   });
