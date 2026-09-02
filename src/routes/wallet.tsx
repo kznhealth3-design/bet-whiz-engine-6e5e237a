@@ -468,10 +468,17 @@ function WalletPage() {
                     "rounded-full px-2 py-0.5 text-[10px] font-bold",
                     w.status === "pendiente" && "bg-pending text-background",
                     w.status === "pagada" && "bg-success text-success-foreground",
-                    w.status === "cancelada" && "bg-live/20 text-live",
+                      (w.status === "cancelada" || w.status === "rechazada") &&
+                        "bg-live text-destructive-foreground",
                   )}
                 >
-                  {w.status.toUpperCase()}
+                    {w.status === "pagada"
+                      ? "COMPLETADO"
+                      : w.status === "rechazada"
+                        ? "RECHAZADO"
+                        : w.status === "cancelada"
+                          ? "CANCELADO"
+                          : "PENDIENTE"}
                 </span>
               </button>
             ))}

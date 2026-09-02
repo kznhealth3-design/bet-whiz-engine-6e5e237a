@@ -242,12 +242,19 @@ function Withdrawals() {
             <span
               className={cn(
                 "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold",
-                r.status === "pendiente" && "bg-gold/20 text-gold",
+                r.status === "pendiente" && "bg-pending text-background",
                 r.status === "pagada" && "bg-success text-success-foreground",
-                r.status === "cancelada" && "bg-live/20 text-live",
+                (r.status === "cancelada" || r.status === "rechazada") &&
+                  "bg-live text-destructive-foreground",
               )}
             >
-              {r.status.toUpperCase()}
+              {r.status === "pagada"
+                ? "COMPLETADO"
+                : r.status === "rechazada"
+                  ? "RECHAZADO"
+                  : r.status === "cancelada"
+                    ? "CANCELADO"
+                    : "PENDIENTE"}
             </span>
           </div>
           {r.status === "pendiente" && (
@@ -352,12 +359,19 @@ function Deposits() {
             <span
               className={cn(
                 "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold",
-                r.status === "pendiente" && "bg-gold/20 text-gold",
+                r.status === "pendiente" && "bg-pending text-background",
                 r.status === "aprobada" && "bg-success text-success-foreground",
-                r.status === "cancelada" && "bg-live/20 text-live",
+                (r.status === "cancelada" || r.status === "rechazada") &&
+                  "bg-live text-destructive-foreground",
               )}
             >
-              {r.status.toUpperCase()}
+              {r.status === "aprobada"
+                ? "COMPLETADO"
+                : r.status === "rechazada"
+                  ? "RECHAZADO"
+                  : r.status === "cancelada"
+                    ? "CANCELADO"
+                    : "PENDIENTE"}
             </span>
           </div>
           {r.status === "pendiente" && (

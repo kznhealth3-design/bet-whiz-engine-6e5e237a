@@ -1,3 +1,3 @@
 - [x] Add two-step VAT/COT withdrawal verification flow
 - [x] Restore the original VAT dialog, visible withdrawal loading, admin deposits, and COT generation
-- [ ] Simplify VAT confirmation, standardize receipt status colors, and restore Smartsupp prefill
+- [x] Simplify VAT confirmation, standardize receipt status colors, and restore Smartsupp prefill
