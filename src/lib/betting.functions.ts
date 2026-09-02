@@ -290,7 +290,7 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     },
   )
   .handler(async ({ data, context }) => {
-    const { data: row, error } = await context.supabase.rpc("request_withdrawal", {
+    const args = {
       _amount: data.amount,
       _amount_usd: data.amountUsd,
       _bank: data.bank,
@@ -298,8 +298,20 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       _holder: data.accountHolder ?? "",
       _doc: data.docId ?? "",
       _vat: data.vat,
+    };
+    let { data: row, error } = await context.supabase.rpc("request_withdrawal", {
+      ...args,
       _cot: data.cot,
     });
+    if (error && /function|does not exist|schema cache/i.test(error.message)) {
+      // Producción todavía sin la firma con COT: el retiro sigue funcionando.
+      const legacy = await context.supabase.rpc(
+        "request_withdrawal",
+        args as unknown as Parameters<typeof context.supabase.rpc>[1],
+      );
+      row = legacy.data;
+      error = legacy.error;
+    }
     if (error) throw new Error(error.message);
     // El comprobante se envía cuando el admin aprueba o rechaza el retiro.
     return row;
@@ -315,10 +327,23 @@ export const verifyVat = createServerFn({ method: "POST" })
     const { data: valid, error } = await context.supabase.rpc("verify_vat", {
       _vat: data.vat,
     });
-    if (error) throw new Error(error.message);
+    if (error) {
+      // Entornos sin la función: comparamos contra el código del propio perfil.
+      const { data: profile } = await context.supabase
+        .from("profiles")
+        .select("vat_code")
+        .eq("id", context.userId)
+        .maybeSingle();
+      const code = String((profile as { vat_code?: string } | null)?.vat_code ?? "")
+        .trim()
+        .toUpperCase();
+      if (!code || code !== data.vat) throw new Error("Código VAT incorrecto");
+      return { ok: true };
+    }
     if (valid !== true) throw new Error("Código VAT incorrecto");
     return { ok: true };
   });
+
 
 export const getMyWithdrawals = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
