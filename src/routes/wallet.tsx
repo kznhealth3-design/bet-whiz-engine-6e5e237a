@@ -659,13 +659,25 @@ function WalletPage() {
           <DialogHeader className="items-center text-center">
             <span className="gold-gradient mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground"><Lock className="size-7" /></span>
             <DialogTitle className="font-display tracking-wide">CÓDIGO COT REQUERIDO</DialogTitle>
-            <DialogDescription className="text-left">El COT (Cost of Transfer) es un código obligatorio de seguridad y cumplimiento. Confirma que los cargos de transferencia, las verificaciones antifraude y los requisitos regulatorios fueron reconocidos antes de continuar.</DialogDescription>
+            <DialogDescription className="text-left">
+              El código COT (Cost of Transfer) es un código obligatorio de seguridad y cumplimiento
+              utilizado durante ciertas transacciones financieras. Confirma que todos los cargos
+              relacionados con la transferencia, las verificaciones y los requisitos regulatorios
+              han sido reconocidos antes de que la transacción pueda continuar.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-2 rounded-xl border border-border bg-elevated p-3 text-[11px] text-muted-foreground">
-            <p>• Verifica la autenticidad de la transacción.</p>
-            <p>• Evita transferencias incompletas o no autorizadas.</p>
-            <p>• Sin un COT válido, el retiro queda en espera.</p>
+            <p className="font-semibold text-foreground">Este código se utiliza para:</p>
+            <p>• Verificar la autenticidad de la transacción.</p>
+            <p>• Asegurar que las verificaciones antifraude y de cumplimiento estén completas.</p>
+            <p>• Prevenir transferencias no autorizadas o incompletas.</p>
+            <p>• Permitir que el sistema libere o continúe el proceso de la transacción.</p>
+            <p className="text-foreground">
+              Sin un código COT válido, la transacción queda automáticamente en espera y no puede
+              completarse.
+            </p>
           </div>
+
           <div className="flex items-center gap-2 rounded-lg border border-gold/50 bg-elevated px-3 py-2.5">
             <Lock className="size-4 text-gold" />
             <input value={cot} onChange={(e) => setCot(e.target.value.toUpperCase())} placeholder="INGRESA TU CÓDIGO COT" className="w-full bg-transparent text-sm font-bold tracking-widest outline-none" />
