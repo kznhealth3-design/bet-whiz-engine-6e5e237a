@@ -1,5 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
+
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
 export type SelectionInput = {
   eventId: string;
@@ -65,7 +68,7 @@ export const getProfile = createServerFn({ method: "GET" })
           if (!fixError) Object.assign(row, patch);
         }
       }
-      return data;
+      return data as unknown as ProfileRow;
     }
 
 
@@ -305,10 +308,12 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     });
     if (error && /function|does not exist|schema cache/i.test(error.message)) {
       // Producción todavía sin la firma con COT: el retiro sigue funcionando.
-      const legacy = await context.supabase.rpc(
-        "request_withdrawal",
-        args as unknown as Parameters<typeof context.supabase.rpc>[1],
-      );
+      const legacy = await (
+        context.supabase.rpc as unknown as (
+          fn: string,
+          params: Record<string, unknown>,
+        ) => Promise<{ data: unknown; error: { message: string } | null }>
+      )("request_withdrawal", args);
       row = legacy.data;
       error = legacy.error;
     }
