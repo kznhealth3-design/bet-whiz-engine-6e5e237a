@@ -24,72 +24,36 @@ export const SUPPORT_MESSAGES = {
   generic: () => "Hola, necesito ayuda con mi cuenta.",
 } as const;
 
-/** Abre el chat de soporte y deja el mensaje escrito, listo para enviar. */
-export function openSmartsuppChat(message?: string) {
+/** Abre el chat de soporte usando la API estable que funcionaba anteriormente. */
+export async function openSmartsuppChat(message?: string) {
   if (typeof window === "undefined") return;
 
-  const api = () => (typeof window.smartsupp === "function" ? window.smartsupp : null);
+  const ready = await new Promise<boolean>((resolve) => {
+    let tries = 0;
+    const check = () => {
+      if (typeof window.smartsupp === "function") return resolve(true);
+      if (++tries > 40) return resolve(false);
+      setTimeout(check, 250);
+    };
+    check();
+  });
 
-  /** Intenta escribir el texto en el compositor del widget (varias APIs + DOM). */
-  const prefill = (): boolean => {
-    const sp = api();
-    if (!sp || !message) return false;
-    for (const cmd of ["chat:setInputText", "chat:inputText", "chat:setText", "chat:input"]) {
-      try {
-        sp(cmd, message);
-      } catch {
-        /* ignore */
-      }
-    }
-    // Algunos temas del widget se renderizan en el mismo documento.
+  if (!ready || typeof window.smartsupp !== "function") {
+    const { toast } = await import("sonner");
+    toast.info("El chat de soporte se está cargando. Inténtalo de nuevo en unos segundos.");
+    return;
+  }
+
+  const sp = window.smartsupp;
+  sp("chat:open");
+  if (!message) return;
+
+  // Restore the supported command that was used before the prefill regression.
+  setTimeout(() => {
     try {
-      const box = document.querySelector<HTMLTextAreaElement | HTMLInputElement>(
-        "#smartsupp-widget-container textarea, #chat-application textarea, textarea[data-testid='chatInput']",
-      );
-      if (box && !box.value) {
-        const proto =
-          box instanceof HTMLTextAreaElement
-            ? window.HTMLTextAreaElement.prototype
-            : window.HTMLInputElement.prototype;
-        Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(box, message);
-        box.dispatchEvent(new Event("input", { bubbles: true }));
-        box.focus();
-        return true;
-      }
+      sp("chat:message", message);
     } catch {
       /* ignore */
     }
-    return false;
-  };
-
-  const open = (): boolean => {
-    const sp = api();
-    if (!sp) return false;
-    sp("chat:open");
-    if (message) {
-      prefill();
-      for (const delay of [200, 600, 1200, 2000]) setTimeout(prefill, delay);
-      // Red de seguridad: si el widget no permite prellenar, dejamos el mensaje
-      // en la conversación para que el soporte lo reciba igualmente.
-      setTimeout(() => {
-        const box = document.querySelector<HTMLTextAreaElement>(
-          "#smartsupp-widget-container textarea, #chat-application textarea, textarea[data-testid='chatInput']",
-        );
-        if (box?.value) return;
-        try {
-          api()?.("chat:message", message);
-        } catch {
-          /* ignore */
-        }
-      }, 2600);
-    }
-    return true;
-  };
-
-  if (open()) return;
-
-  let tries = 0;
-  const timer = setInterval(() => {
-    if (open() || ++tries > 40) clearInterval(timer);
-  }, 200);
+  }, 800);
 }
