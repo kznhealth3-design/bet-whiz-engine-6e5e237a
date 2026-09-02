@@ -92,6 +92,13 @@
       "when": 1788210640388,
       "tag": "0012_vip_history_full_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1788307700763,
+      "tag": "0013_vip_history_permanent_read",
+      "breakpoints": true
     }
   ]
 }
