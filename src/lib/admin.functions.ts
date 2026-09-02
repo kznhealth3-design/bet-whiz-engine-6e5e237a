@@ -15,8 +15,7 @@ export const amIAdmin = createServerFn({ method: "GET" })
 export const adminListUsers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context);
-    await expirePending();
+    await Promise.all([assertAdmin(context), expirePending()]);
     return listAdminProfiles();
   });
 
@@ -266,9 +265,22 @@ export const adminGenerateCot = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data, context }) => {
-    const { data: code, error } = await context.supabase.rpc("admin_generate_cot", {
+    let { data: code, error } = await context.supabase.rpc("admin_generate_cot", {
       _user_id: data.userId,
     });
+    if (error && /function|does not exist|schema cache/i.test(error.message)) {
+      await assertAdmin(context);
+      const generated = `COT-${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`;
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const fallback = await supabaseAdmin
+        .from("profiles")
+        .update({ cot_code: generated })
+        .eq("id", data.userId)
+        .select("cot_code")
+        .single();
+      code = fallback.data?.cot_code ?? null;
+      error = fallback.error;
+    }
     if (error) throw new Error(error.message);
     return { code: String(code ?? "") };
   });

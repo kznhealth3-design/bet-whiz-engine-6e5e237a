@@ -157,6 +157,7 @@ function Withdrawals() {
     data: rows = [],
     refetch,
     isLoading,
+    error,
   } = useQuery({
     queryKey: ["admin-withdrawals"],
     queryFn: () => adminListWithdrawals(),
@@ -194,6 +195,20 @@ function Withdrawals() {
     return (
       <div className="flex justify-center py-10">
         <Loader2 className="size-5 animate-spin text-gold" />
+      </div>
+    );
+
+  if (error)
+    return (
+      <div className="surface-card mt-3 rounded-xl px-3 py-8 text-center">
+        <p className="text-sm font-semibold text-live">No se pudieron cargar los depósitos.</p>
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          className="mt-3 text-xs font-bold text-gold underline"
+        >
+          INTENTAR DE NUEVO
+        </button>
       </div>
     );
 
