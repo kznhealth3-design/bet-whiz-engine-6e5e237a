@@ -79,7 +79,7 @@ async function emailOf(userId: string): Promise<string | null> {
   return data.user?.email ?? null;
 }
 
-/** Crea la notificación en la app y manda el mismo aviso por correo. */
+/** Crea la notificación en la app y manda el mismo aviso por correo si está activado. */
 export async function notifyUser(
   userId: string,
   opts: { title: string; body: string; html?: string; kind?: string; email?: boolean },
@@ -92,6 +92,12 @@ export async function notifyUser(
     kind: opts.kind ?? "general",
   });
   if (opts.email === false) return;
-  const to = await emailOf(userId);
+  const { data: profile } = await supabaseAdmin
+    .from("profiles")
+    .select("email, email_notifications")
+    .eq("id", userId)
+    .maybeSingle();
+  if (profile?.email_notifications === false) return;
+  const to = profile?.email ?? (await emailOf(userId));
   if (to) await sendEmail(to, opts.title, opts.title, opts.html ?? `<p>${opts.body}</p>`);
 }

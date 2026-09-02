@@ -21,13 +21,6 @@ export async function expirePending() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { error } = await supabaseAdmin.rpc("expire_deposits");
   if (error && error.code !== "PGRST202") throw new Error(error.message);
-  // Los depósitos cancelados/expirados se borran definitivamente a las 24 h.
-  const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  await supabaseAdmin
-    .from("deposit_requests")
-    .delete()
-    .eq("status", "cancelada")
-    .lt("created_at", cutoff);
 }
 
 /** Añade nombre y correo del usuario a solicitudes de depósito/retiro. */
