@@ -767,6 +767,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_generate_cot: { Args: { _user_id: string }; Returns: string }
       admin_set_cot: {
         Args: { _code: string; _user_id: string }
         Returns: string

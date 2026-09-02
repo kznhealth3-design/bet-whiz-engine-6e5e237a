@@ -113,6 +113,13 @@
       "when": 1788374183581,
       "tag": "0015_cot_code_withdrawals",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1788374231521,
+      "tag": "0016_generate_cot_codes",
+      "breakpoints": true
     }
   ]
 }
