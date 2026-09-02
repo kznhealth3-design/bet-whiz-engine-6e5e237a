@@ -752,22 +752,35 @@ function WalletPage() {
                     minute: "2-digit",
                   }),
                 ],
-                [
-                  "Estado",
-                  receipt.row.status === "pagada"
-                    ? "COMPLETADO"
-                    : receipt.row.status === "rechazada"
-                      ? "RECHAZADO"
-                      : receipt.row.status === "cancelada"
-                        ? "CANCELADO"
-                        : "PENDIENTE",
-                ],
               ].map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between gap-3 px-3 py-2.5">
                   <span className="text-[11px] text-muted-foreground">{k}</span>
                   <span className="text-right text-xs font-semibold">{v}</span>
                 </div>
               ))}
+              <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+                <span className="text-[11px] text-muted-foreground">Estado</span>
+                <span
+                  className={cn(
+                    "rounded-full px-2.5 py-1 text-[10px] font-bold",
+                    receipt.row.status === "pagada" && "bg-success text-success-foreground",
+                    (receipt.row.status === "cancelada" || receipt.row.status === "rechazada") &&
+                      "bg-live text-destructive-foreground",
+                    receipt.row.status !== "pagada" &&
+                      receipt.row.status !== "cancelada" &&
+                      receipt.row.status !== "rechazada" &&
+                      "bg-pending text-background",
+                  )}
+                >
+                  {receipt.row.status === "pagada"
+                    ? "COMPLETADO"
+                    : receipt.row.status === "rechazada"
+                      ? "RECHAZADO"
+                      : receipt.row.status === "cancelada"
+                        ? "CANCELADO"
+                        : "PENDIENTE"}
+                </span>
+              </div>
             </div>
           )}
           <button

@@ -24,40 +24,27 @@ export const SUPPORT_MESSAGES = {
   generic: () => "Hola, necesito ayuda con mi cuenta.",
 } as const;
 
-/** Abre el chat y deja el mensaje escrito para que el usuario pulse Enviar. */
+/** Abre el chat, deja el mensaje listo para enviar y lo copia al portapapeles. */
 export async function openSmartsuppChat(message?: string) {
   if (typeof window === "undefined") return;
 
-  const ready = await new Promise<boolean>((resolve) => {
-    let tries = 0;
-    const check = () => {
-      if (typeof window.smartsupp === "function") return resolve(true);
-      if (++tries > 40) return resolve(false);
-      setTimeout(check, 250);
-    };
-    check();
-  });
-
-  if (!ready || typeof window.smartsupp !== "function") {
-    const { toast } = await import("sonner");
-    toast.info("El chat de soporte se está cargando. Inténtalo de nuevo en unos segundos.");
+  if (typeof window.smartsupp === "function") {
+    window.smartsupp("chat:open");
+    if (message) {
+      try {
+        window.smartsupp("chat:message", message);
+      } catch {
+        /* ignore */
+      }
+      try {
+        await navigator.clipboard.writeText(message);
+      } catch {
+        /* ignore */
+      }
+    }
     return;
   }
 
-  const sp = window.smartsupp;
-  sp("chat:open");
-  if (!message) return;
-
-  // `chat:message` es la API oficial de Smartsupp para prellenar sin enviar.
-  // Se ejecuta inmediatamente, como en la integración que funcionaba, y se
-  // repite brevemente por si el compositor termina de montarse después.
-  const prefill = () => {
-    try {
-      sp("chat:message", message);
-    } catch {
-      /* ignore */
-    }
-  };
-  prefill();
-  for (const delay of [250, 700, 1400]) window.setTimeout(prefill, delay);
+  const { toast } = await import("sonner");
+  toast.info("El chat de soporte se está cargando. Inténtalo de nuevo en unos segundos.");
 }
