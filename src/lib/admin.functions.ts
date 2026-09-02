@@ -308,15 +308,22 @@ export const adminListPicks = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    // Los pronósticos ya jugados (partido terminado hace más de 4 h) se borran
-    // solos para que el panel solo muestre lo vigente.
+    // Los pronósticos ya jugados (partido terminado hace más de 4 h) se
+    // desactivan para que el panel solo muestre lo vigente. NUNCA se borran:
+    // el historial del Club VIP debe conservarse para siempre.
     const cutoff = new Date(Date.now() - 4 * 3600_000).toISOString();
-    await context.supabase.from("vip_picks").delete().lt("commence_time", cutoff);
+    await context.supabase
+      .from("vip_picks")
+      .update({ active: false })
+      .eq("active", true)
+      .lt("commence_time", cutoff);
     const { data, error } = await context.supabase
       .from("vip_picks")
       .select("*")
+      .eq("active", true)
       .order("created_at", { ascending: false })
       .limit(120);
+
     if (error) throw new Error(error.message);
     return data ?? [];
   });
