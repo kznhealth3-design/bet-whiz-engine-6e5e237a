@@ -160,7 +160,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     insuranceExpiresAt: profile?.insurance_expires_at ?? null,
     vipMaintenance: profile?.vip_maintenance === true,
     emailVerified: profile ? profile.email_verified !== false : true,
-    emailNotifications: profile?.email_notifications !== false,
+    emailNotifications:
+      (profile as { email_notifications?: boolean } | undefined)?.email_notifications !== false,
 
     slip,
     slipOpen,

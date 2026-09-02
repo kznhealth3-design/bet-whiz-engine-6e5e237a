@@ -140,7 +140,9 @@ function WalletPage() {
       try {
         await requestDeposit({ data: { amount, method } });
         await refetchDeposits();
-        void openSmartsuppChat(SUPPORT_MESSAGES.deposit(money(amount), fullName, user.email ?? ""));
+        void openSmartsuppChat(
+          SUPPORT_MESSAGES.deposit(money(amount), fullName, user?.email ?? ""),
+        );
         toast.success("Depósito registrado. Te atendemos en el chat de soporte.");
       } catch (e) {
         toast.error(e instanceof Error ? e.message : "Operación no permitida");
@@ -347,7 +349,11 @@ function WalletPage() {
                   onClick={() =>
                     status === "pendiente"
                       ? void openSmartsuppChat(
-                          SUPPORT_MESSAGES.deposit(money(Number(d.amount)), fullName, user.email ?? ""),
+                          SUPPORT_MESSAGES.deposit(
+                            money(Number(d.amount)),
+                            fullName,
+                            user?.email ?? "",
+                          ),
                         )
                       : setDepositDetail(d)
                   }
@@ -545,7 +551,7 @@ function WalletPage() {
                         SUPPORT_MESSAGES.deposit(
                           money(Number(depositDetail?.amount ?? 0)),
                           fullName,
-                          user.email ?? "",
+                          user?.email ?? "",
                         ),
                       )
                     }
