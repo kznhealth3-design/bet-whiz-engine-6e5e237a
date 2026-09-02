@@ -208,8 +208,17 @@ export const adminDeleteDeposit = createServerFn({ method: "POST" })
       .from("deposit_requests")
       .update({ admin_hidden: true })
       .eq("id", data.id);
-    if (error) throw new Error(error.message);
+    if (error) {
+      // Base de datos sin la columna admin_hidden: borramos solo el registro del panel.
+      if (/admin_hidden|column|schema cache/i.test(error.message)) {
+        const del = await supabaseAdmin.from("deposit_requests").delete().eq("id", data.id);
+        if (del.error) throw new Error(del.error.message);
+        return { ok: true };
+      }
+      throw new Error(error.message);
+    }
     return { ok: true };
+
   });
 
 export const adminDeleteWithdrawal = createServerFn({ method: "POST" })
