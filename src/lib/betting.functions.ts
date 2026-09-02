@@ -314,8 +314,8 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
           params: Record<string, unknown>,
         ) => Promise<{ data: unknown; error: { message: string } | null }>
       )("request_withdrawal", args);
-      row = legacy.data;
-      error = legacy.error;
+      row = legacy.data as typeof row;
+      error = legacy.error as typeof error;
     }
     if (error) throw new Error(error.message);
     // El comprobante se envía cuando el admin aprueba o rechaza el retiro.
