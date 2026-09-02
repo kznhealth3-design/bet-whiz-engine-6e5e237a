@@ -72,7 +72,7 @@ type WithdrawalRow = Awaited<ReturnType<typeof getMyWithdrawals>>[number];
 
 function WalletPage() {
   const { mode: modeParam } = Route.useSearch();
-  const { balance, bonus, bonusLocked, user, country, refresh } = useApp();
+  const { balance, bonus, bonusLocked, user, country, fullName, refresh } = useApp();
   const [mode, setMode] = useState<"deposit" | "withdraw">(modeParam ?? "deposit");
   useEffect(() => { if (modeParam) setMode(modeParam); }, [modeParam]);
   const [amountStr, setAmountStr] = useState("");
@@ -140,7 +140,9 @@ function WalletPage() {
       try {
         await requestDeposit({ data: { amount, method } });
         await refetchDeposits();
-        void openSmartsuppChat(SUPPORT_MESSAGES.deposit(money(amount)));
+        void openSmartsuppChat(
+          SUPPORT_MESSAGES.deposit(money(amount), fullName, user?.email ?? ""),
+        );
         toast.success("Depósito registrado. Te atendemos en el chat de soporte.");
       } catch (e) {
         toast.error(e instanceof Error ? e.message : "Operación no permitida");
@@ -347,7 +349,11 @@ function WalletPage() {
                   onClick={() =>
                     status === "pendiente"
                       ? void openSmartsuppChat(
-                          SUPPORT_MESSAGES.deposit(money(Number(d.amount))),
+                          SUPPORT_MESSAGES.deposit(
+                            money(Number(d.amount)),
+                            fullName,
+                            user?.email ?? "",
+                          ),
                         )
                       : setDepositDetail(d)
                   }
@@ -542,7 +548,11 @@ function WalletPage() {
                     type="button"
                     onClick={() =>
                       void openSmartsuppChat(
-                        SUPPORT_MESSAGES.deposit(money(Number(depositDetail?.amount ?? 0))),
+                        SUPPORT_MESSAGES.deposit(
+                          money(Number(depositDetail?.amount ?? 0)),
+                          fullName,
+                          user?.email ?? "",
+                        ),
                       )
                     }
                     className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"

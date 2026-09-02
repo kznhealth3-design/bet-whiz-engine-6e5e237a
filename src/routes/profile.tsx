@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getMyBets } from "@/lib/betting.functions";
@@ -427,19 +427,53 @@ function ResponsiblePanel({ onDone }: { onDone: () => void }) {
   );
 }
 
-type SettingsState = { push: boolean; promos: boolean; sounds: boolean };
+type SettingsState = {
+  push: boolean;
+  promos: boolean;
+  sounds: boolean;
+  emailNotifications: boolean;
+};
 
 function SettingsPanel() {
-  const [s, setS] = useState<SettingsState>(
-    readLS(LS.settings, { push: true, promos: true, sounds: false }),
-  );
+  const { user, emailNotifications, refresh } = useApp();
+  const [s, setS] = useState<SettingsState>(() => ({
+    ...readLS(LS.settings, { push: true, promos: true, sounds: false }),
+    emailNotifications,
+  }));
+  const [savingEmail, setSavingEmail] = useState(false);
+
+  useEffect(() => {
+    setS((current) => ({ ...current, emailNotifications }));
+  }, [emailNotifications]);
+
   const update = (patch: Partial<SettingsState>) => {
     const next = { ...s, ...patch };
     setS(next);
     writeLS(LS.settings, next);
     toast.success("Ajustes guardados");
   };
-  const rows: { key: keyof SettingsState; label: string }[] = [
+
+  const updateEmailNotifications = async (checked: boolean) => {
+    if (!user || savingEmail) return;
+    const previous = s.emailNotifications;
+    setS((current) => ({ ...current, emailNotifications: checked }));
+    setSavingEmail(true);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ email_notifications: checked })
+      .eq("id", user.id);
+    setSavingEmail(false);
+    if (error) {
+      setS((current) => ({ ...current, emailNotifications: previous }));
+      toast.error("No se pudo guardar la preferencia de email");
+      return;
+    }
+    writeLS(LS.settings, { ...s, emailNotifications: checked });
+    refresh();
+    toast.success(checked ? "Emails activados" : "Emails desactivados");
+  };
+
+  const rows: { key: "push" | "promos" | "sounds"; label: string }[] = [
     { key: "push", label: "Alertas de resultados" },
     { key: "promos", label: "Promociones y bonos" },
     { key: "sounds", label: "Sonidos en la app" },
@@ -457,6 +491,14 @@ function SettingsPanel() {
             <Switch checked={s[r.key]} onCheckedChange={(v) => update({ [r.key]: v })} />
           </div>
         ))}
+        <div className="flex items-center justify-between gap-3 py-3 text-sm">
+          <span>Recibir notificaciones por email</span>
+          <Switch
+            checked={s.emailNotifications}
+            disabled={savingEmail}
+            onCheckedChange={(v) => void updateEmailNotifications(v)}
+          />
+        </div>
       </div>
     </>
   );

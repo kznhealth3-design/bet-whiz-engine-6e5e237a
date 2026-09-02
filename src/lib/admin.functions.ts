@@ -34,6 +34,7 @@ export const adminGetUser = createServerFn({ method: "GET" })
       .from("deposit_requests")
       .select("*")
       .eq("user_id", data.userId)
+      .eq("admin_hidden", false)
       .order("created_at", { ascending: false })
       .limit(30);
     const { data: bets } = await context.supabase
@@ -53,6 +54,7 @@ export const adminListDeposits = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("deposit_requests")
       .select("*")
+      .eq("admin_hidden", false)
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw new Error(error.message);
@@ -183,7 +185,10 @@ export const adminDeleteDeposit = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("deposit_requests").delete().eq("id", data.id);
+    const { error } = await supabaseAdmin
+      .from("deposit_requests")
+      .update({ admin_hidden: true })
+      .eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
