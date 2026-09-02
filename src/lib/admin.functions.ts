@@ -290,7 +290,15 @@ export const adminGenerateCot = createServerFn({ method: "POST" })
       code = fallback.data?.cot_code ?? null;
       error = fallback.error;
     }
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (/cot_code|schema cache/i.test(error.message)) {
+        throw new Error(
+          "La base de datos de producción todavía no tiene el código COT. Ejecuta el script supabase/prod-cot-sync.sql y vuelve a intentarlo.",
+        );
+      }
+      throw new Error(error.message);
+    }
+
     return { code: String(code ?? "") };
   });
 
