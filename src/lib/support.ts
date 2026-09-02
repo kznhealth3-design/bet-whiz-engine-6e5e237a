@@ -28,49 +28,68 @@ export const SUPPORT_MESSAGES = {
 export function openSmartsuppChat(message?: string) {
   if (typeof window === "undefined") return;
 
-  const prefill = () => {
-    const sp = window.smartsupp;
-    if (typeof sp !== "function") return false;
-    try {
-      sp("chat:setInputText", message);
-    } catch {
-      /* ignore */
+  const api = () => (typeof window.smartsupp === "function" ? window.smartsupp : null);
+
+  /** Intenta escribir el texto en el compositor del widget (varias APIs + DOM). */
+  const prefill = (): boolean => {
+    const sp = api();
+    if (!sp || !message) return false;
+    for (const cmd of ["chat:setInputText", "chat:inputText", "chat:setText", "chat:input"]) {
+      try {
+        sp(cmd, message);
+      } catch {
+        /* ignore */
+      }
     }
+    // Algunos temas del widget se renderizan en el mismo documento.
     try {
-      const box = document.querySelector<HTMLTextAreaElement>(
-        "textarea[data-testid='chatInput'], #smartsupp-widget-container textarea, textarea[placeholder]",
+      const box = document.querySelector<HTMLTextAreaElement | HTMLInputElement>(
+        "#smartsupp-widget-container textarea, #chat-application textarea, textarea[data-testid='chatInput']",
       );
       if (box && !box.value) {
-        const setter = Object.getOwnPropertyDescriptor(
-          window.HTMLTextAreaElement.prototype,
-          "value",
-        )?.set;
-        setter?.call(box, message);
+        const proto =
+          box instanceof HTMLTextAreaElement
+            ? window.HTMLTextAreaElement.prototype
+            : window.HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(box, message);
         box.dispatchEvent(new Event("input", { bubbles: true }));
+        box.focus();
+        return true;
       }
     } catch {
       /* ignore */
     }
-    return true;
+    return false;
   };
 
-  // Abrimos el chat de inmediato, sin bloquear la interfaz.
-  const open = () => {
-    const sp = window.smartsupp;
-    if (typeof sp !== "function") return false;
+  const open = (): boolean => {
+    const sp = api();
+    if (!sp) return false;
     sp("chat:open");
     if (message) {
       prefill();
-      for (const delay of [300, 900, 1800]) setTimeout(prefill, delay);
+      for (const delay of [200, 600, 1200, 2000]) setTimeout(prefill, delay);
+      // Red de seguridad: si el widget no permite prellenar, dejamos el mensaje
+      // en la conversación para que el soporte lo reciba igualmente.
+      setTimeout(() => {
+        const box = document.querySelector<HTMLTextAreaElement>(
+          "#smartsupp-widget-container textarea, #chat-application textarea, textarea[data-testid='chatInput']",
+        );
+        if (box?.value) return;
+        try {
+          api()?.("chat:message", message);
+        } catch {
+          /* ignore */
+        }
+      }, 2600);
     }
     return true;
   };
 
   if (open()) return;
 
-  // El widget aún está cargando: reintentamos en segundo plano.
   let tries = 0;
   const timer = setInterval(() => {
-    if (open() || ++tries > 30) clearInterval(timer);
+    if (open() || ++tries > 40) clearInterval(timer);
   }, 200);
 }
