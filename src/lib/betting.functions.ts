@@ -19,24 +19,28 @@ export const getProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const baseColumns =
-      "id, email, display_name, balance, bonus, first_name, middle_name, last_name, phone, date_of_birth, country, currency, membership_plan, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at, vip_maintenance, email_verified, terms_accepted_at, vat_code, cot_code";
-    const profileColumns = `${baseColumns}, bonus_locked, email_notifications`;
-    let { data, error } = await context.supabase
-      .from("profiles")
-      .select(profileColumns)
-      .eq("id", context.userId)
-      .maybeSingle();
-    if (error) {
-      // Fallback for environments where bonus_locked is not yet available:
-      // never let one missing column blank out the whole account.
-      const retry = await context.supabase
+      "id, email, display_name, balance, bonus, first_name, middle_name, last_name, phone, date_of_birth, country, currency, membership_plan, membership_status, membership_activated_at, membership_expires_at, insurance_status, insurance_activated_at, insurance_expires_at, vip_maintenance, email_verified, terms_accepted_at, vat_code";
+    const profileColumns = `${baseColumns}, cot_code, bonus_locked, email_notifications`;
+    // Nunca dejamos que una columna faltante en producción vacíe la cuenta:
+    // probamos de la selección completa a la mínima.
+    let data: Record<string, unknown> | null = null;
+    let lastError: string | null = null;
+    for (const columns of [profileColumns, `${baseColumns}, bonus_locked`, baseColumns, "*"]) {
+      const res = await context.supabase
         .from("profiles")
-        .select(baseColumns)
+        .select(columns)
         .eq("id", context.userId)
         .maybeSingle();
-      if (retry.error) throw new Error(retry.error.message);
-      data = retry.data ? ({ ...retry.data, bonus_locked: 0 } as typeof data) : null;
+      if (!res.error) {
+        data = (res.data ?? null) as Record<string, unknown> | null;
+        lastError = null;
+        break;
+      }
+      lastError = res.error.message;
     }
+    if (lastError) throw new Error(lastError);
+    if (data && data["bonus_locked"] === undefined) data["bonus_locked"] = 0;
+
     if (data) {
       // Legacy repair: accounts created before the FX fix received the welcome
       // bonus as a raw 500 in their local currency. Convert it once.
