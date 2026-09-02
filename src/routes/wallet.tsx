@@ -368,9 +368,15 @@ function WalletPage() {
         <button
           disabled={busy}
           onClick={submit}
-          className="gold-gradient w-full rounded-lg py-3 font-display text-sm font-bold text-primary-foreground disabled:opacity-60"
+          className="gold-gradient flex h-12 w-full items-center justify-center gap-2 rounded-lg font-display text-sm font-bold text-primary-foreground disabled:opacity-60"
         >
-          {mode === "deposit" ? "CONFIRMAR DEPÓSITO" : "SOLICITAR RETIRO"}
+          {busy && mode === "withdraw" ? (
+            <><Loader2 className="size-5 animate-spin" /> VALIDANDO DATOS...</>
+          ) : mode === "deposit" ? (
+            "CONFIRMAR DEPÓSITO"
+          ) : (
+            "SOLICITAR RETIRO"
+          )}
         </button>
       </div>
 
@@ -621,27 +627,33 @@ function WalletPage() {
             <DialogTitle className="font-display tracking-wide">
               {vatVerified ? "VAT CONFIRMADO" : "CÓDIGO VAT REQUERIDO"}
             </DialogTitle>
-            <DialogDescription className="text-left">
-              {vatVerified ? "Tu código VAT fue confirmado correctamente. Continúa con la segunda verificación de seguridad." : "Por normativa fiscal y de prevención de fraude, todo retiro debe validarse con el código VAT personal asignado a tu cuenta."}
+            <DialogDescription className="text-left text-sm leading-relaxed">
+              {vatVerified ? (
+                "Tu código VAT fue confirmado correctamente. Continúa con la segunda verificación de seguridad."
+              ) : (
+                <>Por normativa fiscal y de prevención de fraude, todo retiro desde VIPBET debe validarse con el <b className="text-gold">código VAT personal</b> asignado a tu cuenta. Este código es único e intransferible: confirma que el titular de la cuenta bancaria y el titular de la cuenta VIPBET son la misma persona, y libera el pago para su procesamiento inmediato.</>
+              )}
             </DialogDescription>
           </DialogHeader>
 
           {!vatVerified ? (
             <>
-              <div className="space-y-2 rounded-xl border border-border bg-elevated p-3 text-[11px] text-muted-foreground">
+              <div className="space-y-3 rounded-xl border border-border bg-elevated p-4 text-xs leading-relaxed text-muted-foreground">
                 <p><b className="text-foreground">Retiro:</b> {money(amount)} · {bank}</p>
                 <p><b className="text-foreground">Cuenta:</b> {accountNumber} — {accountHolder}</p>
-                <p>• El código VAT confirma la identidad y el cumplimiento de tu retiro.</p>
+                <p>• El código VAT no se comparte por chat público ni redes sociales.</p>
+                <p>• Un código incorrecto bloquea temporalmente la solicitud por seguridad.</p>
+                <p>• Si aún no tienes tu VAT, soporte te lo genera y entrega en minutos.</p>
               </div>
               <div className="flex items-center gap-2 rounded-lg border border-gold/50 bg-elevated px-3 py-2.5">
                 <Lock className="size-4 text-gold" />
                 <input value={vat} onChange={(e) => setVat(e.target.value.toUpperCase())} placeholder="INGRESA TU CÓDIGO VAT" className="w-full bg-transparent text-sm font-bold tracking-widest outline-none" />
               </div>
-              <button disabled={busy || vatChecking} onClick={confirmVat} className="gold-gradient flex h-11 w-full items-center justify-center gap-2 rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground disabled:opacity-60">
-                {vatChecking ? <><Loader2 className="size-4 animate-spin" /> VERIFICANDO VAT...</> : "CONFIRMAR CÓDIGO VAT"}
+              <button disabled={busy || vatChecking} onClick={confirmVat} className="gold-gradient flex h-14 w-full items-center justify-center gap-2 rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground disabled:opacity-60">
+                {vatChecking ? <><Loader2 className="size-4 animate-spin" /> VERIFICANDO VAT...</> : "VALIDAR Y RETIRAR"}
               </button>
               <button type="button" onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.vat(fullName, user?.email ?? ""))} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 font-display text-sm font-bold tracking-wide text-gold">
-                <Headphones className="size-4" /> CONTACTAR SOPORTE POR VAT
+                <Headphones className="size-4" /> NO TENGO MI CÓDIGO VAT
               </button>
             </>
           ) : (

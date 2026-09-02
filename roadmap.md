@@ -1,1 +1,2 @@
 - [x] Add two-step VAT/COT withdrawal verification flow
+- [x] Restore the original VAT dialog, visible withdrawal loading, admin deposits, and COT generation
