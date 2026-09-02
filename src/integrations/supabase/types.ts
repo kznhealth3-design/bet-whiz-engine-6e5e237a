@@ -303,6 +303,7 @@ export type Database = {
           balance: number
           bonus: number
           bonus_locked: number
+          cot_code: string | null
           country: string | null
           created_at: string
           currency: string
@@ -332,6 +333,7 @@ export type Database = {
           balance?: number
           bonus?: number
           bonus_locked?: number
+          cot_code?: string | null
           country?: string | null
           created_at?: string
           currency?: string
@@ -361,6 +363,7 @@ export type Database = {
           balance?: number
           bonus?: number
           bonus_locked?: number
+          cot_code?: string | null
           country?: string | null
           created_at?: string
           currency?: string
@@ -582,6 +585,7 @@ export type Database = {
           balance: number
           bonus: number
           bonus_locked: number
+          cot_code: string | null
           country: string | null
           created_at: string
           currency: string
@@ -620,6 +624,7 @@ export type Database = {
           balance: number
           bonus: number
           bonus_locked: number
+          cot_code: string | null
           country: string | null
           created_at: string
           currency: string
@@ -658,6 +663,7 @@ export type Database = {
           balance: number
           bonus: number
           bonus_locked: number
+          cot_code: string | null
           country: string | null
           created_at: string
           currency: string
@@ -761,6 +767,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_set_cot: {
+        Args: { _code: string; _user_id: string }
+        Returns: string
+      }
       admin_set_vat: {
         Args: { _code: string; _user_id: string }
         Returns: string
@@ -810,6 +820,7 @@ export type Database = {
           _amount: number
           _amount_usd: number
           _bank: string
+          _cot: string
           _doc: string
           _holder: string
           _vat: string
@@ -866,6 +877,7 @@ export type Database = {
         Args: { _currency: string; _usd: number }
         Returns: number
       }
+      verify_vat: { Args: { _vat: string }; Returns: boolean }
       wallet_move: { Args: { _amount: number; _kind: string }; Returns: number }
     }
     Enums: {
