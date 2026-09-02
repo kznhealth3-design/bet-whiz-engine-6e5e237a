@@ -15,7 +15,7 @@ export const amIAdmin = createServerFn({ method: "GET" })
 export const adminListUsers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await Promise.all([assertAdmin(context), expirePending()]);
+    await assertAdmin(context);
     return listAdminProfiles();
   });
 
