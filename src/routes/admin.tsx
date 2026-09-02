@@ -257,7 +257,7 @@ function Withdrawals() {
             onClick={() => remove(r.id)}
             className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-border py-2 text-xs font-bold text-muted-foreground disabled:opacity-60"
           >
-            <Trash2 className="size-4" /> ELIMINAR SOLICITUD
+            <Trash2 className="size-4" /> OCULTAR SOLICITUD
           </button>
         </div>
       ))}
@@ -297,10 +297,10 @@ function Deposits() {
     setBusy(id);
     try {
       await adminDeleteDeposit({ data: { id } });
-      toast.success("Solicitud eliminada");
+      toast.success("Solicitud ocultada del panel");
       await refetch();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "No se pudo eliminar");
+      toast.error(e instanceof Error ? e.message : "No se pudo ocultar");
     } finally {
       setBusy(null);
     }

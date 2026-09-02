@@ -34,6 +34,7 @@ export const adminGetUser = createServerFn({ method: "GET" })
       .from("deposit_requests")
       .select("*")
       .eq("user_id", data.userId)
+      .eq("admin_hidden", false)
       .order("created_at", { ascending: false })
       .limit(30);
     const { data: bets } = await context.supabase
