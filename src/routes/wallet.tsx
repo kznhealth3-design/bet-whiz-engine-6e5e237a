@@ -202,6 +202,12 @@ function WalletPage() {
       await new Promise((resolve) => window.setTimeout(resolve, 3500));
       await verifyVat({ data: { vat: vat.trim() } });
       setVatVerified(true);
+      // El COT se abre automáticamente tras confirmar el VAT.
+      window.setTimeout(() => {
+        setVatOpen(false);
+        setCotOpen(true);
+      }, 1600);
+
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
       toast.error(/vat|código/i.test(msg) ? "Código VAT incorrecto. Verifica el código asignado a tu cuenta o contacta a soporte." : msg || "No se pudo validar el código VAT");
