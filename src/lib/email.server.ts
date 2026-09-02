@@ -7,6 +7,23 @@ export const BRAND = "APUESTAVIP";
 export const BRAND_DOMAIN = "apuestavip.site";
 const FROM = `APUESTAVIP <no-reply@apuestavip.site>`;
 
+type ReceiptStatus = "pending" | "completed" | "rejected" | "cancelled";
+
+/** Cabecera de estado consistente para comprobantes enviados por correo. */
+export function receiptStatusHtml(status: ReceiptStatus, message: string) {
+  const ui = {
+    pending: { label: "PENDIENTE", color: "#d97706", background: "#fff7ed" },
+    completed: { label: "COMPLETADO", color: "#15803d", background: "#f0fdf4" },
+    rejected: { label: "RECHAZADO", color: "#b91c1c", background: "#fef2f2" },
+    cancelled: { label: "CANCELADO", color: "#b91c1c", background: "#fef2f2" },
+  }[status];
+  return `<div style="border:1px solid ${ui.color};background:${ui.background};padding:16px;text-align:center">
+    <div style="font-size:18px;font-weight:800;color:#1a1a1a">APUESTAVIP</div>
+    <div style="margin-top:10px;font-size:13px;font-weight:800;color:${ui.color}">${ui.label}</div>
+    <p style="margin:10px 0 0;color:#1a1a1a">${message}</p>
+  </div>`;
+}
+
 function layout(title: string, bodyHtml: string) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${title}</title></head>
   <body style="margin:0;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a">

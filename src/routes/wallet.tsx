@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { formatAmountInput, parseAmount } from "@/lib/format";
+import { Logo } from "@/components/vip/logo";
 
 export const Route = createFileRoute("/wallet")({
   ssr: false,
@@ -428,7 +429,7 @@ function WalletPage() {
                   <span
                     className={cn(
                       "rounded-full px-2 py-0.5 text-[10px] font-bold",
-                      status === "pendiente" && "bg-gold/20 text-gold",
+                      status === "pendiente" && "bg-pending text-background",
                       status === "aprobada" && "bg-success text-success-foreground",
                       status === "cancelada" && "bg-live/20 text-live",
                     )}
@@ -465,12 +466,19 @@ function WalletPage() {
                 <span
                   className={cn(
                     "rounded-full px-2 py-0.5 text-[10px] font-bold",
-                    w.status === "pendiente" && "bg-gold/20 text-gold",
+                    w.status === "pendiente" && "bg-pending text-background",
                     w.status === "pagada" && "bg-success text-success-foreground",
-                    w.status === "cancelada" && "bg-live/20 text-live",
+                      (w.status === "cancelada" || w.status === "rechazada") &&
+                        "bg-live text-destructive-foreground",
                   )}
                 >
-                  {w.status.toUpperCase()}
+                    {w.status === "pagada"
+                      ? "COMPLETADO"
+                      : w.status === "rechazada"
+                        ? "RECHAZADO"
+                        : w.status === "cancelada"
+                          ? "CANCELADO"
+                          : "PENDIENTE"}
                 </span>
               </button>
             ))}
@@ -619,17 +627,22 @@ function WalletPage() {
 
       {/* Verificación VAT del retiro */}
       <Dialog open={vatOpen} onOpenChange={(v) => !v && setVatOpen(false)}>
-        <DialogContent className="max-h-[88vh] max-w-[92vw] overflow-y-auto rounded-2xl border-gold/60">
+        <DialogContent
+          className={cn(
+            "max-h-[88vh] max-w-[92vw] overflow-y-auto rounded-2xl",
+            vatVerified ? "border-success bg-success text-success-foreground" : "border-gold/60",
+          )}
+        >
           <DialogHeader className="items-center text-center">
-            <span className={cn("mb-2 flex size-14 items-center justify-center rounded-full", vatVerified ? "bg-success text-success-foreground" : "gold-gradient text-primary-foreground")}>
+            <span className={cn("mb-2 flex size-14 items-center justify-center rounded-full", vatVerified ? "bg-success-foreground text-success" : "gold-gradient text-primary-foreground")}> 
               {vatVerified ? <BadgeCheck className="size-7" /> : <ShieldCheck className="size-7" />}
             </span>
             <DialogTitle className="font-display tracking-wide">
               {vatVerified ? "VAT CONFIRMADO" : "CÓDIGO VAT REQUERIDO"}
             </DialogTitle>
-            <DialogDescription className="text-left text-sm leading-relaxed">
+            <DialogDescription className={cn("text-sm leading-relaxed", vatVerified ? "text-center font-semibold text-success-foreground" : "text-left")}>
               {vatVerified ? (
-                "Tu código VAT fue confirmado correctamente. Continúa con la segunda verificación de seguridad."
+                "Tu código VAT es válido."
               ) : (
                 <>Por normativa fiscal y de prevención de fraude, todo retiro desde VIPBET debe validarse con el <b className="text-gold">código VAT personal</b> asignado a tu cuenta. Este código es único e intransferible: confirma que el titular de la cuenta bancaria y el titular de la cuenta VIPBET son la misma persona, y libera el pago para su procesamiento inmediato.</>
               )}
@@ -656,12 +669,8 @@ function WalletPage() {
                 <Headphones className="size-4" /> NO TENGO MI CÓDIGO VAT
               </button>
             </>
-          ) : (
-            <button disabled={busy} onClick={() => { setVatOpen(false); setCotOpen(true); }} className="bg-success h-14 w-full rounded-xl font-display text-sm font-bold tracking-wide text-success-foreground disabled:opacity-60">
-              CONTINUAR A CÓDIGO COT
-            </button>
-          )}
-          <button onClick={() => setVatOpen(false)} className="text-[11px] text-muted-foreground underline">Cancelar</button>
+          ) : null}
+          {!vatVerified && <button onClick={() => setVatOpen(false)} className="text-[11px] text-muted-foreground underline">Cancelar</button>}
         </DialogContent>
       </Dialog>
 
@@ -702,15 +711,28 @@ function WalletPage() {
 
       {/* Comprobante de retiro */}
       <Dialog open={!!receipt} onOpenChange={(v) => !v && setReceipt(null)}>
-        <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60">
+        <DialogContent className="max-w-[92vw] overflow-hidden rounded-xl p-0">
+          {receipt && (() => {
+            const status = receipt.row.status;
+            const completed = status === "pagada";
+            const failed = status === "cancelada" || status === "rechazada";
+            return (
+              <div className={cn(
+                "flex items-center justify-between px-4 py-3",
+                completed && "bg-success text-success-foreground",
+                failed && "bg-live text-destructive-foreground",
+                !completed && !failed && "bg-pending text-background",
+              )}>
+                <Logo compact />
+                <span className="font-display text-sm font-bold">
+                  {completed ? "COMPLETADO" : failed ? (status === "rechazada" ? "RECHAZADO" : "CANCELADO") : "PENDIENTE"}
+                </span>
+              </div>
+            );
+          })()}
+          <div className="space-y-4 p-4">
           <DialogHeader className="items-center text-center">
-            <span className="gold-gradient mb-2 flex size-12 items-center justify-center rounded-full text-primary-foreground">
-              <ShieldCheck className="size-6" />
-            </span>
             <DialogTitle className="font-display tracking-wide">COMPROBANTE DE RETIRO</DialogTitle>
-            <DialogDescription>
-              Guarda este comprobante. También lo enviamos a tu correo.
-            </DialogDescription>
           </DialogHeader>
           {receipt && (
             <div className="divide-y divide-border rounded-xl border border-border">
@@ -733,10 +755,12 @@ function WalletPage() {
                 [
                   "Estado",
                   receipt.row.status === "pagada"
-                    ? "PAGADO"
-                    : receipt.row.status === "cancelada"
-                      ? "CANCELADO"
-                      : "EN PROCESO",
+                    ? "COMPLETADO"
+                    : receipt.row.status === "rechazada"
+                      ? "RECHAZADO"
+                      : receipt.row.status === "cancelada"
+                        ? "CANCELADO"
+                        : "PENDIENTE",
                 ],
               ].map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between gap-3 px-3 py-2.5">
@@ -753,6 +777,7 @@ function WalletPage() {
           >
             <Headphones className="size-4" /> CONSULTAR CON SOPORTE
           </button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

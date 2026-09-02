@@ -96,7 +96,7 @@ export const adminDecideDeposit = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .maybeSingle();
     if (row) {
-      const { notifyUser } = await import("./email.server");
+      const { notifyUser, receiptStatusHtml } = await import("./email.server");
       const { moneyFor } = await import("./money.server");
       const amountText = (await moneyFor(row.user_id)).fmtLocal(Number(row.amount));
       await notifyUser(
@@ -106,13 +106,19 @@ export const adminDecideDeposit = createServerFn({ method: "POST" })
               title: "Depósito aprobado",
               body: `Tu depósito de ${amountText} fue acreditado en tu saldo.`,
               kind: "deposito",
-              html: `<p>Confirmamos tu depósito de <b>${amountText}</b>. Ya está disponible en tu saldo.</p>`,
+              html: receiptStatusHtml(
+                "completed",
+                `Tu depósito de <b>${amountText}</b> fue acreditado en tu saldo.`,
+              ),
             }
           : {
               title: "Depósito cancelado",
               body: `Tu solicitud de depósito de ${amountText} fue cancelada.`,
               kind: "deposito",
-              html: `<p>Tu solicitud de depósito de <b>${amountText}</b> fue cancelada.</p><p>Si crees que es un error, contacta con soporte.</p>`,
+              html: receiptStatusHtml(
+                "cancelled",
+                `Tu solicitud de depósito de <b>${amountText}</b> fue cancelada.`,
+              ),
             },
       );
     }
@@ -330,7 +336,7 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .maybeSingle();
     if (row) {
-      const { notifyUser } = await import("./email.server");
+      const { notifyUser, receiptStatusHtml } = await import("./email.server");
       const { moneyFor } = await import("./money.server");
       const amountText = (await moneyFor(row.user_id)).fmtLocal(Number(row.amount));
       await notifyUser(
@@ -340,13 +346,19 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
               title: "Retiro procesado",
               body: `Tu retiro de ${amountText} fue aprobado y enviado a ${row.bank}.`,
               kind: "retiro",
-              html: `<p>Tu retiro de <b>${amountText}</b> fue aprobado y enviado a <b>${row.bank}</b>.</p><p>El abono puede tardar hasta 24 horas hábiles.</p>`,
+              html: receiptStatusHtml(
+                "completed",
+                `Tu retiro de <b>${amountText}</b> fue aprobado y enviado a <b>${row.bank}</b>.`,
+              ),
             }
           : {
               title: "Retiro rechazado",
               body: `Tu solicitud de retiro de ${amountText} fue rechazada.`,
               kind: "retiro",
-              html: `<p>Tu solicitud de retiro de <b>${amountText}</b> fue rechazada.</p><p>Contacta con soporte para más detalles.</p>`,
+              html: receiptStatusHtml(
+                "rejected",
+                `Tu solicitud de retiro de <b>${amountText}</b> fue rechazada.`,
+              ),
             },
       );
     }
