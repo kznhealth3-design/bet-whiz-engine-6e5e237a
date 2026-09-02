@@ -16,6 +16,7 @@ export const adminListUsers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
+    await expirePending();
     return listAdminProfiles();
   });
 
@@ -60,7 +61,6 @@ export const adminListDeposits = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    await expirePending();
     let { data, error } = await context.supabase
       .from("deposit_requests")
       .select("*")
