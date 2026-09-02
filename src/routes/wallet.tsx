@@ -79,7 +79,6 @@ function WalletPage() {
   const amount = parseAmount(amountStr);
   const [method, setMethod] = useState(METHODS[0]!);
   const [busy, setBusy] = useState(false);
-  const [supportOpen, setSupportOpen] = useState(false);
   const [depositDetail, setDepositDetail] = useState<DepositRow | null>(null);
   const [receipt, setReceipt] = useState<{ kind: "retiro"; row: WithdrawalRow } | null>(null);
   const { currency, rate, toLocal } = useFx();
@@ -466,36 +465,6 @@ function WalletPage() {
         ))}
       </div>
 
-      {/* Depósito creado */}
-      <Dialog open={supportOpen} onOpenChange={setSupportOpen}>
-        <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60 text-center">
-          <DialogHeader className="items-center">
-            <span className="gold-gradient mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground">
-              <Headphones className="size-7" />
-            </span>
-            <DialogTitle className="font-display tracking-wide">DEPÓSITO PENDIENTE</DialogTitle>
-            <DialogDescription>
-              Tu solicitud de <b className="text-gold">{money(amount)}</b> quedó registrada como
-              pendiente. Contacta a soporte para recibir los datos de la cuenta de pago y envía tu
-              comprobante. Si no se aprueba en <b>3 horas</b>, la solicitud se cancela
-              automáticamente.
-            </DialogDescription>
-          </DialogHeader>
-          <button
-            type="button"
-            onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.deposit(money(amount)))}
-            className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
-          >
-            PEDIR DATOS DE DEPÓSITO
-          </button>
-          <button
-            onClick={() => setSupportOpen(false)}
-            className="text-[11px] text-muted-foreground underline"
-          >
-            Cerrar
-          </button>
-        </DialogContent>
-      </Dialog>
 
       {/* Detalle del depósito */}
       <Dialog open={!!depositDetail} onOpenChange={(v) => !v && setDepositDetail(null)}>
