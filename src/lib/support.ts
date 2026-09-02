@@ -20,7 +20,7 @@ export const SUPPORT_MESSAGES = {
   generic: () => "Hola, necesito ayuda con mi cuenta.",
 } as const;
 
-/** Abre el chat de soporte y deja el mensaje enviado automáticamente. */
+/** Abre el chat de soporte y deja el mensaje escrito, listo para enviar. */
 export async function openSmartsuppChat(message?: string) {
   if (typeof window === "undefined") return;
 
@@ -45,20 +45,35 @@ export async function openSmartsuppChat(message?: string) {
   sp("chat:open");
   if (!message) return;
 
-  // Enviar el mensaje en nombre del visitante. La sesión de chat tarda un
-  // instante en quedar lista tras abrir el widget, así que reintentamos
-  // varias veces hasta que el mensaje quede cargado en el chat.
-  const send = () => {
+  // Solo rellenamos el cuadro de texto: el usuario pulsa Enviar.
+  const prefill = () => {
     try {
-      sp("chat:message", message);
+      sp("chat:setInputText", message);
     } catch {
       /* ignore */
     }
+    // Respaldo: escribir directamente en el área de texto del widget.
+    try {
+      const doc =
+        (document.querySelector<HTMLIFrameElement>("#smartsupp-widget-container iframe[title*='hat'], #smartsupp-widget-container iframe")
+          ?.contentDocument) ?? null;
+      const box = (doc ?? document).querySelector<HTMLTextAreaElement>(
+        "textarea[data-testid='chatInput'], #smartsupp-widget-container textarea, textarea[placeholder]",
+      );
+      if (box && !box.value) {
+        const setter = Object.getOwnPropertyDescriptor(
+          window.HTMLTextAreaElement.prototype,
+          "value",
+        )?.set;
+        setter?.call(box, message);
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    } catch {
+      /* iframe de otro origen */
+    }
   };
-  send();
-  for (const delay of [800, 1600, 2600, 4000, 6000]) {
-    setTimeout(send, delay);
-  }
+  prefill();
+  for (const delay of [500, 1200, 2200, 3500]) setTimeout(prefill, delay);
 
   // Copia de seguridad: el texto también queda en el portapapeles.
   try {
