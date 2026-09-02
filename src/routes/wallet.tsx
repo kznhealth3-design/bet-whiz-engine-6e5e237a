@@ -179,12 +179,37 @@ function WalletPage() {
       return;
     }
     setVat("");
+    setVatVerified(false);
+    setCot("");
+    setCotOpen(false);
+    setVatChecking(true);
     setVatOpen(true);
+    window.setTimeout(() => setVatChecking(false), 4000);
+  }
+
+  async function confirmVat() {
+    if (!vat.trim()) {
+      toast.error("Ingresa tu código VAT personal");
+      return;
+    }
+    setBusy(true);
+    setVatChecking(true);
+    try {
+      await new Promise((resolve) => window.setTimeout(resolve, 3500));
+      await verifyVat({ data: { vat: vat.trim() } });
+      setVatVerified(true);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      toast.error(/vat|código/i.test(msg) ? "Código VAT incorrecto. Verifica el código asignado a tu cuenta o contacta a soporte." : msg || "No se pudo validar el código VAT");
+    } finally {
+      setVatChecking(false);
+      setBusy(false);
+    }
   }
 
   async function confirmWithdraw() {
-    if (!vat.trim()) {
-      toast.error("Ingresa tu código VAT personal");
+    if (!cot.trim()) {
+      toast.error("Ingresa tu código COT personal");
       return;
     }
     setBusy(true);
@@ -198,9 +223,10 @@ function WalletPage() {
           accountHolder: accountHolder.trim(),
           docId: docId.trim(),
           vat: vat.trim(),
+          cot: cot.trim(),
         },
       });
-      setVatOpen(false);
+      setCotOpen(false);
       setAccountNumber("");
       setDocId("");
       refresh();
@@ -208,9 +234,7 @@ function WalletPage() {
       toast.success(`Retiro de ${money(amount)} en proceso vía ${bank}`);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
-      if (/vat|c\u00f3digo/i.test(msg))
-        toast.error("Código VAT incorrecto. Verifica el código asignado a tu cuenta o contacta a soporte.");
-      else toast.error(msg || "No se pudo procesar el retiro");
+      toast.error(/cot|código/i.test(msg) ? "Código COT incorrecto. Contacta a soporte para verificarlo." : msg || "No se pudo procesar el retiro");
     } finally {
       setBusy(false);
     }
