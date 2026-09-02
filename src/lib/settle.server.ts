@@ -659,7 +659,8 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
     const actual = actualOutcome(baseKey, ev, s.point);
     if (!actual) continue;
     const label = vipOutcomeLabel(baseKey, actual, ev);
-    const odds = await resolveRealOdds(baseKey, ev, actual, s.market_outcomes);
+    const snapshot = await vipMergedSnapshot(ev.id, baseKey, s.market_outcomes);
+    const odds = await resolveRealOdds(baseKey, ev, actual, snapshot);
     const update: {
       result: Grade;
       pick: string;
