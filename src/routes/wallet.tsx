@@ -93,6 +93,10 @@ function WalletPage() {
   const [docId, setDocId] = useState("");
   const [vatOpen, setVatOpen] = useState(false);
   const [vat, setVat] = useState("");
+  const [vatChecking, setVatChecking] = useState(false);
+  const [vatVerified, setVatVerified] = useState(false);
+  const [cotOpen, setCotOpen] = useState(false);
+  const [cot, setCot] = useState("");
 
   const { data: deposits = [], refetch: refetchDeposits } = useQuery({
     queryKey: ["deposits", user?.id],
