@@ -17,7 +17,19 @@ export function VipPicks() {
 
   if (!user || picks.length === 0) return null;
 
-  const groups = groupPicks(picks as unknown as VipPickRow[]);
+  const all = groupPicks(picks as unknown as VipPickRow[]);
+  const isSettled = (legs: VipPickRow[]) => legs.every((p) => p.result === "ganada");
+  const settledAt = (legs: VipPickRow[]) =>
+    Math.max(...legs.map((p) => (p.settled_at ? new Date(p.settled_at).getTime() : 0)));
+  // En la portada solo se muestra el último pronóstico VIP liquidado.
+  const lastSettled = all
+    .filter(isSettled)
+    .sort((a, b) => settledAt(b) - settledAt(a))
+    .slice(0, 1);
+  const groups = [...all.filter((legs) => !isSettled(legs)), ...lastSettled];
+
+  if (groups.length === 0) return null;
+
 
   return (
     <section className="mt-3">
