@@ -1,1 +1,1 @@
-- [ ] Add two-step VAT/COT withdrawal verification flow
+- [x] Add two-step VAT/COT withdrawal verification flow
