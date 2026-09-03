@@ -43,6 +43,8 @@ export type VipPickRow = {
   min_stake_usd: number | string;
   note?: string | null;
   commence_time?: string | null;
+  created_at?: string | null;
+
   result?: string | null;
   resolved_pick?: string | null;
   resolved_point?: number | null;

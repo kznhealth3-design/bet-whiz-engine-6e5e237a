@@ -44,6 +44,27 @@ function ClubVipPage() {
   );
   const historyGroups = groupPicks(history as unknown as VipPickRow[]);
 
+  // El historial se agrupa por día de publicación: todos los pronósticos
+  // enviados el mismo día quedan bajo la misma fecha.
+  const dayKey = (legs: VipPickRow[]) => {
+    const raw = legs[0]!.created_at ?? legs[0]!.commence_time ?? null;
+    const d = raw ? new Date(raw) : null;
+    return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : "sin-fecha";
+  };
+  const historyByDay = historyGroups.reduce<Record<string, VipPickRow[][]>>((acc, legs) => {
+    const key = dayKey(legs);
+    (acc[key] ??= []).push(legs);
+    return acc;
+  }, {});
+  const historyDays = Object.keys(historyByDay).sort((a, b) => b.localeCompare(a));
+  const dayLabel = (key: string) =>
+    key === "sin-fecha"
+      ? "SIN FECHA"
+      : new Date(`${key}T12:00:00`)
+          .toLocaleDateString("es", { day: "2-digit", month: "long", year: "numeric" })
+          .toUpperCase();
+
+
   return (
     <main className="app-shell min-h-dvh px-0 pb-24 pt-4">
       <header className="flex items-center gap-3 px-3">
@@ -86,17 +107,29 @@ function ClubVipPage() {
         <p className="px-3 pt-1 text-[11px] text-muted-foreground">
           Todos los pronósticos liquidados, con resultado y cuota real.
         </p>
-        <div className="mt-2 space-y-2 px-3">
-          {historyGroups.length === 0 ? (
+        <div className="mt-2 space-y-5 px-3">
+          {historyDays.length === 0 ? (
             <p className="rounded-xl border border-border bg-card p-4 text-center text-xs text-muted-foreground">
               Aún no hay pronósticos liquidados.
             </p>
           ) : (
-            historyGroups.map((legs) => (
-              <VipPickCard key={legs[0]!.group_id ?? legs[0]!.id} legs={legs} />
+            historyDays.map((day) => (
+              <div key={day} className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="h-px flex-1 bg-border" />
+                  <span className="font-display text-[11px] font-bold tracking-wide text-gold">
+                    {dayLabel(day)}
+                  </span>
+                  <span className="h-px flex-1 bg-border" />
+                </div>
+                {historyByDay[day]!.map((legs) => (
+                  <VipPickCard key={legs[0]!.group_id ?? legs[0]!.id} legs={legs} />
+                ))}
+              </div>
             ))
           )}
         </div>
+
       </section>
     </main>
   );

@@ -24,6 +24,41 @@ export const SUPPORT_MESSAGES = {
   generic: () => "Hola, necesito ayuda con mi cuenta.",
 } as const;
 
+/** Escribe el texto en el compositor del chat (el widget ignora chat:message). */
+function writeInComposer(message: string): boolean {
+  const docs: Document[] = [document];
+  for (const frame of Array.from(document.querySelectorAll("iframe"))) {
+    try {
+      if (frame.contentDocument) docs.push(frame.contentDocument);
+    } catch {
+      /* iframe de otro origen */
+    }
+  }
+
+  let written = false;
+  for (const doc of docs) {
+    const box = doc.querySelector<HTMLElement>('textarea, [contenteditable="true"]');
+    const view = doc.defaultView;
+    if (!box || !view) continue;
+    try {
+      if (box instanceof view.HTMLTextAreaElement) {
+        Object.getOwnPropertyDescriptor(view.HTMLTextAreaElement.prototype, "value")?.set?.call(
+          box,
+          message,
+        );
+      } else {
+        box.textContent = message;
+      }
+      box.dispatchEvent(new view.Event("input", { bubbles: true }));
+      box.focus();
+      written = true;
+    } catch {
+      /* ignore */
+    }
+  }
+  return written;
+}
+
 /** Abre el chat, deja el mensaje listo para enviar y lo copia al portapapeles. */
 export async function openSmartsuppChat(message?: string) {
   if (typeof window === "undefined") return;
@@ -36,6 +71,12 @@ export async function openSmartsuppChat(message?: string) {
       } catch {
         /* ignore */
       }
+      // El compositor tarda en montarse: reintentamos hasta dejar el texto.
+      let tries = 0;
+      const timer = window.setInterval(() => {
+        if (writeInComposer(message) || ++tries > 40) window.clearInterval(timer);
+      }, 300);
+
       try {
         await navigator.clipboard.writeText(message);
       } catch {
