@@ -107,17 +107,29 @@ function ClubVipPage() {
         <p className="px-3 pt-1 text-[11px] text-muted-foreground">
           Todos los pronósticos liquidados, con resultado y cuota real.
         </p>
-        <div className="mt-2 space-y-2 px-3">
-          {historyGroups.length === 0 ? (
+        <div className="mt-2 space-y-5 px-3">
+          {historyDays.length === 0 ? (
             <p className="rounded-xl border border-border bg-card p-4 text-center text-xs text-muted-foreground">
               Aún no hay pronósticos liquidados.
             </p>
           ) : (
-            historyGroups.map((legs) => (
-              <VipPickCard key={legs[0]!.group_id ?? legs[0]!.id} legs={legs} />
+            historyDays.map((day) => (
+              <div key={day} className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="h-px flex-1 bg-border" />
+                  <span className="font-display text-[11px] font-bold tracking-wide text-gold">
+                    {dayLabel(day)}
+                  </span>
+                  <span className="h-px flex-1 bg-border" />
+                </div>
+                {historyByDay[day]!.map((legs) => (
+                  <VipPickCard key={legs[0]!.group_id ?? legs[0]!.id} legs={legs} />
+                ))}
+              </div>
             ))
           )}
         </div>
+
       </section>
     </main>
   );
