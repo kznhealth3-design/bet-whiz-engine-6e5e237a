@@ -99,6 +99,8 @@ function WalletPage() {
   const [vatVerified, setVatVerified] = useState(false);
   const [cotOpen, setCotOpen] = useState(false);
   const [cot, setCot] = useState("");
+  const [cotChecking, setCotChecking] = useState(false);
+  const [cotVerified, setCotVerified] = useState(false);
 
   const { data: deposits = [], refetch: refetchDeposits } = useQuery({
     queryKey: ["deposits", user?.id],
@@ -183,6 +185,7 @@ function WalletPage() {
     setVat("");
     setVatVerified(false);
     setCot("");
+    setCotVerified(false);
     setCotOpen(false);
     setBusy(true);
     setVatChecking(true);
@@ -224,7 +227,9 @@ function WalletPage() {
       return;
     }
     setBusy(true);
+    setCotChecking(true);
     try {
+      await new Promise((resolve) => window.setTimeout(resolve, 3500));
       await requestWithdrawal({
         data: {
           amount,
@@ -237,9 +242,13 @@ function WalletPage() {
           cot: cot.trim(),
         },
       });
-      setCotOpen(false);
-      setAccountNumber("");
-      setDocId("");
+      setCotVerified(true);
+      window.setTimeout(() => {
+        setCotOpen(false);
+        setCotVerified(false);
+        setAccountNumber("");
+        setDocId("");
+      }, 1600);
       refresh();
       await Promise.all([refetchWithdrawals(), refetch()]);
       toast.success(`Retiro de ${money(amount)} en proceso vía ${bank}`);
@@ -247,6 +256,7 @@ function WalletPage() {
       const msg = e instanceof Error ? e.message : "";
       toast.error(/cot|código/i.test(msg) ? "Código COT incorrecto. Contacta a soporte para verificarlo." : msg || "No se pudo procesar el retiro");
     } finally {
+      setCotChecking(false);
       setBusy(false);
     }
   }
@@ -676,36 +686,46 @@ function WalletPage() {
 
       {/* Verificación COT del retiro */}
       <Dialog open={cotOpen} onOpenChange={(v) => !v && setCotOpen(false)}>
-        <DialogContent className="max-h-[88vh] max-w-[92vw] overflow-y-auto rounded-2xl border-gold/60">
+        <DialogContent
+          className={cn(
+            "max-h-[88vh] max-w-[92vw] overflow-y-auto rounded-2xl",
+            cotVerified ? "border-success bg-success text-success-foreground" : "border-gold/60",
+          )}
+        >
           <DialogHeader className="items-center text-center">
-            <span className="gold-gradient mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground"><Lock className="size-7" /></span>
-            <DialogTitle className="font-display tracking-wide">CÓDIGO COT REQUERIDO</DialogTitle>
-            <DialogDescription className="text-left">
-              El código COT (Cost of Transfer) es un código obligatorio de seguridad y cumplimiento
-              utilizado durante ciertas transacciones financieras. Confirma que todos los cargos
-              relacionados con la transferencia, las verificaciones y los requisitos regulatorios
-              han sido reconocidos antes de que la transacción pueda continuar.
+            <span className={cn("mb-2 flex size-14 items-center justify-center rounded-full", cotVerified ? "bg-success-foreground text-success" : "gold-gradient text-primary-foreground")}>
+              {cotVerified ? <BadgeCheck className="size-7" /> : <Lock className="size-7" />}
+            </span>
+            <DialogTitle className="font-display tracking-wide">
+              {cotVerified ? "COT CONFIRMADO" : "CÓDIGO COT REQUERIDO"}
+            </DialogTitle>
+            <DialogDescription className={cn("text-sm leading-relaxed", cotVerified ? "text-center font-semibold text-success-foreground" : "text-left")}>
+              {cotVerified
+                ? "Tu código COT es válido. El retiro fue solicitado correctamente."
+                : "El código COT (Cost of Transfer) es un código obligatorio de seguridad y cumplimiento utilizado durante ciertas transacciones financieras. Confirma que todos los cargos relacionados con la transferencia, las verificaciones y los requisitos regulatorios han sido reconocidos antes de que la transacción pueda continuar."}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-2 rounded-xl border border-border bg-elevated p-3 text-[11px] text-muted-foreground">
-            <p className="font-semibold text-foreground">Este código se utiliza para:</p>
-            <p>• Verificar la autenticidad de la transacción.</p>
-            <p>• Asegurar que las verificaciones antifraude y de cumplimiento estén completas.</p>
-            <p>• Prevenir transferencias no autorizadas o incompletas.</p>
-            <p>• Permitir que el sistema libere o continúe el proceso de la transacción.</p>
-            <p className="text-foreground">
-              Sin un código COT válido, la transacción queda automáticamente en espera y no puede
-              completarse.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 rounded-lg border border-gold/50 bg-elevated px-3 py-2.5">
-            <Lock className="size-4 text-gold" />
-            <input value={cot} onChange={(e) => setCot(e.target.value.toUpperCase())} placeholder="INGRESA TU CÓDIGO COT" className="w-full bg-transparent text-sm font-bold tracking-widest outline-none" />
-          </div>
-          <button disabled={busy} onClick={confirmWithdraw} className="gold-gradient h-11 w-full rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground disabled:opacity-60">VALIDAR COT Y SOLICITAR RETIRO</button>
-          <button type="button" onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.cot(fullName, user?.email ?? ""))} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 font-display text-sm font-bold tracking-wide text-gold"><Headphones className="size-4" /> CONTACTAR SOPORTE POR COT</button>
-          <button onClick={() => setCotOpen(false)} className="text-[11px] text-muted-foreground underline">Cancelar</button>
+          {!cotVerified && (
+            <>
+              <div className="space-y-2 rounded-xl border border-border bg-elevated p-3 text-[11px] text-muted-foreground">
+                <p className="font-semibold text-foreground">Este código se utiliza para:</p>
+                <p>• Verificar la autenticidad de la transacción.</p>
+                <p>• Asegurar que las verificaciones antifraude y de cumplimiento estén completas.</p>
+                <p>• Prevenir transferencias no autorizadas o incompletas.</p>
+                <p>• Permitir que el sistema libere o continúe el proceso de la transacción.</p>
+                <p className="text-foreground">Sin un código COT válido, la transacción queda automáticamente en espera y no puede completarse.</p>
+              </div>
+              <div className="flex items-center gap-2 rounded-lg border border-gold/50 bg-elevated px-3 py-2.5">
+                <Lock className="size-4 text-gold" />
+                <input value={cot} onChange={(e) => setCot(e.target.value.toUpperCase())} placeholder="INGRESA TU CÓDIGO COT" className="w-full bg-transparent text-sm font-bold tracking-widest outline-none" />
+              </div>
+              <button disabled={busy || cotChecking} onClick={confirmWithdraw} className="gold-gradient flex h-11 w-full items-center justify-center gap-2 rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground disabled:opacity-60">
+                {cotChecking ? <><Loader2 className="size-4 animate-spin" /> VERIFICANDO COT...</> : "VALIDAR COT Y SOLICITAR RETIRO"}
+              </button>
+              <button type="button" onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.cot(fullName, user?.email ?? ""))} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 font-display text-sm font-bold tracking-wide text-gold"><Headphones className="size-4" /> CONTACTAR SOPORTE POR COT</button>
+              <button onClick={() => setCotOpen(false)} className="text-[11px] text-muted-foreground underline">Cancelar</button>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 
