@@ -1,12 +1,11 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, BadgeCheck, Headphones } from "lucide-react";
+import { ArrowLeft, Headphones } from "lucide-react";
 import { getTransaction } from "@/lib/betting.functions";
 import { openSmartsuppChat, SUPPORT_MESSAGES } from "@/lib/support";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
 import { cn } from "@/lib/utils";
-import { Logo } from "@/components/vip/logo";
 
 export const Route = createFileRoute("/transaction/$id")({
   ssr: false,
