@@ -737,78 +737,81 @@ function WalletPage() {
             const failed = status === "cancelada" || status === "rechazada";
             return (
               <div className={cn(
-                "flex items-center justify-between px-4 py-3",
+                "flex items-center justify-center px-4 py-3 text-center",
                 completed && "bg-success text-success-foreground",
                 failed && "bg-live text-destructive-foreground",
                 !completed && !failed && "bg-pending text-background",
               )}>
-                <Logo compact />
-                <span className="font-display text-sm font-bold">
+                <span className="font-display text-sm font-bold tracking-wide">
                   {completed ? "COMPLETADO" : failed ? (status === "rechazada" ? "RECHAZADO" : "CANCELADO") : "PENDIENTE"}
                 </span>
               </div>
             );
           })()}
           <div className="space-y-4 p-4">
-          <DialogHeader className="items-center text-center">
-            <DialogTitle className="font-display tracking-wide">COMPROBANTE DE RETIRO</DialogTitle>
-          </DialogHeader>
-          {receipt && (
-            <div className="divide-y divide-border rounded-xl border border-border">
-              {[
-                ["Referencia", `RT-${receipt.row.id.slice(0, 8).toUpperCase()}`],
-                ["Monto", money(Number(receipt.row.amount))],
-                ["Banco", receipt.row.bank],
-                ["Cuenta", `****${String(receipt.row.account_number).slice(-4)}`],
-                ["Titular", receipt.row.account_holder],
-                [
-                  "Fecha",
-                  new Date(receipt.row.created_at).toLocaleString("es", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
-                ],
-              ].map(([k, v]) => (
-                <div key={k} className="flex items-center justify-between gap-3 px-3 py-2.5">
-                  <span className="text-[11px] text-muted-foreground">{k}</span>
-                  <span className="text-right text-xs font-semibold">{v}</span>
+            <DialogHeader className="items-center text-center">
+              <DialogTitle className="font-display tracking-wide">COMPROBANTE DE RETIRO</DialogTitle>
+            </DialogHeader>
+            {receipt && (
+              <div className="divide-y divide-border rounded-xl border border-border">
+                {[
+                  ["Referencia", `RT-${receipt.row.id.slice(0, 8).toUpperCase()}`],
+                  ["Monto", money(Number(receipt.row.amount))],
+                  ["Banco", receipt.row.bank],
+                  ["Cuenta", `****${String(receipt.row.account_number).slice(-4)}`],
+                  ["Titular", receipt.row.account_holder],
+                  [
+                    "Fecha",
+                    new Date(receipt.row.created_at).toLocaleString("es", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }),
+                  ],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                    <span className="text-[11px] text-muted-foreground">{k}</span>
+                    <span className="text-right text-xs font-semibold">{v}</span>
+                  </div>
+                ))}
+                <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+                  <span className="text-[11px] text-muted-foreground">Estado</span>
+                  <span
+                    className={cn(
+                      "rounded-full px-2.5 py-1 text-[10px] font-bold",
+                      receipt.row.status === "pagada" && "bg-success text-success-foreground",
+                      (receipt.row.status === "cancelada" || receipt.row.status === "rechazada") &&
+                        "bg-live text-destructive-foreground",
+                      receipt.row.status !== "pagada" &&
+                        receipt.row.status !== "cancelada" &&
+                        receipt.row.status !== "rechazada" &&
+                        "bg-pending text-background",
+                    )}
+                  >
+                    {receipt.row.status === "pagada"
+                      ? "COMPLETADO"
+                      : receipt.row.status === "rechazada"
+                        ? "RECHAZADO"
+                        : receipt.row.status === "cancelada"
+                          ? "CANCELADO"
+                          : "PENDIENTE"}
+                  </span>
                 </div>
-              ))}
-              <div className="flex items-center justify-between gap-3 px-3 py-2.5">
-                <span className="text-[11px] text-muted-foreground">Estado</span>
-                <span
-                  className={cn(
-                    "rounded-full px-2.5 py-1 text-[10px] font-bold",
-                    receipt.row.status === "pagada" && "bg-success text-success-foreground",
-                    (receipt.row.status === "cancelada" || receipt.row.status === "rechazada") &&
-                      "bg-live text-destructive-foreground",
-                    receipt.row.status !== "pagada" &&
-                      receipt.row.status !== "cancelada" &&
-                      receipt.row.status !== "rechazada" &&
-                      "bg-pending text-background",
-                  )}
-                >
-                  {receipt.row.status === "pagada"
-                    ? "COMPLETADO"
-                    : receipt.row.status === "rechazada"
-                      ? "RECHAZADO"
-                      : receipt.row.status === "cancelada"
-                        ? "CANCELADO"
-                        : "PENDIENTE"}
-                </span>
               </div>
+            )}
+            <button
+              type="button"
+              onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.withdrawal(receipt ? `RT-${receipt.row.id.slice(0, 8).toUpperCase()}` : undefined))}
+              className="flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-xs font-bold"
+            >
+              <Headphones className="size-4" /> CONSULTAR CON SOPORTE
+            </button>
+            <div className="text-center">
+              <p className="font-display text-[11px] font-bold tracking-wide text-foreground">APUESTAVIP</p>
+              <p className="text-[10px] text-muted-foreground">apuestavip.site · Juega con responsabilidad</p>
             </div>
-          )}
-          <button
-            type="button"
-            onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.withdrawal(receipt ? `RT-${receipt.row.id.slice(0, 8).toUpperCase()}` : undefined))}
-            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-xs font-bold"
-          >
-            <Headphones className="size-4" /> CONSULTAR CON SOPORTE
-          </button>
           </div>
         </DialogContent>
       </Dialog>
