@@ -43,7 +43,6 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { formatAmountInput, parseAmount } from "@/lib/format";
-import { Logo } from "@/components/vip/logo";
 
 export const Route = createFileRoute("/wallet")({
   ssr: false,
