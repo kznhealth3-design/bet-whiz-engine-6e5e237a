@@ -127,6 +127,13 @@
       "when": 1788376053968,
       "tag": "0017_generate_cot_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1788630712356,
+      "tag": "0018_bolivia_membership_prices",
+      "breakpoints": true
     }
   ]
 }

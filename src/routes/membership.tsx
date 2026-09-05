@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BadgeCheck, Check, Crown, Lock, Send, Sparkles, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { activateMembership } from "@/lib/betting.functions";
-import { MEMBERSHIP_PLANS, TELEGRAM_VIP_URL, type PlanKey } from "@/lib/vip";
+import { BOLIVIA_PLAN_PRICES, isBolivia, MEMBERSHIP_PLANS, TELEGRAM_VIP_URL, type PlanKey } from "@/lib/vip";
 import { InsufficientFundsDialog } from "@/components/vip/insufficient-funds-dialog";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
@@ -53,15 +53,16 @@ const REASONS = [
 ];
 
 function MembershipPage() {
-  const { membershipActive, membershipExpiresAt, balance, refresh, user, plan } = useApp();
+  const { membershipActive, membershipExpiresAt, balance, refresh, user, plan, country } = useApp();
   const [busy, setBusy] = useState(false);
   const [noFunds, setNoFunds] = useState(false);
   const [selected, setSelected] = useState<PlanKey>(plan.key);
   const navigate = useNavigate();
   const chosen = MEMBERSHIP_PLANS.find((p) => p.key === selected) ?? MEMBERSHIP_PLANS[0]!;
   const { toLocal } = useFx();
-  /** Precio del plan en la moneda de la cuenta. */
-  const priceOf = (usd: number) => toLocal(usd);
+  /** Precio del plan en la moneda de la cuenta. Bolivia: precios fijos en Bs. */
+  const priceOf = (planKey: PlanKey, usd: number) =>
+    isBolivia(country) ? BOLIVIA_PLAN_PRICES[planKey] : toLocal(usd);
 
   useEffect(() => setSelected(plan.key), [plan.key]);
 
@@ -70,7 +71,7 @@ function MembershipPage() {
       void navigate({ to: "/auth", search: { redirect: "/membership" } });
       return;
     }
-    if (balance < priceOf(chosen.price)) {
+    if (balance < priceOf(chosen.key, chosen.price)) {
       setNoFunds(true);
       return;
     }
@@ -112,7 +113,7 @@ function MembershipPage() {
               Acceso completo a los pronósticos y beneficios exclusivos de VIPBET.
             </p>
             <p className="mt-4 font-display text-4xl font-bold text-gold">
-              {money(priceOf(chosen.price))}
+              {money(priceOf(chosen.key, chosen.price))}
               <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">
                 / {chosen.days} días · {chosen.label}
               </span>
@@ -186,7 +187,7 @@ function MembershipPage() {
               </span>
               <span className="block text-[11px] text-muted-foreground">{p.tagline}</span>
             </span>
-            <span className="font-display text-sm font-bold text-gold">{money(priceOf(p.price))}</span>
+            <span className="font-display text-sm font-bold text-gold">{money(priceOf(p.key, p.price))}</span>
           </button>
         ))}
       </div>
@@ -224,7 +225,7 @@ function MembershipPage() {
             disabled={busy}
             className="gold-gradient h-12 w-full font-display text-sm font-bold tracking-wide text-primary-foreground"
           >
-            {busy ? "ACTIVANDO…" : `ACTIVAR ${chosen.label.toUpperCase()} · ${money(priceOf(chosen.price))}`}
+            {busy ? "ACTIVANDO…" : `ACTIVAR ${chosen.label.toUpperCase()} · ${money(priceOf(chosen.key, chosen.price))}`}
           </Button>
         )}
         <p className="mt-2 text-center text-[10px] text-muted-foreground">
@@ -236,7 +237,7 @@ function MembershipPage() {
         open={noFunds}
         onOpenChange={setNoFunds}
         concept={`la membresía ${chosen.label}`}
-        price={priceOf(chosen.price)}
+        price={priceOf(chosen.key, chosen.price)}
         balance={balance}
       />
     </div>

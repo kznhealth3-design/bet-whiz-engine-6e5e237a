@@ -42,6 +42,17 @@ export const planOf = (key?: string | null): Plan =>
 /** Membership price kept for legacy imports (Estándar). */
 export const MEMBERSHIP_PRICE = MEMBERSHIP_PLANS[0]!.price;
 
+/** Precios fijos en bolivianos (BOB): solo aplican a cuentas de Bolivia. */
+export const BOLIVIA_PLAN_PRICES: Record<PlanKey, number> = {
+  estandar: 650,
+  premium: 1200,
+  ultimate: 2100,
+};
+
+/** True si el código de país corresponde a Bolivia. */
+export const isBolivia = (country?: string | null): boolean =>
+  ["BO", "BOL", "BOLIVIA"].includes((country ?? "").trim().toUpperCase());
+
 export type Country = { code: string; name: string; currency: string; dial: string };
 
 /** Países hispanohablantes con su moneda oficial. */
