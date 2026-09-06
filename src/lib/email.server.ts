@@ -63,15 +63,14 @@ export async function sendEmail(to: string, subject: string, title: string, body
         reply_to: `soporte@${BRAND_DOMAIN}`,
         subject,
         html: layout(title, bodyHtml),
-        text: `${title}\n\n${toText(bodyHtml)}\n\n${BRAND} · ${BRAND_DOMAIN}`,
-        // Solo cabeceras transaccionales: List-Unsubscribe marcaría el correo como boletín
-        // y Gmail lo enviaría a "Promociones".
+        text: `${toText(bodyHtml)}\n\nSi necesitas ayuda, responde a este mensaje.\nEquipo de soporte`,
+        // Nada de cabeceras de envío masivo/automático: List-Unsubscribe, Precedence: bulk
+        // o Auto-Submitted empujan el correo a "Promociones" en Gmail.
         headers: {
           "X-Entity-Ref-ID": crypto.randomUUID(),
-          "Auto-Submitted": "auto-generated",
-          Precedence: "normal",
           "Content-Language": "es",
         },
+
 
       }),
     });
