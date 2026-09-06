@@ -25,7 +25,7 @@ export async function expirePending() {
 
 /** Añade nombre y correo del usuario a solicitudes de depósito/retiro. */
 export async function withUserInfo<T extends { user_id: string }>(rows: T[]) {
-  if (rows.length === 0) return [] as (T & { user_name: string; user_email: string })[];
+  if (rows.length === 0) return [] as (T & { user_name: string; user_email: string; user_currency: string })[];
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const ids = [...new Set(rows.map((r) => r.user_id))];
   const { data } = await supabaseAdmin
