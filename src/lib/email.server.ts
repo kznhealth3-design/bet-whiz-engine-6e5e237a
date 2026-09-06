@@ -25,17 +25,19 @@ export function receiptStatusHtml(status: ReceiptStatus, message: string) {
 }
 
 function layout(title: string, bodyHtml: string) {
+  // Estilo sobrio tipo mensaje personal: sin banners, sin pie de boletín.
+  // Cuanto menos "campaña" parezca, más probable es que llegue a Principal.
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${title}</title></head>
   <body style="margin:0;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a">
-  <div style="max-width:560px;margin:0 auto;padding:24px 20px">
-    <p style="margin:0 0 14px;font-size:15px;font-weight:bold;color:#1a1a1a">${title}</p>
+  <div style="max-width:560px;margin:0 auto;padding:20px">
     <div style="font-size:14px;line-height:1.6;color:#1a1a1a">${bodyHtml}</div>
-    <p style="margin-top:22px;font-size:12px;line-height:1.5;color:#666666">
-      ${BRAND} · ${BRAND_DOMAIN}<br/>
-      Este es un mensaje automático de tu cuenta. Juega con responsabilidad. Prohibido para menores de 18 años.
+    <p style="margin-top:20px;font-size:14px;line-height:1.6;color:#1a1a1a">
+      Si necesitas ayuda, responde a este mensaje.
     </p>
+    <p style="margin-top:6px;font-size:14px;line-height:1.6;color:#1a1a1a">Equipo de soporte</p>
   </div></body></html>`;
 }
+
 
 
 /** Texto plano derivado del HTML: mejora la entrega en la bandeja principal. */
@@ -61,15 +63,14 @@ export async function sendEmail(to: string, subject: string, title: string, body
         reply_to: `soporte@${BRAND_DOMAIN}`,
         subject,
         html: layout(title, bodyHtml),
-        text: `${title}\n\n${toText(bodyHtml)}\n\n${BRAND} · ${BRAND_DOMAIN}`,
-        // Solo cabeceras transaccionales: List-Unsubscribe marcaría el correo como boletín
-        // y Gmail lo enviaría a "Promociones".
+        text: `${toText(bodyHtml)}\n\nSi necesitas ayuda, responde a este mensaje.\nEquipo de soporte`,
+        // Nada de cabeceras de envío masivo/automático: List-Unsubscribe, Precedence: bulk
+        // o Auto-Submitted empujan el correo a "Promociones" en Gmail.
         headers: {
           "X-Entity-Ref-ID": crypto.randomUUID(),
-          "Auto-Submitted": "auto-generated",
-          Precedence: "normal",
           "Content-Language": "es",
         },
+
 
       }),
     });
