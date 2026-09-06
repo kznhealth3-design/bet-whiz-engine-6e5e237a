@@ -25,17 +25,19 @@ export function receiptStatusHtml(status: ReceiptStatus, message: string) {
 }
 
 function layout(title: string, bodyHtml: string) {
+  // Estilo sobrio tipo mensaje personal: sin banners, sin pie de boletín.
+  // Cuanto menos "campaña" parezca, más probable es que llegue a Principal.
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${title}</title></head>
   <body style="margin:0;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a">
-  <div style="max-width:560px;margin:0 auto;padding:24px 20px">
-    <p style="margin:0 0 14px;font-size:15px;font-weight:bold;color:#1a1a1a">${title}</p>
+  <div style="max-width:560px;margin:0 auto;padding:20px">
     <div style="font-size:14px;line-height:1.6;color:#1a1a1a">${bodyHtml}</div>
-    <p style="margin-top:22px;font-size:12px;line-height:1.5;color:#666666">
-      ${BRAND} · ${BRAND_DOMAIN}<br/>
-      Este es un mensaje automático de tu cuenta. Juega con responsabilidad. Prohibido para menores de 18 años.
+    <p style="margin-top:20px;font-size:14px;line-height:1.6;color:#1a1a1a">
+      Si necesitas ayuda, responde a este mensaje.
     </p>
+    <p style="margin-top:6px;font-size:14px;line-height:1.6;color:#1a1a1a">Equipo de soporte</p>
   </div></body></html>`;
 }
+
 
 
 /** Texto plano derivado del HTML: mejora la entrega en la bandeja principal. */
