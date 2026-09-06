@@ -53,6 +53,17 @@ export const BOLIVIA_PLAN_PRICES: Record<PlanKey, number> = {
 export const isBolivia = (country?: string | null): boolean =>
   ["BO", "BOL", "BOLIVIA"].includes((country ?? "").trim().toUpperCase());
 
+/**
+ * Precio de un plan en la moneda de la cuenta.
+ * Bolivia usa precios fijos en Bs; el resto convierte desde USD.
+ */
+export const planPriceLocal = (
+  planKey: PlanKey,
+  usd: number,
+  country: string | null | undefined,
+  toLocal: (usd: number) => number,
+): number => (isBolivia(country) ? BOLIVIA_PLAN_PRICES[planKey] : toLocal(usd));
+
 export type Country = { code: string; name: string; currency: string; dial: string };
 
 /** Países hispanohablantes con su moneda oficial. */

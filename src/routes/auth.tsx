@@ -172,7 +172,14 @@ function AuthPage() {
               <span className="text-[10px] uppercase tracking-wide text-muted-foreground">País</span>
               <select
                 value={country}
-                onChange={(e) => setCountry(e.target.value)}
+                onChange={(e) => {
+                  const code = e.target.value;
+                  const prevDial = countryOf(country)?.dial ?? "";
+                  const nextDial = countryOf(code)?.dial ?? "";
+                  setCountry(code);
+                  const rest = prevDial && phone.startsWith(prevDial) ? phone.slice(prevDial.length) : phone.trim() === "" ? "" : null;
+                  if (nextDial && rest !== null) setPhone(`${nextDial} ${rest.trim()}`.trim());
+                }}
                 required
                 className="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2.5 text-sm outline-none focus:border-gold"
               >
