@@ -134,6 +134,13 @@
       "when": 1788630712356,
       "tag": "0018_bolivia_membership_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1788698157001,
+      "tag": "0019_localize_activation_prices_by_currency",
+      "breakpoints": true
     }
   ]
 }
