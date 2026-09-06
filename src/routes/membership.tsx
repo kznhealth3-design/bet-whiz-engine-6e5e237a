@@ -162,34 +162,20 @@ function MembershipPage() {
         ))}
       </div>
 
-      <h2 className="mt-5 px-3 font-display text-sm font-bold">ELIGE TU PLAN</h2>
-      <div className="mx-3 mt-2 space-y-2">
-        {MEMBERSHIP_PLANS.map((p) => (
-          <button
-            type="button"
-            key={p.key}
-            onClick={() => setSelected(p.key)}
-            disabled={membershipActive}
-            className={
-              "flex w-full items-center gap-3 rounded-xl border p-3 text-left " +
-              (selected === p.key ? "border-gold bg-gold/10" : "border-border bg-elevated")
-            }
-          >
-            <span
-              className={
-                "size-4 shrink-0 rounded-full border " +
-                (selected === p.key ? "border-gold bg-gold" : "border-muted-foreground")
-              }
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block font-display text-sm font-bold">
-                {p.label} · {p.days} días
-              </span>
-              <span className="block text-[11px] text-muted-foreground">{p.tagline}</span>
+      <h2 className="mt-5 px-3 font-display text-sm font-bold">TU PLAN</h2>
+      <div className="mx-3 mt-2">
+        <div className="flex w-full items-center gap-3 rounded-xl border border-gold bg-gold/10 p-3 text-left">
+          <span className="size-4 shrink-0 rounded-full border border-gold bg-gold" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-sm font-bold">
+              {chosen.label} · {chosen.days} días
             </span>
-            <span className="font-display text-sm font-bold text-gold">{money(priceOf(p.key, p.price))}</span>
-          </button>
-        ))}
+            <span className="block text-[11px] text-muted-foreground">{chosen.tagline}</span>
+          </span>
+          <span className="font-display text-sm font-bold text-gold">
+            {money(priceOf(chosen.key, chosen.price))}
+          </span>
+        </div>
       </div>
 
       <div className="surface-card mx-3 mt-4 rounded-xl p-4">
