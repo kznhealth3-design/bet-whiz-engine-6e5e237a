@@ -24,7 +24,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TELEGRAM_VIP_URL } from "@/lib/vip";
+import { planPriceLocal, TELEGRAM_VIP_URL } from "@/lib/vip";
+import { useFx } from "@/lib/fx";
+import { money } from "@/lib/sports";
 import { useApp } from "@/lib/store";
 import { SiteFooter } from "@/components/vip/site-footer";
 import { cn } from "@/lib/utils";
@@ -242,7 +244,9 @@ function VipMaintenanceNotice() {
 }
 
 function ActivateMembershipNotice() {
-  const { plan } = useApp();
+  const { plan, country } = useApp();
+  const { toLocal } = useFx();
+  const price = money(planPriceLocal(plan.key, plan.price, country, toLocal));
   return (
     <div className="mx-3 mt-3 rounded-xl border border-live/50 bg-live/10 p-3">
       <p className="flex items-center gap-2 font-display text-xs font-bold text-live">
@@ -255,14 +259,16 @@ function ActivateMembershipNotice() {
         to="/membership"
         className="gold-gradient mt-2 flex h-9 items-center justify-center rounded-lg font-display text-[11px] font-bold tracking-wide text-primary-foreground"
       >
-        {`ACTIVAR MEMBRESÍA ${plan.label.toUpperCase()} · $${plan.price}`}
+        {`ACTIVAR MEMBRESÍA ${plan.label.toUpperCase()} · ${price}`}
       </Link>
     </div>
   );
 }
 
 function MembershipDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
-  const { plan } = useApp();
+  const { plan, country } = useApp();
+  const { toLocal } = useFx();
+  const price = money(planPriceLocal(plan.key, plan.price, country, toLocal));
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60 text-center">
@@ -279,7 +285,7 @@ function MembershipDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
           </DialogDescription>
         </DialogHeader>
         <p className="font-display text-3xl font-bold text-gold">
-          ${plan.price}{" "}
+          {price}{" "}
           <span className="font-sans text-xs font-normal text-muted-foreground">
             / {plan.days} días · {plan.label}
           </span>
