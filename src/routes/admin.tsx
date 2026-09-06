@@ -348,7 +348,7 @@ function Deposits() {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="font-display text-base font-bold text-gold">
-                {Number(r.amount).toFixed(2)}
+                {Number(r.amount).toFixed(2)} {r.user_currency}
               </p>
               <p className="truncate text-[11px] text-muted-foreground">
                 {r.method} · {fmtDate(r.created_at)}
