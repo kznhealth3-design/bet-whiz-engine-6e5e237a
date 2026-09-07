@@ -83,15 +83,68 @@ function ClubVipPage() {
       </header>
 
       <div className="px-3">
-        <a
-          href={TELEGRAM_VIP_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-gold/40 bg-gold/10 py-3 font-display text-sm font-bold text-gold transition-colors hover:bg-gold/20"
-        >
-          <Send className="size-4" />
-          UNIRME AL GRUPO VIP DE TELEGRAM
-        </a>
+        <div className="relative mt-4">
+          {/* Animated gold aura */}
+          <div className="absolute -inset-1 rounded-2xl bg-linear-to-r from-gold-deep via-gold to-gold-deep blur-md opacity-70 animate-pulse" />
+
+          <a
+            href={TELEGRAM_VIP_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="relative flex items-center justify-between overflow-hidden rounded-xl border border-gold/50 bg-card px-5 py-5 transition-transform active:scale-95"
+          >
+            {/* Shimmer beam */}
+            <div className="absolute inset-0">
+              <div className="absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/10 to-transparent skew-x-12 animate-shimmer-gold" />
+            </div>
+
+            <div className="z-10 flex items-center gap-4">
+              {/* Telegram icon with glow */}
+              <div className="relative">
+                <div className="absolute inset-0 rounded-full bg-telegram blur-lg opacity-40 animate-pulse" />
+                <div className="relative flex size-11 items-center justify-center rounded-full bg-telegram shadow-lg">
+                  <svg
+                    className="size-6 text-white"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.35-.49.96-.75 3.78-1.65 6.31-2.74 7.58-3.27 3.61-1.51 4.35-1.77 4.84-1.78.11 0 .35.03.5.16.13.1.17.24.18.34.02.06.02.18.01.26z" />
+                  </svg>
+                </div>
+              </div>
+
+              {/* Text content */}
+              <div className="flex flex-col">
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold">
+                  Acceso Exclusivo
+                </span>
+                <span className="font-display text-lg font-black uppercase leading-tight text-white">
+                  Únete al VIP de{" "}
+                  <span className="gold-text">Telegram</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Action arrow */}
+            <div className="z-10 rounded-lg border border-gold/30 bg-gold/10 p-2">
+              <svg
+                className="size-5 text-gold"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </a>
+
+          {/* Live floating badge */}
+          <div className="absolute -top-2.5 -right-2 z-20 rounded-full border border-destructive-foreground/30 bg-destructive px-3 py-1 text-[10px] font-black uppercase text-destructive-foreground shadow-xl animate-bounce">
+            En Vivo
+          </div>
+        </div>
       </div>
 
       <section className="mt-4">
