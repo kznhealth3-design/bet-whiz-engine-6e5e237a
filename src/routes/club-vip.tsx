@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Crown, History } from "lucide-react";
+import { ArrowLeft, Crown, History, Send } from "lucide-react";
+import { TELEGRAM_VIP_URL } from "@/lib/vip";
 import { getVipHistory, getVipPicks } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
 import { groupPicks, VipPickCard, type VipPickRow } from "@/components/vip/vip-pick-card";
@@ -80,6 +81,18 @@ function ClubVipPage() {
           <h1 className="font-display text-lg font-bold">CLUB VIP</h1>
         </div>
       </header>
+
+      <div className="px-3">
+        <a
+          href={TELEGRAM_VIP_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-gold/40 bg-gold/10 py-3 font-display text-sm font-bold text-gold transition-colors hover:bg-gold/20"
+        >
+          <Send className="size-4" />
+          UNIRME AL GRUPO VIP DE TELEGRAM
+        </a>
+      </div>
 
       <section className="mt-4">
         <h2 className="px-3 font-display text-sm font-bold">PRONÓSTICOS VIP ACTIVOS</h2>
