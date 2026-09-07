@@ -193,6 +193,19 @@
   }
 }
 
+@keyframes shimmer-gold {
+  0% {
+    transform: translateX(-150%) skewX(-12deg);
+  }
+  100% {
+    transform: translateX(250%) skewX(-12deg);
+  }
+}
+
+.animate-shimmer-gold {
+  animation: shimmer-gold 3s linear infinite;
+}
+
 /* Chat de soporte (Smartsupp): en pantallas pequeñas el botón flotante
    cubría la barra de navegación inferior; se eleva por encima de ella. */
 @media (max-width: 767px) {
