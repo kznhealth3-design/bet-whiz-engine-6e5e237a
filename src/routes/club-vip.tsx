@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Crown, History, Send } from "lucide-react";
+import { ArrowLeft, Crown, History } from "lucide-react";
 import { TELEGRAM_VIP_URL } from "@/lib/vip";
 import { getVipHistory, getVipPicks } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
