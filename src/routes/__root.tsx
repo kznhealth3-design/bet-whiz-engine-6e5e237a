@@ -11,7 +11,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { AppProvider, useApp } from "../lib/store";
+import { AppProvider } from "../lib/store";
+import { supabase } from "../integrations/supabase/client";
 import { Header } from "../components/vip/header";
 import { BottomNav } from "../components/vip/bottom-nav";
 import { BetSlip } from "../components/vip/bet-slip";
