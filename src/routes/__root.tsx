@@ -11,7 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { AppProvider } from "../lib/store";
+import { AppProvider, useApp } from "../lib/store";
 import { Header } from "../components/vip/header";
 import { BottomNav } from "../components/vip/bottom-nav";
 import { BetSlip } from "../components/vip/bet-slip";
@@ -128,12 +128,15 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Scripts />
-        <script
-          dangerouslySetInnerHTML={{ __html: SMARTSUPP_LOADER_SCRIPT }}
-        />
       </body>
     </html>
   );
+}
+
+function SmartSuppLoader() {
+  const { user } = useApp();
+  if (!user) return null;
+  return <script dangerouslySetInnerHTML={{ __html: SMARTSUPP_LOADER_SCRIPT }} />;
 }
 
 function RootComponent() {
@@ -151,6 +154,7 @@ function RootComponent() {
           <LoginPrompt />
         </div>
         <Toaster position="top-center" />
+        <SmartSuppLoader />
       </AppProvider>
     </QueryClientProvider>
   );
