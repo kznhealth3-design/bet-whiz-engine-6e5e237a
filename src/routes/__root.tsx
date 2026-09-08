@@ -128,12 +128,15 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Scripts />
-        <script
-          dangerouslySetInnerHTML={{ __html: SMARTSUPP_LOADER_SCRIPT }}
-        />
       </body>
     </html>
   );
+}
+
+function SmartSuppLoader() {
+  const { user } = useApp();
+  if (!user) return null;
+  return <script dangerouslySetInnerHTML={{ __html: SMARTSUPP_LOADER_SCRIPT }} />;
 }
 
 function RootComponent() {
@@ -151,6 +154,7 @@ function RootComponent() {
           <LoginPrompt />
         </div>
         <Toaster position="top-center" />
+        <SmartSuppLoader />
       </AppProvider>
     </QueryClientProvider>
   );
