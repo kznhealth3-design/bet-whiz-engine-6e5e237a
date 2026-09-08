@@ -63,6 +63,18 @@ function writeInComposer(message: string): boolean {
 export async function openSmartsuppChat(message?: string) {
   if (typeof window === "undefined") return;
 
+  // Solo usuarios autenticados pueden escribir al soporte.
+  const { supabase } = await import("@/integrations/supabase/client");
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) {
+    const { toast } = await import("sonner");
+    toast.info("Inicia sesión para contactar con el soporte.");
+    return;
+  }
+
+
   if (typeof window.smartsupp === "function") {
     window.smartsupp("chat:open");
     if (message) {
