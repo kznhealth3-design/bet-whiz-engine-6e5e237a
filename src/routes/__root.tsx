@@ -135,8 +135,30 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function SmartSuppLoader() {
   const { user } = useApp();
-  if (!user) return null;
-  return <script dangerouslySetInnerHTML={{ __html: SMARTSUPP_LOADER_SCRIPT }} />;
+
+  useEffect(() => {
+    if (!user) return;
+    if (typeof window === "undefined") return;
+    if (document.getElementById("smartsupp-loader")) {
+      // Ya cargado: solo reabrimos el widget si estaba oculto.
+      window.smartsupp?.("chat:show");
+      return;
+    }
+    const el = document.createElement("script");
+    el.id = "smartsupp-loader";
+    el.type = "text/javascript";
+    el.text = SMARTSUPP_LOADER_SCRIPT;
+    document.body.appendChild(el);
+  }, [user]);
+
+  useEffect(() => {
+    if (user) return;
+    if (typeof window === "undefined") return;
+    window.smartsupp?.("chat:close");
+    window.smartsupp?.("chat:hide");
+  }, [user]);
+
+  return null;
 }
 
 function RootComponent() {
