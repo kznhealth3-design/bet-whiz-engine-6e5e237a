@@ -134,29 +134,37 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function SmartSuppLoader() {
-  const { user } = useApp();
-
   useEffect(() => {
-    if (!user) return;
     if (typeof window === "undefined") return;
-    if (document.getElementById("smartsupp-loader")) {
-      // Ya cargado: solo reabrimos el widget si estaba oculto.
-      window.smartsupp?.("chat:show");
-      return;
-    }
-    const el = document.createElement("script");
-    el.id = "smartsupp-loader";
-    el.type = "text/javascript";
-    el.text = SMARTSUPP_LOADER_SCRIPT;
-    document.body.appendChild(el);
-  }, [user]);
 
-  useEffect(() => {
-    if (user) return;
-    if (typeof window === "undefined") return;
-    window.smartsupp?.("chat:close");
-    window.smartsupp?.("chat:hide");
-  }, [user]);
+    const show = () => {
+      if (document.getElementById("smartsupp-loader")) {
+        window.smartsupp?.("chat:show");
+        return;
+      }
+      const el = document.createElement("script");
+      el.id = "smartsupp-loader";
+      el.type = "text/javascript";
+      el.text = SMARTSUPP_LOADER_SCRIPT;
+      document.body.appendChild(el);
+    };
+    const hide = () => {
+      window.smartsupp?.("chat:close");
+      window.smartsupp?.("chat:hide");
+    };
+
+    // Sesión ya guardada: cargamos el widget al instante, sin esperar al perfil.
+    void supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) show();
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session) show();
+      else if (event === "SIGNED_OUT") hide();
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   return null;
 }
