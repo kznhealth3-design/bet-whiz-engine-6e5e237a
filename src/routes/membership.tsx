@@ -14,13 +14,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/membership")({
   head: () => ({
     meta: [
-      { title: "Activa tu membresía VIP | VIPBET" },
+      { title: "Activa tu membresía VIP | APUESTAVIP" },
       {
         name: "description",
         content:
-          "Activa tu membresía VIPBET por $100 y accede a los pronósticos VIP, el grupo privado de Telegram y beneficios exclusivos durante 30 días.",
+          "Activa tu membresía APUESTAVIP VIP y accede a los pronósticos VIP, el grupo privado de Telegram y beneficios exclusivos.",
       },
-      { property: "og:title", content: "Membresía VIP | VIPBET" },
+      { property: "og:title", content: "Membresía VIP | APUESTAVIP" },
       {
         property: "og:description",
         content: "Sin membresía activa no recibes los pronósticos VIP ni el acceso al grupo privado.",
