@@ -17,6 +17,7 @@ import { EventCard } from "@/components/vip/event-card";
 import { Section } from "@/components/vip/section";
 import { ApiBanner } from "@/components/vip/api-banner";
 import { VipPicks } from "@/components/vip/vip-picks";
+import { MembershipActivationBanner } from "@/components/vip/membership-activation-banner";
 import {
   Dialog,
   DialogContent,
