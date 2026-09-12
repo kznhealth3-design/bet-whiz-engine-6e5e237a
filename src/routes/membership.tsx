@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { activateMembership } from "@/lib/betting.functions";
 import { BOLIVIA_PLAN_PRICES, isBolivia, MEMBERSHIP_PLANS, TELEGRAM_VIP_URL, type PlanKey } from "@/lib/vip";
 import { InsufficientFundsDialog } from "@/components/vip/insufficient-funds-dialog";
+import { MembershipActivationBanner } from "@/components/vip/membership-activation-banner";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
 import { useFx } from "@/lib/fx";
