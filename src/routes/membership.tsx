@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, BadgeCheck, Check, Crown, Lock, Send, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Check, Crown, Send, Sparkles, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { activateMembership } from "@/lib/betting.functions";
 import { BOLIVIA_PLAN_PRICES, isBolivia, MEMBERSHIP_PLANS, TELEGRAM_VIP_URL, type PlanKey } from "@/lib/vip";
 import { InsufficientFundsDialog } from "@/components/vip/insufficient-funds-dialog";
+import { MembershipActivationBanner } from "@/components/vip/membership-activation-banner";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
 import { useFx } from "@/lib/fx";
@@ -13,13 +14,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/membership")({
   head: () => ({
     meta: [
-      { title: "Activa tu membresía VIP | VIPBET" },
+      { title: "Activa tu membresía VIP | APUESTAVIP" },
       {
         name: "description",
         content:
-          "Activa tu membresía VIPBET por $100 y accede a los pronósticos VIP, el grupo privado de Telegram y beneficios exclusivos durante 30 días.",
+          "Activa tu membresía APUESTAVIP VIP y accede a los pronósticos VIP, el grupo privado de Telegram y beneficios exclusivos.",
       },
-      { property: "og:title", content: "Membresía VIP | VIPBET" },
+      { property: "og:title", content: "Membresía VIP | APUESTAVIP" },
       {
         property: "og:description",
         content: "Sin membresía activa no recibes los pronósticos VIP ni el acceso al grupo privado.",
@@ -102,6 +103,10 @@ function MembershipPage() {
             <ArrowLeft className="size-4" /> Volver
           </Link>
 
+          {!membershipActive && (
+            <MembershipActivationBanner onActivate={() => void activate()} busy={busy} />
+          )}
+
           <div className="surface-card mt-3 rounded-2xl border border-gold/60 p-5 text-center">
             <span className="gold-gradient mx-auto flex size-16 items-center justify-center rounded-full text-primary-foreground">
               <Crown className="size-9" />
@@ -134,17 +139,6 @@ function MembershipPage() {
             )}
           </div>
         </div>
-      </div>
-
-      <div className="mx-3 mt-4 rounded-2xl border border-live/40 bg-live/10 p-4">
-        <p className="flex items-center gap-2 font-display text-sm font-bold text-live">
-          <Lock className="size-4" /> SIN MEMBRESÍA ACTIVA NO RECIBES
-        </p>
-        <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-          <li>• Los pronósticos VIP diarios enviados por nuestros analistas.</li>
-          <li>• La entrada al grupo privado de Telegram (acceso denegado).</li>
-          <li>• Las cuotas mejoradas, el cashout sin comisión ni los retiros prioritarios.</li>
-        </ul>
       </div>
 
       <h2 className="mt-5 px-3 font-display text-sm font-bold">¿POR QUÉ ACTIVARLA?</h2>
