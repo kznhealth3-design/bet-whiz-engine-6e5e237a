@@ -244,27 +244,6 @@ function VipMaintenanceNotice() {
   );
 }
 
-function ActivateMembershipNotice() {
-  const { plan, country } = useApp();
-  const { toLocal } = useFx();
-  const price = money(planPriceLocal(plan.key, plan.price, country, toLocal));
-  return (
-    <div className="mx-3 mt-3 rounded-xl border border-live/50 bg-live/10 p-3">
-      <p className="flex items-center gap-2 font-display text-xs font-bold text-live">
-        <AlertTriangle className="size-4" /> MEMBRESÍA PENDIENTE
-      </p>
-      <p className="mt-1 text-[11px] text-muted-foreground">
-        Activa tu membresía para recibir los pronósticos VIP y entrar al grupo privado.
-      </p>
-      <Link
-        to="/membership"
-        className="gold-gradient mt-2 flex h-9 items-center justify-center rounded-lg font-display text-[11px] font-bold tracking-wide text-primary-foreground"
-      >
-        {`ACTIVAR MEMBRESÍA ${plan.label.toUpperCase()} · ${price}`}
-      </Link>
-    </div>
-  );
-}
 
 function MembershipDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const { plan, country } = useApp();
