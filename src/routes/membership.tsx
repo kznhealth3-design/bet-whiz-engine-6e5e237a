@@ -103,6 +103,10 @@ function MembershipPage() {
             <ArrowLeft className="size-4" /> Volver
           </Link>
 
+          {!membershipActive && (
+            <MembershipActivationBanner onActivate={() => void activate()} busy={busy} />
+          )}
+
           <div className="surface-card mt-3 rounded-2xl border border-gold/60 p-5 text-center">
             <span className="gold-gradient mx-auto flex size-16 items-center justify-center rounded-full text-primary-foreground">
               <Crown className="size-9" />
