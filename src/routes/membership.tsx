@@ -141,17 +141,6 @@ function MembershipPage() {
         </div>
       </div>
 
-      <div className="mx-3 mt-4 rounded-2xl border border-live/40 bg-live/10 p-4">
-        <p className="flex items-center gap-2 font-display text-sm font-bold text-live">
-          <Lock className="size-4" /> SIN MEMBRESÍA ACTIVA NO RECIBES
-        </p>
-        <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-          <li>• Los pronósticos VIP diarios enviados por nuestros analistas.</li>
-          <li>• La entrada al grupo privado de Telegram (acceso denegado).</li>
-          <li>• Las cuotas mejoradas, el cashout sin comisión ni los retiros prioritarios.</li>
-        </ul>
-      </div>
-
       <h2 className="mt-5 px-3 font-display text-sm font-bold">¿POR QUÉ ACTIVARLA?</h2>
       <div className="mx-3 mt-2 space-y-2">
         {REASONS.map(({ Icon, title, text }) => (
