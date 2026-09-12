@@ -442,9 +442,9 @@ function Index() {
   return (
     <div className="pb-4">
       <MembershipDialog open={promptOpen} onOpenChange={setPromptOpen} />
-      {user && !membershipActive && prompted && !promptOpen && <ActivateMembershipNotice />}
       {user && vipMaintenance && <VipMaintenanceNotice />}
       {user && <VipPicks />}
+      {user && !membershipActive && <MembershipActivationBanner />}
       {user && <MembershipCard />}
       {user && <TelegramVipButton />}
       {user && <InsuranceBanner />}
