@@ -803,16 +803,36 @@ function ymd(offsetDays = 0) {
   return new Date(Date.now() + offsetDays * 864e5).toISOString().slice(0, 10).replace(/-/g, "");
 }
 
+/**
+ * The primary ESPN host (site.api.espn.com) blocks some datacenter IPs with a
+ * 403 from its edge. Mirrors serve the same JSON, so every request falls back
+ * through them. The mirror ignores multi-day `dates` ranges (it answers 400),
+ * so the range is dropped for the fallback attempt.
+ */
+function mirrorUrls(url: string): string[] {
+  const noRange = url.replace(/([?&])dates=\d{8}-\d{8}&?/, "$1").replace(/[?&]$/, "");
+  return [
+    url,
+    noRange.replace("https://site.api.espn.com", "https://site.web.api.espn.com"),
+    url.replace("https://site.api.espn.com", "https://site.web.api.espn.com"),
+  ];
+}
+
 async function getJson(url: string): Promise<Record<string, unknown> | null> {
-  try {
-    const res = await fetch(url, {
-      headers: { accept: "application/json", "user-agent": "Mozilla/5.0" },
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as Record<string, unknown>;
-  } catch {
-    return null;
+  for (const candidate of mirrorUrls(url)) {
+    try {
+      const res = await fetch(candidate, {
+        headers: { accept: "application/json", "user-agent": "Mozilla/5.0" },
+      });
+      if (!res.ok) continue;
+      const json = (await res.json()) as Record<string, unknown>;
+      if (json && typeof json === "object" && "code" in json && "message" in json) continue;
+      return json;
+    } catch {
+      /* try the next mirror */
+    }
   }
+  return null;
 }
 
 /** All events of one league for the next few days, odds included. */
