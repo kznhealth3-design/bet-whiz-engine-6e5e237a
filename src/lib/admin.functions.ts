@@ -125,6 +125,65 @@ export const adminDecideDeposit = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** Acredita saldo manualmente a un usuario (queda como depósito aprobado). */
+export const adminCreditUser = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string; amount: number; note?: string }) => {
+    if (!d.userId?.trim() || !/^[0-9a-f-]{36}$/i.test(d.userId)) throw new Error("Usuario inválido");
+    if (!(Number(d.amount) > 0)) throw new Error("Monto inválido");
+    return { ...d, amount: Number(d.amount) };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: profile, error: profileError } = await supabaseAdmin
+      .from("profiles")
+      .select("id, balance")
+      .eq("id", data.userId)
+      .maybeSingle();
+    if (profileError) throw new Error(profileError.message);
+    if (!profile) throw new Error("Usuario no encontrado");
+
+    const { error: balanceError } = await supabaseAdmin
+      .from("profiles")
+      .update({ balance: Number(profile.balance ?? 0) + data.amount })
+      .eq("id", data.userId);
+    if (balanceError) throw new Error(balanceError.message);
+
+    const { error: txError } = await supabaseAdmin.from("wallet_transactions").insert({
+      user_id: data.userId,
+      label: data.note?.trim() ? `Acreditación: ${data.note.trim()}` : "Acreditación del equipo",
+      amount: data.amount,
+    });
+    if (txError) throw new Error(txError.message);
+
+    await supabaseAdmin.from("deposit_requests").insert({
+      user_id: data.userId,
+      amount: data.amount,
+      method: "admin",
+      status: "aprobada",
+      decided_by: context.userId,
+      decided_at: new Date().toISOString(),
+      ...(data.note?.trim() ? { admin_note: data.note.trim() } : {}),
+    });
+
+    const { notifyUser, receiptStatusHtml } = await import("./email.server");
+    const { moneyFor } = await import("./money.server");
+    const amountText = (await moneyFor(data.userId)).fmtLocal(data.amount);
+    await notifyUser(data.userId, {
+      title: "Saldo acreditado",
+      body: `Se acreditaron ${amountText} en tu saldo.`,
+      kind: "deposito",
+      html: receiptStatusHtml(
+        "completed",
+        `Se acreditaron <b>${amountText}</b> en tu saldo.${data.note?.trim() ? ` Nota: ${data.note.trim()}.` : ""}`,
+      ),
+    });
+
+    return { ok: true, amount: data.amount };
+  });
+
 export const adminSetVipMaintenance = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { userId: string; on: boolean }) => d)
