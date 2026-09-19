@@ -34,6 +34,7 @@ import {
   adminListKyc,
   adminDecideKyc,
   adminGenerateCot,
+  adminCreditUser,
 } from "@/lib/admin.functions";
 
 import type { PickLegInput } from "@/lib/admin.functions";
