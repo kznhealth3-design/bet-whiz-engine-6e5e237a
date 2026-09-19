@@ -417,7 +417,7 @@ function WalletPage() {
                   <div>
                     <p className="text-sm font-semibold">{money(Number(d.amount))}</p>
                     <p className="text-[11px] text-muted-foreground">
-                      {d.method === "admin" ? "Acreditación del equipo" : d.method} ·{" "}
+                      {d.method === "admin" ? "Depósito" : d.method} ·{" "}
                       {new Date(d.created_at).toLocaleString("es", {
                         day: "2-digit",
                         month: "short",
@@ -573,7 +573,7 @@ function WalletPage() {
                         Tu depósito de{" "}
                         <b className="text-gold">{money(Number(depositDetail?.amount ?? 0))}</b> por{" "}
                         {depositDetail?.method === "admin"
-                          ? "acreditación del equipo"
+                          ? "depósito"
                           : depositDetail?.method}{" "}
                         fue aprobado por el equipo y el saldo ya está
                         acreditado en tu cuenta. No necesitas hacer nada más.
@@ -590,7 +590,7 @@ function WalletPage() {
                         Solicitud de{" "}
                         <b className="text-gold">{money(Number(depositDetail?.amount ?? 0))}</b> por{" "}
                         {depositDetail?.method === "admin"
-                          ? "acreditación del equipo"
+                          ? "depósito"
                           : depositDetail?.method}. Los datos de la cuenta receptora se entregan de
                         forma privada por soporte y cambian por seguridad en cada operación.
                         Escríbenos, recibe la cuenta, realiza el pago y envía tu comprobante para
