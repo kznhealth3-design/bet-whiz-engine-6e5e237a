@@ -570,13 +570,9 @@ function WalletPage() {
                   <DialogDescription>
                     {done ? (
                       <>
-                        Tu depósito de{" "}
-                        <b className="text-gold">{money(Number(depositDetail?.amount ?? 0))}</b> por{" "}
-                        {depositDetail?.method === "admin"
-                          ? "depósito"
-                          : depositDetail?.method}{" "}
-                        fue aprobado por el equipo y el saldo ya está
-                        acreditado en tu cuenta. No necesitas hacer nada más.
+                        Depósito acreditado:{" "}
+                        <b className="text-gold">{money(Number(depositDetail?.amount ?? 0))}</b>{" "}
+                        ya está disponible en tu saldo. No necesitas hacer nada más.
                       </>
                     ) : cancelled ? (
                       <>
