@@ -1067,6 +1067,69 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
   );
 }
 
+function CreditUser({
+  userId,
+  currency,
+  onDone,
+}: {
+  userId: string;
+  currency: string;
+  onDone: () => void | Promise<void>;
+}) {
+  const [amount, setAmount] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function credit() {
+    const value = Number(amount.replace(",", "."));
+    if (!(value > 0)) {
+      toast.error("Ingresa un monto válido");
+      return;
+    }
+    setBusy(true);
+    try {
+      await adminCreditUser({ data: { userId, amount: value, ...(note.trim() ? { note } : {}) } });
+      toast.success(`Saldo acreditado: ${value.toFixed(2)} ${currency}`);
+      setAmount("");
+      setNote("");
+      await onDone();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo acreditar");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="rounded-lg border border-gold/50 p-2">
+      <p className="font-display text-xs font-bold text-gold">ACREDITAR SALDO ({currency})</p>
+      <div className="mt-1 flex gap-2">
+        <input
+          value={amount}
+          inputMode="decimal"
+          onChange={(e) => setAmount(e.target.value)}
+          placeholder={`Monto en ${currency}`}
+          className="flex-1 rounded-lg border border-border bg-elevated px-3 py-2 text-xs font-bold outline-none"
+        />
+        <button
+          disabled={busy}
+          onClick={() => void credit()}
+          className="rounded-lg bg-gold px-3 py-2 font-display text-[11px] font-bold text-primary-foreground disabled:opacity-60"
+        >
+          {busy ? "..." : "ACREDITAR"}
+        </button>
+      </div>
+      <input
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        placeholder="Nota (opcional)"
+        className="mt-2 w-full rounded-lg border border-border bg-elevated px-3 py-2 text-xs outline-none"
+      />
+    </div>
+  );
+}
+
+
 function VatSetter({
   userId,
   current,
