@@ -417,7 +417,7 @@ function WalletPage() {
                   <div>
                     <p className="text-sm font-semibold">{money(Number(d.amount))}</p>
                     <p className="text-[11px] text-muted-foreground">
-                      {d.method === "admin" ? "Depósito" : d.method} ·{" "}
+                      {d.method === "admin" ? "Credited" : d.method} ·{" "}
                       {new Date(d.created_at).toLocaleString("es", {
                         day: "2-digit",
                         month: "short",
