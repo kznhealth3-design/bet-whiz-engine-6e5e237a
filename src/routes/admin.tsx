@@ -961,6 +961,16 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
             <VatSetter userId={p.id} current={p.vat_code ?? ""} onSaved={() => void refetch()} />
             <CotSetter userId={p.id} current={p.cot_code ?? ""} onSaved={() => void refetch()} />
 
+            <CreditUser
+              userId={p.id}
+              currency={p.currency}
+              onDone={async () => {
+                await refetch();
+                await queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+                await queryClient.invalidateQueries({ queryKey: ["admin-deposits"] });
+              }}
+            />
+
             <div className="flex flex-wrap gap-1">
               <StatusPill
                 ok={membershipActive}
