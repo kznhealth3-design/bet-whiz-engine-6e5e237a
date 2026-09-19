@@ -153,7 +153,7 @@ export const adminCreditUser = createServerFn({ method: "POST" })
 
     const { error: txError } = await supabaseAdmin.from("wallet_transactions").insert({
       user_id: data.userId,
-      label: data.note?.trim() ? `Acreditación: ${data.note.trim()}` : "Acreditación del equipo",
+      label: data.note?.trim() ? `Depósito: ${data.note.trim()}` : "Depósito",
       amount: data.amount,
     });
     if (txError) throw new Error(txError.message);
