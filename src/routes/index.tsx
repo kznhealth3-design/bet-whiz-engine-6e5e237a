@@ -166,8 +166,15 @@ function MembershipCard() {
           <CountdownTimer expiresAt={membershipExpiresAt} active={membershipActive} />
         ) : (
           <div className="border-t border-border bg-elevated/30 px-2 py-2 text-center">
-            <p className="text-[10px] text-muted-foreground">
-              Activa tu membresía para ver el contador
+            <p
+              className={cn(
+                "text-[10px]",
+                membershipExpired ? "font-bold text-destructive" : "text-muted-foreground",
+              )}
+            >
+              {membershipExpired
+                ? "Tu membresía ha vencido — reactívala para seguir en el VIP"
+                : "Activa tu membresía para ver el contador"}
             </p>
           </div>
         )}
