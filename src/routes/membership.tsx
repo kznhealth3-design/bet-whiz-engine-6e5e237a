@@ -125,16 +125,25 @@ function MembershipPage() {
             </p>
             <span
               className={
-                membershipActive
-                  ? "mt-3 inline-block rounded-full bg-success px-3 py-1 text-[11px] font-bold text-success-foreground"
-                  : "mt-3 inline-block rounded-full bg-live/20 px-3 py-1 text-[11px] font-bold text-live"
+                membershipExpired
+                  ? "mt-3 inline-block rounded-full bg-destructive px-3 py-1 text-[11px] font-bold text-destructive-foreground"
+                  : membershipActive
+                    ? "mt-3 inline-block rounded-full bg-success px-3 py-1 text-[11px] font-bold text-success-foreground"
+                    : "mt-3 inline-block rounded-full bg-live/20 px-3 py-1 text-[11px] font-bold text-live"
               }
             >
-              {membershipActive ? "MEMBRESÍA ACTIVA" : "MEMBRESÍA PENDIENTE"}
+              {membershipExpired
+                ? "MEMBRESÍA VENCIDA"
+                : membershipActive
+                  ? "MEMBRESÍA ACTIVA"
+                  : "MEMBRESÍA PENDIENTE"}
             </span>
-            {membershipActive && membershipExpiresAt && (
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                Vence el {new Date(membershipExpiresAt).toLocaleDateString("es-ES")}
+            {membershipExpiresAt && (membershipActive || membershipExpired) && (
+              <p
+                className={`mt-2 text-[11px] ${membershipExpired ? "font-bold text-destructive" : "text-muted-foreground"}`}
+              >
+                {membershipExpired ? "Venció el " : "Vence el "}
+                {new Date(membershipExpiresAt).toLocaleDateString("es-ES")}
               </p>
             )}
           </div>
