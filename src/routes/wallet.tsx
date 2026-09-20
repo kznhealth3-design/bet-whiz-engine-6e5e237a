@@ -161,12 +161,16 @@ function WalletPage() {
     }
 
     // Retiro: validaciones antes de pedir el código VAT
-    if (amount < minWithdraw) {
-      toast.error(`El retiro mínimo es ${money(minWithdraw)}`);
+    if (balance <= 0) {
+      toast.error("Saldo insuficiente. Deposita fondos para solicitar un retiro.");
       return;
     }
     if (amount > balance) {
       toast.error("Saldo insuficiente");
+      return;
+    }
+    if (amount < minWithdraw) {
+      toast.error(`El retiro mínimo es ${money(minWithdraw)}`);
       return;
     }
     if (!bank) {
