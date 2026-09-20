@@ -539,10 +539,8 @@ export const adminCreatePick = createServerFn({ method: "POST" })
         html: `<div style="border:1px solid #d4af37;border-radius:12px;padding:12px">
             <p style="margin:0 0 4px;font-size:11px;font-weight:bold;color:#b8860b">${kind}</p>
             ${legsHtml}
-            <p style="margin:10px 0 0;font-size:11px;text-transform:uppercase;color:#666">Monto mínimo</p>
-            <p style="margin:0;font-size:15px;font-weight:bold;color:#b8860b">${minText}</p>
           </div>
-          <p>Entra a tu cuenta para ver el pronóstico y la cuota, y agregar el boleto antes del cierre.</p>
+          <p>Entra a tu cuenta para ver el pronóstico, la cuota y el monto, y agregar el boleto antes del cierre.</p>
           <p style="font-size:12px;color:#666">Necesitas membresía activa para apostar los pronósticos VIP.</p>`,
       });
     }

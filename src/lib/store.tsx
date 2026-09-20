@@ -45,6 +45,7 @@ type Ctx = {
   fullName: string;
   plan: Plan;
   membershipActive: boolean;
+  membershipExpired: boolean;
   membershipExpiresAt: string | null;
   insuranceActive: boolean;
   insuranceExpiresAt: string | null;
@@ -154,7 +155,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       profile?.display_name ||
       (user?.email?.split("@")[0] ?? "VIP"),
     plan: planOf(profile?.membership_plan),
-    membershipActive: profile?.membership_status === "activa",
+    membershipActive:
+      profile?.membership_status === "activa" &&
+      (!profile?.membership_expires_at ||
+        new Date(profile.membership_expires_at).getTime() > Date.now()),
+    membershipExpired:
+      !!profile?.membership_expires_at &&
+      new Date(profile.membership_expires_at).getTime() <= Date.now() &&
+      (profile?.membership_status === "activa" || profile?.membership_status === "vencida"),
     membershipExpiresAt: profile?.membership_expires_at ?? null,
     insuranceActive: profile?.insurance_status === "activa",
     insuranceExpiresAt: profile?.insurance_expires_at ?? null,
