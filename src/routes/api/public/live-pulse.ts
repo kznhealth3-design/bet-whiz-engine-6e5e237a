@@ -61,12 +61,21 @@ async function pulse({ request }: { request: Request }) {
     backfill = { error: err instanceof Error ? err.message : String(err) };
   }
 
+  let memberships: unknown = null;
+  try {
+    const { expireMemberships } = await import("@/lib/membership-expiry.server");
+    memberships = await expireMemberships();
+  } catch (err) {
+    memberships = { error: err instanceof Error ? err.message : String(err) };
+  }
+
   return Response.json({
     ok: true,
     events: ids.length,
     states,
     settlement,
     backfill,
+    memberships,
     at: new Date().toISOString(),
   });
 
