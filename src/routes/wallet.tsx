@@ -373,11 +373,11 @@ function WalletPage() {
             className="w-full bg-transparent text-right text-lg font-bold outline-none placeholder:text-sm placeholder:font-normal placeholder:text-muted-foreground"
           />
         </div>
-        <p className="text-[11px] text-muted-foreground">
-          {mode === "deposit"
-            ? `Depósito mínimo: ${money(minDeposit)}.`
-            : `Retiro mínimo: ${money(minWithdraw)}.`}
-        </p>
+        {mode === "deposit" && (
+          <p className="text-[11px] text-muted-foreground">
+            Depósito mínimo: {money(minDeposit)}.
+          </p>
+        )}
 
         <button
           disabled={busy}
