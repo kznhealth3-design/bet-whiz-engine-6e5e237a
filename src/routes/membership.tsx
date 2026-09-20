@@ -54,7 +54,7 @@ const REASONS = [
 ];
 
 function MembershipPage() {
-  const { membershipActive, membershipExpiresAt, balance, refresh, user, plan, country } = useApp();
+  const { membershipActive, membershipExpired, membershipExpiresAt, balance, refresh, user, plan, country } = useApp();
   const [busy, setBusy] = useState(false);
   const [noFunds, setNoFunds] = useState(false);
   const [selected, setSelected] = useState<PlanKey>(plan.key);
