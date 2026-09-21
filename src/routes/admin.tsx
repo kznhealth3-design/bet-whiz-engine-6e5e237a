@@ -7,6 +7,7 @@ import {
   Check,
   Crown,
   Loader2,
+  Search,
   ShieldCheck,
   Ticket,
   Trash2,
@@ -419,6 +420,7 @@ function Deposits() {
 
 function Users({ onOpen }: { onOpen: (id: string) => void }) {
   const [filter, setFilter] = useState<"todos" | "activos" | "pendientes">("todos");
+  const [search, setSearch] = useState("");
   const {
     data: rows = [],
     isLoading,
@@ -446,8 +448,37 @@ function Users({ onOpen }: { onOpen: (id: string) => void }) {
     u.membership_status === "activa" &&
     (!u.membership_expires_at || new Date(u.membership_expires_at).getTime() > Date.now());
 
-  const list = rows.filter((u) =>
-    filter === "todos" ? true : filter === "activos" ? isActive(u) : !isActive(u),
+  // Búsqueda insensible a mayúsculas, tildes y espacios por correo, nombre y teléfono.
+  const norm = (v: string | null | undefined) =>
+    (v ?? "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+  const q = norm(search);
+  const matches = (u: (typeof rows)[number]) => {
+    if (!q) return true;
+    const haystack = norm(
+      [
+        u.email,
+        u.first_name,
+        u.middle_name,
+        u.last_name,
+        u.display_name,
+        u.phone,
+        [u.first_name, u.last_name].filter(Boolean).join(" "),
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+    return q
+      .split(/\s+/)
+      .every((term) => haystack.includes(term));
+  };
+
+  const list = rows.filter(
+    (u) =>
+      matches(u) && (filter === "todos" ? true : filter === "activos" ? isActive(u) : !isActive(u)),
   );
 
   return (
@@ -471,9 +502,30 @@ function Users({ onOpen }: { onOpen: (id: string) => void }) {
         ))}
       </div>
 
+      <div className="relative mt-2">
+        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar correo, nombre o teléfono..."
+          className="h-10 w-full rounded-lg border border-border bg-elevated pl-9 pr-8 text-sm placeholder:text-muted-foreground focus-visible:border-gold focus-visible:outline-none"
+        />
+        {search && (
+          <button
+            onClick={() => setSearch("")}
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground"
+            aria-label="Limpiar búsqueda"
+          >
+            <X className="size-3.5" />
+          </button>
+        )}
+      </div>
+
       <div className="surface-card mt-2 divide-y divide-border rounded-xl">
         {list.length === 0 && (
-          <p className="px-3 py-8 text-center text-sm text-muted-foreground">Sin usuarios.</p>
+          <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+            {q ? "Ningún usuario coincide con la búsqueda." : "Sin usuarios."}
+          </p>
         )}
         {list.map((u) => (
           <button
