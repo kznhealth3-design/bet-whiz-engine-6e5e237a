@@ -7,6 +7,7 @@ import {
   Check,
   Crown,
   Loader2,
+  Search,
   ShieldCheck,
   Ticket,
   Trash2,
@@ -419,6 +420,7 @@ function Deposits() {
 
 function Users({ onOpen }: { onOpen: (id: string) => void }) {
   const [filter, setFilter] = useState<"todos" | "activos" | "pendientes">("todos");
+  const [search, setSearch] = useState("");
   const {
     data: rows = [],
     isLoading,
@@ -446,8 +448,37 @@ function Users({ onOpen }: { onOpen: (id: string) => void }) {
     u.membership_status === "activa" &&
     (!u.membership_expires_at || new Date(u.membership_expires_at).getTime() > Date.now());
 
-  const list = rows.filter((u) =>
-    filter === "todos" ? true : filter === "activos" ? isActive(u) : !isActive(u),
+  // Búsqueda insensible a mayúsculas, tildes y espacios por correo, nombre y teléfono.
+  const norm = (v: string | null | undefined) =>
+    (v ?? "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+  const q = norm(search);
+  const matches = (u: (typeof rows)[number]) => {
+    if (!q) return true;
+    const haystack = norm(
+      [
+        u.email,
+        u.first_name,
+        u.middle_name,
+        u.last_name,
+        u.display_name,
+        u.phone,
+        [u.first_name, u.last_name].filter(Boolean).join(" "),
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+    return q
+      .split(/\s+/)
+      .every((term) => haystack.includes(term));
+  };
+
+  const list = rows.filter(
+    (u) =>
+      matches(u) && (filter === "todos" ? true : filter === "activos" ? isActive(u) : !isActive(u)),
   );
 
   return (
