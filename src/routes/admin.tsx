@@ -502,9 +502,30 @@ function Users({ onOpen }: { onOpen: (id: string) => void }) {
         ))}
       </div>
 
+      <div className="relative mt-2">
+        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar correo, nombre o teléfono..."
+          className="h-10 w-full rounded-lg border border-border bg-elevated pl-9 pr-8 text-sm placeholder:text-muted-foreground focus-visible:border-gold focus-visible:outline-none"
+        />
+        {search && (
+          <button
+            onClick={() => setSearch("")}
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground"
+            aria-label="Limpiar búsqueda"
+          >
+            <X className="size-3.5" />
+          </button>
+        )}
+      </div>
+
       <div className="surface-card mt-2 divide-y divide-border rounded-xl">
         {list.length === 0 && (
-          <p className="px-3 py-8 text-center text-sm text-muted-foreground">Sin usuarios.</p>
+          <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+            {q ? "Ningún usuario coincide con la búsqueda." : "Sin usuarios."}
+          </p>
         )}
         {list.map((u) => (
           <button
