@@ -388,19 +388,25 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
     note: (d.note ?? "").trim().slice(0, 500),
   }))
   .handler(async ({ data, context }) => {
+    await assertAdmin(context);
     const { error } = await context.supabase.rpc("admin_decide_withdrawal", {
       _id: data.id,
       _approve: data.approve,
     });
     if (error) throw new Error(error.message);
-    if (data.note) {
-      await assertAdmin(context);
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin
-        .from("withdrawal_requests")
-        .update({ admin_note: data.note })
-        .eq("id", data.id);
-    }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const decisionUpdate: { admin_note: string | null; status?: string } = {
+      admin_note: data.note || null,
+    };
+    // Older production versions of the database saved rejected withdrawals as
+    // "cancelada". Normalize the final state here so every user-facing record
+    // says rejected, regardless of the installed RPC version.
+    if (!data.approve) decisionUpdate.status = "rechazada";
+    const { error: updateError } = await supabaseAdmin
+      .from("withdrawal_requests")
+      .update(decisionUpdate)
+      .eq("id", data.id);
+    if (updateError) throw new Error(updateError.message);
     const { data: row } = await context.supabase
       .from("withdrawal_requests")
       .select("user_id, amount, bank")
@@ -414,6 +420,44 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
         s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
       const noteText = data.note ? `\nNota: ${data.note}` : "";
       const noteHtml = data.note ? `<br/><br/><b>Nota:</b> ${esc(data.note)}` : "";
+      if (data.note) {
+        const { data: originalWithdrawal } = await supabaseAdmin
+          .from("wallet_transactions")
+          .select("id")
+          .eq("user_id", row.user_id)
+          .eq("amount", -Number(row.amount))
+          .ilike("label", "Retiro solicitado%")
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (originalWithdrawal) {
+          await supabaseAdmin
+            .from("wallet_transactions")
+            .update({
+              label: data.approve
+                ? `Retiro procesado · Nota: ${data.note}`
+                : `Retiro rechazado · Nota: ${data.note}`,
+            })
+            .eq("id", originalWithdrawal.id);
+        }
+      }
+      if (!data.approve && data.note) {
+        const { data: refund } = await supabaseAdmin
+          .from("wallet_transactions")
+          .select("id")
+          .eq("user_id", row.user_id)
+          .eq("amount", Number(row.amount))
+          .ilike("label", "Retiro rechazado%")
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (refund) {
+          await supabaseAdmin
+            .from("wallet_transactions")
+            .update({ label: `Retiro rechazado (reembolso) · Nota: ${data.note}` })
+            .eq("id", refund.id);
+        }
+      }
       await notifyUser(
         row.user_id,
         data.approve

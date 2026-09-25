@@ -52,6 +52,7 @@ function TransactionDetail() {
 
   const amount = data ? Number(data.amount) : 0;
   const negative = amount < 0;
+  const rejected = data?.label.toLowerCase().includes("rechazado") ?? false;
   const ref = data ? `MV-${data.id.slice(0, 8).toUpperCase()}` : "";
 
   return (
@@ -77,9 +78,11 @@ function TransactionDetail() {
         <p className="mt-4 text-sm text-muted-foreground">Este movimiento no está disponible.</p>
       ) : (
         <>
-          <div className="mt-3 overflow-hidden rounded-xl border border-success bg-card text-center">
-            <div className="flex items-center justify-center bg-success px-4 py-3 text-success-foreground">
-              <span className="font-display text-sm font-bold tracking-wide">COMPLETADO</span>
+          <div className={cn("mt-3 overflow-hidden rounded-xl border bg-card text-center", rejected ? "border-live" : "border-success")}>
+            <div className={cn("flex items-center justify-center px-4 py-3", rejected ? "bg-live text-destructive-foreground" : "bg-success text-success-foreground")}>
+              <span className="font-display text-sm font-bold tracking-wide">
+                {rejected ? "RECHAZADO" : "COMPLETADO"}
+              </span>
             </div>
             <div className="p-5">
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
@@ -104,7 +107,7 @@ function TransactionDetail() {
               ["Concepto", data.label],
               ["Tipo", kindOf(data.label)],
               ["Movimiento", negative ? "Cargo" : "Abono"],
-              ["Estado", "Completado"],
+               ["Estado", rejected ? "Rechazado" : "Completado"],
               [
                 "Fecha",
                 new Date(data.created_at).toLocaleString("es", {
