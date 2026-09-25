@@ -420,6 +420,27 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
         s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
       const noteText = data.note ? `\nNota: ${data.note}` : "";
       const noteHtml = data.note ? `<br/><br/><b>Nota:</b> ${esc(data.note)}` : "";
+      if (data.note) {
+        const { data: originalWithdrawal } = await supabaseAdmin
+          .from("wallet_transactions")
+          .select("id")
+          .eq("user_id", row.user_id)
+          .eq("amount", -Number(row.amount))
+          .ilike("label", "Retiro solicitado%")
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (originalWithdrawal) {
+          await supabaseAdmin
+            .from("wallet_transactions")
+            .update({
+              label: data.approve
+                ? `Retiro procesado · Nota: ${data.note}`
+                : `Retiro rechazado · Nota: ${data.note}`,
+            })
+            .eq("id", originalWithdrawal.id);
+        }
+      }
       if (!data.approve && data.note) {
         const { data: refund } = await supabaseAdmin
           .from("wallet_transactions")
