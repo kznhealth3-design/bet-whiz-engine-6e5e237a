@@ -382,13 +382,25 @@ export const adminListWithdrawals = createServerFn({ method: "GET" })
 
 export const adminDecideWithdrawal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string; approve: boolean }) => d)
+  .inputValidator((d: { id: string; approve: boolean; note?: string }) => ({
+    id: d.id,
+    approve: d.approve,
+    note: (d.note ?? "").trim().slice(0, 500),
+  }))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("admin_decide_withdrawal", {
       _id: data.id,
       _approve: data.approve,
     });
     if (error) throw new Error(error.message);
+    if (data.note) {
+      await assertAdmin(context);
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin
+        .from("withdrawal_requests")
+        .update({ admin_note: data.note })
+        .eq("id", data.id);
+    }
     const { data: row } = await context.supabase
       .from("withdrawal_requests")
       .select("user_id, amount, bank")
@@ -398,25 +410,29 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
       const { notifyUser, receiptStatusHtml } = await import("./email.server");
       const { moneyFor } = await import("./money.server");
       const amountText = (await moneyFor(row.user_id)).fmtLocal(Number(row.amount));
+      const esc = (s: string) =>
+        s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+      const noteText = data.note ? `\nNota: ${data.note}` : "";
+      const noteHtml = data.note ? `<br/><br/><b>Nota:</b> ${esc(data.note)}` : "";
       await notifyUser(
         row.user_id,
         data.approve
           ? {
               title: "Retiro procesado",
-              body: `Tu retiro de ${amountText} fue aprobado y enviado a ${row.bank}.`,
+              body: `Tu retiro de ${amountText} fue aprobado y enviado a ${row.bank}.${noteText}`,
               kind: "retiro",
               html: receiptStatusHtml(
                 "completed",
-                `Tu retiro de <b>${amountText}</b> fue aprobado y enviado a <b>${row.bank}</b>.`,
+                `Tu retiro de <b>${amountText}</b> fue aprobado y enviado a <b>${row.bank}</b>.${noteHtml}`,
               ),
             }
           : {
               title: "Retiro rechazado",
-              body: `Tu solicitud de retiro de ${amountText} fue rechazada.`,
+              body: `Tu solicitud de retiro de ${amountText} fue rechazada.${noteText}`,
               kind: "retiro",
               html: receiptStatusHtml(
                 "rejected",
-                `Tu solicitud de retiro de <b>${amountText}</b> fue rechazada.`,
+                `Tu solicitud de retiro de <b>${amountText}</b> fue rechazada.${noteHtml}`,
               ),
             },
       );
