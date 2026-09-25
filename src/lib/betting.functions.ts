@@ -293,6 +293,17 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     },
   )
   .handler(async ({ data, context }) => {
+    // Validación estricta del COT: debe coincidir con el código generado por el admin.
+    const { data: prof, error: profErr } = await context.supabase
+      .from("profiles")
+      .select("cot_code")
+      .eq("id", context.userId)
+      .maybeSingle();
+    if (profErr) throw new Error("No se pudo verificar el código COT");
+    const expected = (prof as { cot_code?: string | null } | null)?.cot_code?.trim().toUpperCase();
+    if (!expected || expected !== data.cot.trim().toUpperCase()) {
+      throw new Error("Código COT incorrecto");
+    }
     const args = {
       _amount: data.amount,
       _amount_usd: data.amountUsd,
