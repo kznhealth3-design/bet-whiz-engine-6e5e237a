@@ -166,11 +166,12 @@ function Withdrawals() {
     refetchInterval: 30_000,
   });
   const [busy, setBusy] = useState<string | null>(null);
+  const [notes, setNotes] = useState<Record<string, string>>({});
 
   async function decide(id: string, approve: boolean) {
     setBusy(id);
     try {
-      await adminDecideWithdrawal({ data: { id, approve } });
+      await adminDecideWithdrawal({ data: { id, approve, note: notes[id]?.trim() || "" } });
       toast.success(approve ? "Retiro marcado como pagado" : "Retiro rechazado y reembolsado");
       await refetch();
     } catch (e) {
@@ -259,6 +260,19 @@ function Withdrawals() {
                     : "PENDIENTE"}
             </span>
           </div>
+          {r.status === "pendiente" && (
+            <textarea
+              value={notes[r.id] ?? ""}
+              onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
+              placeholder="Nota para el usuario (opcional)"
+              maxLength={500}
+              rows={2}
+              className="mt-2 w-full rounded-md border border-border bg-elevated px-3 py-2 text-xs outline-none focus:border-gold"
+            />
+          )}
+          {r.status !== "pendiente" && r.admin_note && (
+            <p className="mt-2 text-[11px] text-muted-foreground">Nota: {r.admin_note}</p>
+          )}
           {r.status === "pendiente" && (
             <div className="mt-2 flex gap-2">
               <button
