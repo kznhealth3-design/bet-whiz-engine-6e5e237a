@@ -487,10 +487,8 @@ function WalletPage() {
                 >
                     {w.status === "pagada"
                       ? "COMPLETADO"
-                      : w.status === "rechazada"
+                      : w.status === "rechazada" || w.status === "cancelada"
                         ? "RECHAZADO"
-                        : w.status === "cancelada"
-                          ? "CANCELADO"
                           : "PENDIENTE"}
                 </span>
               </button>
@@ -748,7 +746,7 @@ function WalletPage() {
                 !completed && !failed && "bg-pending text-background",
               )}>
                 <span className="font-display text-sm font-bold tracking-wide">
-                  {completed ? "COMPLETADO" : failed ? (status === "rechazada" ? "RECHAZADO" : "CANCELADO") : "PENDIENTE"}
+                  {completed ? "COMPLETADO" : failed ? "RECHAZADO" : "PENDIENTE"}
                 </span>
               </div>
             );
@@ -797,13 +795,19 @@ function WalletPage() {
                   >
                     {receipt.row.status === "pagada"
                       ? "COMPLETADO"
-                      : receipt.row.status === "rechazada"
+                      : receipt.row.status === "rechazada" || receipt.row.status === "cancelada"
                         ? "RECHAZADO"
-                        : receipt.row.status === "cancelada"
-                          ? "CANCELADO"
                           : "PENDIENTE"}
                   </span>
                 </div>
+                {receipt.row.admin_note && (
+                  <div className="flex items-start justify-between gap-3 px-3 py-2.5">
+                    <span className="text-[11px] text-muted-foreground">Nota</span>
+                    <span className="max-w-[70%] text-right text-xs font-semibold">
+                      {receipt.row.admin_note}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
             <button
