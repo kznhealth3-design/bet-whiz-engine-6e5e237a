@@ -119,8 +119,8 @@ function ClubVipPage() {
 
       {user && (
         <div className="px-3">
-          {!membershipActive && <MembershipActivationBanner onActivate={() => void activate()} busy={activating} />}
           <MembershipCard />
+          {!membershipActive && <MembershipActivationBanner onActivate={() => void activate()} busy={activating} />}
           {vipMaintenance && (
             <Link
               to="/vip-maintenance"
