@@ -26,7 +26,7 @@ export function MembershipActivationBanner({
   );
 
   return (
-    <div className="mx-3 mt-3 overflow-hidden rounded-xl border border-live/60 bg-live/10 shadow-lg shadow-live/10">
+    <div className="w-full mt-3 overflow-hidden rounded-xl border border-live/60 bg-live/10 shadow-lg shadow-live/10">
       <div className="flex items-start gap-3 p-3">
         <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-live/20">
           <Crown className="size-5 text-live" />
