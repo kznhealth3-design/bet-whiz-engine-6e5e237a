@@ -9,4 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep membership identity, activation, maintenance, and VIP results centralized on Club VIP so the home page remains focused on sports betting.
+- Keep membership identity, activation controls, maintenance, and VIP results on Club VIP; the home page may show only the requested activation reminder popup.

@@ -5,5 +5,6 @@
 - [x] Group Club VIP history by publication date
 - [x] Restore Smartsupp composer prefill with clipboard backup
 - [x] Centralize VIP membership, maintenance, activation, and results in Club VIP
+- [x] Restore the membership activation popup on home and expand the betting insurance summary
 
 
