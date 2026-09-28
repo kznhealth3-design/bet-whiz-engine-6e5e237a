@@ -37,6 +37,7 @@ export type Selection = {
 type Ctx = {
   user: User | null;
   authReady: boolean;
+  profileReady: boolean;
   balance: number;
   bonus: number;
   bonusLocked: number;
@@ -107,7 +108,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const user = session?.user ?? null;
 
-  const { data: profile } = useQuery({
+  const { data: profile, isFetched: profileReady } = useQuery({
     queryKey: ["profile", user?.id],
     enabled: !!user,
     queryFn: () => getProfile(),
@@ -143,6 +144,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value: Ctx = {
     user,
     authReady,
+    profileReady: !user || profileReady,
     balance: Number(profile?.balance ?? 0),
     bonus: Number(profile?.bonus ?? 0),
     bonusLocked: Number(
