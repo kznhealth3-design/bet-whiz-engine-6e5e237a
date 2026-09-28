@@ -429,6 +429,14 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
         s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
       const noteText = data.note ? `\nNota: ${data.note}` : "";
       const noteHtml = data.note ? `<br/><br/><b>Nota:</b> ${esc(data.note)}` : "";
+      const account = row.account_number ? esc(String(row.account_number)) : "";
+      const holder = row.account_holder ? esc(String(row.account_holder)) : "";
+      const accountLine =
+        account || holder
+          ? `${holder ? `Titular ${holder}` : "Cuenta"}${account ? ` · ${account}` : ""}`
+          : "";
+      const accountHtml = accountLine ? `<br/><br/><b>Cuenta:</b> ${accountLine}` : "";
+      const accountText = accountLine ? `\nCuenta: ${accountLine}` : "";
       if (data.note) {
         const { data: originalWithdrawal } = await supabaseAdmin
           .from("wallet_transactions")
