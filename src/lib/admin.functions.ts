@@ -485,7 +485,7 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
               kind: "retiro",
               html: receiptStatusHtml(
                 "rejected",
-                `Tu solicitud de retiro de <b>${amountText}</b> fue rechazada.${noteHtml}`,
+                `Tu solicitud de retiro de <b>${amountText}</b> a ${bankLogoImg(row.bank)}<b>${row.bank}</b> fue rechazada.${noteHtml}`,
               ),
             },
       );
