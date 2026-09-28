@@ -53,7 +53,10 @@ function TransactionDetail() {
 
   const amount = data ? Number(data.amount) : 0;
   const negative = amount < 0;
-  const rejected = data?.label.toLowerCase().includes("rechazado") ?? false;
+  const withdrawalStatus = data?.withdrawal_status;
+  const rejected = withdrawalStatus === "rechazada" || withdrawalStatus === "cancelada" ||
+    (data?.label.toLowerCase().includes("rechazado") ?? false);
+  const pending = withdrawalStatus === "pendiente";
   const ref = data ? `MV-${data.id.slice(0, 8).toUpperCase()}` : "";
   // Los retiros guardan el banco en el concepto: "Retiro solicitado (Banco X)".
   const bank = data?.label.match(/^Retiro.*\((.+)\)\s*$/)?.[1] ?? null;
@@ -81,10 +84,10 @@ function TransactionDetail() {
         <p className="mt-4 text-sm text-muted-foreground">Este movimiento no está disponible.</p>
       ) : (
         <>
-          <div className={cn("mt-3 overflow-hidden rounded-xl border bg-card text-center", rejected ? "border-live" : "border-success")}>
-            <div className={cn("flex items-center justify-center px-4 py-3", rejected ? "bg-live text-destructive-foreground" : "bg-success text-success-foreground")}>
+          <div className={cn("mt-3 overflow-hidden rounded-xl border bg-card text-center", rejected ? "border-live" : pending ? "border-pending" : "border-success")}>
+            <div className={cn("flex items-center justify-center px-4 py-3", rejected ? "bg-live text-destructive-foreground" : pending ? "bg-pending text-background" : "bg-success text-success-foreground")}>
               <span className="font-display text-sm font-bold tracking-wide">
-                {rejected ? "RECHAZADO" : "COMPLETADO"}
+                {rejected ? "RECHAZADO" : pending ? "PENDIENTE" : "COMPLETADO"}
               </span>
             </div>
             <div className="p-5">
@@ -111,7 +114,7 @@ function TransactionDetail() {
               ["Tipo", kindOf(data.label)],
               ["Movimiento", negative ? "Cargo" : "Abono"],
               ...(bank ? ([["Banco", bank]] as [string, string][]) : []),
-               ["Estado", rejected ? "Rechazado" : "Completado"],
+               ["Estado", rejected ? "Rechazado" : pending ? "Pendiente" : "Completado"],
               [
                 "Fecha",
                 new Date(data.created_at).toLocaleString("es", {

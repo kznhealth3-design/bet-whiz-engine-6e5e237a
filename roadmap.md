@@ -8,5 +8,6 @@
 - [x] Restore the membership activation popup on home and expand the betting insurance summary
 - [x] Restore current admin VIP bets on the home page
 - [x] Prevent activation popup flashes for active members and hide completed VIP games from home
+- [x] Keep newly submitted withdrawals pending in transaction details until admin review
 
 
