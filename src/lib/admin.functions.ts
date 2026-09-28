@@ -3,6 +3,14 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin, expirePending, listAdminProfiles, withUserInfo } from "./admin.server";
 import { bankLogoUrl } from "./bank-logos";
 
+/** Logo del banco como imagen embebida en el HTML del correo (URL absoluta). */
+function bankLogoImg(bank: string): string {
+  const url = bankLogoUrl(bank);
+  return url
+    ? `<img src="${url}" width="16" height="16" alt="" style="vertical-align:-3px;border-radius:3px" /> `
+    : "";
+}
+
 export const amIAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
