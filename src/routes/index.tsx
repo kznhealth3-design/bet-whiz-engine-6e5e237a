@@ -75,7 +75,7 @@ function InsuranceBanner() {
                 "shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold",
                 insuranceActive
                   ? "bg-success text-success-foreground"
-                  : "bg-elevated text-muted-foreground",
+                  : "bg-orange-500 text-white",
               )}
             >
               {insuranceActive ? "ACTIVO" : "INACTIVO"}
