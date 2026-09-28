@@ -7,8 +7,8 @@ import {
   BadgeCheck,
   Building2,
   Clock,
-  CreditCard,
   Headphones,
+  Landmark,
   Loader2,
   Lock,
   ShieldCheck,
@@ -33,7 +33,7 @@ import {
 import { money } from "@/lib/sports";
 import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
 import { banksOf, MIN_WITHDRAW_USD } from "@/lib/banks";
-import { BankLogo } from "@/components/bank-logo";
+import { BankLogo, UsdtLogo } from "@/components/bank-logo";
 import { openSmartsuppChat, SUPPORT_MESSAGES } from "@/lib/support";
 import {
   Select,
@@ -321,7 +321,12 @@ function WalletPage() {
                   method === m && "border-gold text-gold",
                 )}
               >
-                <CreditCard className="size-4" /> {m}
+                {m === "Cripto (USDT)" ? (
+                  <UsdtLogo className="size-4" />
+                ) : (
+                  <Landmark className="size-4" />
+                )}
+                {m}
               </button>
             ))}
           </div>
@@ -333,10 +338,10 @@ function WalletPage() {
             <Select value={bank} onValueChange={setBank}>
               <SelectTrigger className="w-full border-border bg-elevated text-sm">
                 {bank ? (
-                  <span className="flex min-w-0 items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <BankLogo name={bank} />
                     <span className="truncate">{bank}</span>
-                  </span>
+                  </div>
                 ) : (
                   <SelectValue placeholder="Selecciona tu banco" />
                 )}
