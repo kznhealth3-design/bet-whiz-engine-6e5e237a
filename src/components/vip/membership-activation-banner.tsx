@@ -58,7 +58,7 @@ export function MembershipActivationBanner({
           </button>
         ) : (
           <Link
-            to="/membership"
+            to="/club-vip"
             className="gold-gradient inline-flex h-9 items-center justify-center rounded-lg px-3 font-display text-xs font-bold tracking-wide text-primary-foreground"
           >
             {cta}

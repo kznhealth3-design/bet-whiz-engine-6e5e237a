@@ -1,12 +1,17 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, ArrowLeft, ChevronRight, Crown, History } from "lucide-react";
+import { toast } from "sonner";
 import { TELEGRAM_VIP_URL } from "@/lib/vip";
-import { getVipHistory, getVipPicks } from "@/lib/betting.functions";
+import { activateMembership, getVipHistory, getVipPicks } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
 import { groupPicks, VipPickCard, type VipPickRow } from "@/components/vip/vip-pick-card";
 import { MembershipActivationBanner } from "@/components/vip/membership-activation-banner";
 import { MembershipCard } from "@/components/vip/membership-card";
+import { InsufficientFundsDialog } from "@/components/vip/insufficient-funds-dialog";
+import { planPriceLocal } from "@/lib/vip";
+import { useFx } from "@/lib/fx";
 
 export const Route = createFileRoute("/club-vip")({
   ssr: false,
@@ -26,7 +31,35 @@ export const Route = createFileRoute("/club-vip")({
 });
 
 function ClubVipPage() {
-  const { user, membershipActive, vipMaintenance } = useApp();
+  const { user, membershipActive, vipMaintenance, balance, country, plan, refresh } = useApp();
+  const { toLocal } = useFx();
+  const navigate = useNavigate();
+  const [activating, setActivating] = useState(false);
+  const [noFunds, setNoFunds] = useState(false);
+  const activationPrice = planPriceLocal(plan.key, plan.price, country, toLocal);
+
+  const activate = async () => {
+    if (!user) {
+      void navigate({ to: "/auth", search: { redirect: "/club-vip" } });
+      return;
+    }
+    if (balance < activationPrice) {
+      setNoFunds(true);
+      return;
+    }
+    setActivating(true);
+    try {
+      await activateMembership({ data: { plan: plan.key } });
+      refresh();
+      toast.success("¡Membresía VIP activada!");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "No se pudo activar la membresía";
+      if (/saldo|insuficien|funds/i.test(message)) setNoFunds(true);
+      else toast.error(message);
+    } finally {
+      setActivating(false);
+    }
+  };
 
   const { data: active = [] } = useQuery({
     queryKey: ["vip-picks", user?.id],
@@ -86,7 +119,7 @@ function ClubVipPage() {
 
       {user && (
         <div className="px-3">
-          {!membershipActive && <MembershipActivationBanner />}
+          {!membershipActive && <MembershipActivationBanner onActivate={() => void activate()} busy={activating} />}
           <MembershipCard />
           {vipMaintenance && (
             <Link
@@ -221,6 +254,13 @@ function ClubVipPage() {
         </div>
 
       </section>
+      <InsufficientFundsDialog
+        open={noFunds}
+        onOpenChange={setNoFunds}
+        concept={`la membresía ${plan.label}`}
+        price={activationPrice}
+        balance={balance}
+      />
     </main>
   );
 }
