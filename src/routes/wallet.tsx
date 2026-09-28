@@ -33,6 +33,7 @@ import {
 import { money } from "@/lib/sports";
 import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
 import { banksOf, MIN_WITHDRAW_USD } from "@/lib/banks";
+import { BankLogo } from "@/components/bank-logo";
 import { openSmartsuppChat, SUPPORT_MESSAGES } from "@/lib/support";
 import {
   Select,
@@ -331,12 +332,22 @@ function WalletPage() {
             </p>
             <Select value={bank} onValueChange={setBank}>
               <SelectTrigger className="w-full border-border bg-elevated text-sm">
-                <SelectValue placeholder="Selecciona tu banco" />
+                {bank ? (
+                  <span className="flex min-w-0 items-center gap-2">
+                    <BankLogo name={bank} />
+                    <span className="truncate">{bank}</span>
+                  </span>
+                ) : (
+                  <SelectValue placeholder="Selecciona tu banco" />
+                )}
               </SelectTrigger>
               <SelectContent className="max-h-72">
                 {banks.map((b) => (
                   <SelectItem key={b} value={b} className="text-sm">
-                    {b}
+                    <span className="flex items-center gap-2">
+                      <BankLogo name={b} />
+                      <span>{b}</span>
+                    </span>
                   </SelectItem>
                 ))}
               </SelectContent>
