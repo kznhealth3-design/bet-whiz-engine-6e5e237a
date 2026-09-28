@@ -477,29 +477,29 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
       }
       await notifyUser(
         row.user_id,
-        data.approve
-          ? {
-              title: "Retiro procesado",
-              body: `Tu retiro de ${amountText} fue aprobado y enviado a ${row.bank}.${noteText}`,
-              kind: "retiro",
-              html: receiptStatusHtml(
-                "completed",
-                `Tu retiro de <b>${amountText}</b> fue aprobado y enviado a ${bankLogoImg(row.bank)}<b>${row.bank}</b>.${noteHtml}`,
-              ),
-            }
-          : {
-              title: "Retiro rechazado",
-              body: `Tu solicitud de retiro de ${amountText} fue rechazada.${noteText}`,
-              kind: "retiro",
-              html: receiptStatusHtml(
-                "rejected",
-                `Tu solicitud de retiro de <b>${amountText}</b> a ${bankLogoImg(row.bank)}<b>${row.bank}</b> fue rechazada.${noteHtml}`,
-              ),
-            },
-      );
-    }
-    return { ok: true };
-  });
+          data.approve
+            ? {
+                title: "Retiro procesado",
+                body: `Tu retiro de ${amountText} fue aprobado y enviado a ${row.bank}. Cuenta: ${accountLine}${noteText}`,
+                kind: "retiro",
+                html: receiptStatusHtml(
+                  "completed",
+                  `Tu retiro de <b>${amountText}</b> fue aprobado y enviado a ${bankLogoImg(row.bank)}<b>${row.bank}</b>.${accountHtml}${noteHtml}`,
+                ),
+              }
+            : {
+                title: "Retiro rechazado",
+                body: `Tu solicitud de retiro de ${amountText} fue rechazada. Cuenta: ${accountLine}${noteText}`,
+                kind: "retiro",
+                html: receiptStatusHtml(
+                  "rejected",
+                  `Tu solicitud de retiro de <b>${amountText}</b> a ${bankLogoImg(row.bank)}<b>${row.bank}</b> fue rechazada.${accountHtml}${noteHtml}`,
+                ),
+              },
+        );
+      }
+      return { ok: true };
+    });
 
 export type PickLegInput = {
   eventId: string;
