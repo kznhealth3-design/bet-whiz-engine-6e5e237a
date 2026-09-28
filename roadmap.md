@@ -4,5 +4,6 @@
 - [x] Add COT validation loading and green confirmation state
 - [x] Group Club VIP history by publication date
 - [x] Restore Smartsupp composer prefill with clipboard backup
+- [x] Centralize VIP membership, maintenance, activation, and results in Club VIP
 
 

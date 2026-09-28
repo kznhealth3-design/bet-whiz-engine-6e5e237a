@@ -2,10 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  AlertTriangle,
-  Calendar,
   ChevronRight,
-  Crown,
   Gift,
   Shield,
 } from "lucide-react";
@@ -16,18 +13,6 @@ import { getLiveScoresMulti, getOddsMulti } from "@/lib/odds.functions";
 import { EventCard } from "@/components/vip/event-card";
 import { Section } from "@/components/vip/section";
 import { ApiBanner } from "@/components/vip/api-banner";
-import { VipPicks } from "@/components/vip/vip-picks";
-import { MembershipActivationBanner } from "@/components/vip/membership-activation-banner";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { planPriceLocal } from "@/lib/vip";
-import { useFx } from "@/lib/fx";
-import { money } from "@/lib/sports";
 import { useApp } from "@/lib/store";
 import { SiteFooter } from "@/components/vip/site-footer";
 import { cn } from "@/lib/utils";
@@ -51,143 +36,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-function CountdownTimer({ expiresAt, active }: { expiresAt: string; active: boolean }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const diff = Math.max(0, new Date(expiresAt).getTime() - now);
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-  const units = [
-    { v: days, l: "DÍAS" },
-    { v: hours, l: "HORAS" },
-    { v: minutes, l: "MIN" },
-    { v: seconds, l: "SEG" },
-  ];
-  return (
-    <div className="border-t border-border bg-elevated/30 py-2">
-      <p className={cn("text-center text-[8px] font-bold tracking-wider", active ? "text-gold" : "text-sky")}>
-        TIEMPO RESTANTE
-      </p>
-      <div className="mt-1 flex justify-between px-2">
-        {units.map(({ v, l }) => (
-          <div key={l} className="flex flex-1 flex-col items-center">
-            <div
-              className={cn(
-                "flex h-7 w-full max-w-[46px] items-center justify-center rounded-md text-[13px] font-bold shadow-sm",
-                active
-                  ? "gold-gradient text-primary-foreground shadow-gold/20"
-                  : "bg-sky text-sky-foreground shadow-sky/20",
-              )}
-            >
-              <span className="font-display font-bold">{String(v).padStart(2, "0")}</span>
-            </div>
-            <span className={cn("mt-0.5 text-[7px] font-bold tracking-wider", active ? "text-gold" : "text-sky")}>
-              {l}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function MembershipCard() {
-  const { membershipActive, membershipExpired, membershipExpiresAt, fullName, plan } = useApp();
-  const fmt = (d: Date) =>
-    d.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
-
-  return (
-    <div
-      className={cn(
-        "mx-3 mt-3 flex overflow-hidden rounded-xl border",
-        membershipExpired
-          ? "border-destructive"
-          : membershipActive
-            ? "border-gold/70"
-            : "border-sky/70",
-      )}
-    >
-      <div className="flex-1">
-        <div
-          className={cn(
-            "flex items-center gap-1.5 border-b border-border px-2 py-1.5",
-            membershipExpired ? "bg-destructive/10" : membershipActive ? "bg-gold/10" : "bg-sky/10",
-          )}
-        >
-          <Crown
-            className={cn(
-              "size-4",
-              membershipExpired ? "text-destructive" : membershipActive ? "text-gold" : "text-sky",
-            )}
-          />
-          <h2
-            className={cn(
-              "font-display text-xs font-bold tracking-wide",
-              membershipExpired ? "text-destructive" : membershipActive ? "text-gold" : "text-sky",
-            )}
-          >
-            MI MEMBRESÍA
-          </h2>
-        </div>
-        <div className="grid grid-cols-3 gap-1.5 px-2 py-2">
-          <Field label="NOMBRE" value={fullName} />
-          <Field label="PLAN" value={plan.label} />
-          <div>
-            <p className="text-[8px] tracking-wider text-muted-foreground">ESTADO</p>
-            <span
-              className={cn(
-                "mt-0.5 inline-block rounded px-1.5 py-0.5 text-[9px] font-bold",
-                membershipExpired
-                  ? "bg-destructive text-destructive-foreground"
-                  : membershipActive
-                    ? "bg-success text-success-foreground"
-                    : "bg-sky/20 text-sky ring-1 ring-sky/50",
-              )}
-            >
-              {membershipExpired ? "VENCIDA" : membershipActive ? "ACTIVA" : "PENDIENTE"}
-            </span>
-          </div>
-        </div>
-        <div className="grid grid-cols-3 gap-1.5 border-t border-border px-2 py-2">
-          <DateField label="INICIO" value={membershipActive ? fmt(new Date()) : "—"} />
-          <DateField label="DURACIÓN" value={`${plan.days} DÍAS`} />
-          <DateField
-            label="VENCIMIENTO"
-            value={membershipExpiresAt ? fmt(new Date(membershipExpiresAt)) : "—"}
-          />
-        </div>
-        {membershipActive && membershipExpiresAt ? (
-          <CountdownTimer expiresAt={membershipExpiresAt} active={membershipActive} />
-        ) : (
-          <div className="border-t border-border bg-elevated/30 px-2 py-2 text-center">
-            <p
-              className={cn(
-                "text-[10px]",
-                membershipExpired ? "font-bold text-destructive" : "text-muted-foreground",
-              )}
-            >
-              {membershipExpired
-                ? "Tu membresía ha vencido — reactívala para seguir en el VIP"
-                : "Activa tu membresía para ver el contador"}
-            </p>
-          </div>
-        )}
-      </div>
-      <div className="gold-gradient flex w-[22%] shrink-0 flex-col items-center justify-center gap-0.5 text-primary-foreground">
-        <Crown className="size-7" />
-        <span className="font-display text-base font-bold">VIP</span>
-        <span className="text-[9px] font-semibold tracking-widest">{plan.label.toUpperCase()}</span>
-      </div>
-    </div>
-  );
-}
-
 
 function InsuranceBanner() {
   const { insuranceActive } = useApp();
@@ -220,92 +68,6 @@ function InsuranceBanner() {
     </Link>
   );
 }
-
-function VipMaintenanceNotice() {
-  return (
-    <Link
-      to="/vip-maintenance"
-      className="mx-3 mt-3 flex items-center gap-3 rounded-xl border border-live/60 bg-live/10 p-3"
-    >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-live/20 text-live">
-        <AlertTriangle className="size-5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="font-display text-xs font-bold text-live">VIP EN MANTENIMIENTO</p>
-        <p className="text-[11px] text-muted-foreground">
-          Toca para ver por qué tu acceso VIP está en mantenimiento y cómo seguir apostando.
-        </p>
-      </div>
-      <ChevronRight className="size-4 shrink-0 text-live" />
-    </Link>
-  );
-}
-
-
-function MembershipDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
-  const { plan, country } = useApp();
-  const { toLocal } = useFx();
-  const price = money(planPriceLocal(plan.key, plan.price, country, toLocal));
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60 text-center">
-        <DialogHeader className="items-center">
-          <span className="gold-gradient mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground">
-            <Crown className="size-8" />
-          </span>
-          <DialogTitle className="font-display tracking-wide">
-            ACTIVA TU MEMBRESÍA VIP
-          </DialogTitle>
-          <DialogDescription>
-            Tu cuenta está creada, pero la membresía sigue <b className="text-live">pendiente</b>.
-            Sin activarla no recibirás los pronósticos VIP ni el acceso al grupo privado de Telegram.
-          </DialogDescription>
-        </DialogHeader>
-        <p className="font-display text-3xl font-bold text-gold">
-          {price}{" "}
-          <span className="font-sans text-xs font-normal text-muted-foreground">
-            / {plan.days} días · {plan.label}
-          </span>
-        </p>
-        <Link
-          to="/membership"
-          onClick={() => onOpenChange(false)}
-          className="gold-gradient flex h-11 items-center justify-center rounded-xl font-display text-sm font-bold tracking-wide text-primary-foreground"
-        >
-          ACTIVAR MEMBRESÍA
-        </Link>
-        <button
-          onClick={() => onOpenChange(false)}
-          className="text-[11px] text-muted-foreground underline"
-        >
-          Ahora no
-        </button>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function Field({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="text-[8px] tracking-wider text-muted-foreground">{label}</p>
-      <p className="mt-0.5 truncate text-xs">{value}</p>
-    </div>
-  );
-}
-
-function DateField({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-start gap-1.5">
-      <Calendar className="mt-0.5 size-4 shrink-0 text-gold" />
-      <div className="min-w-0">
-        <p className="text-[9px] tracking-wider text-muted-foreground">{label}</p>
-        <p className="truncate text-xs">{value}</p>
-      </div>
-    </div>
-  );
-}
-
 
 function PromoCarousel() {
   const [i, setI] = useState(0);
@@ -403,22 +165,8 @@ function SportChips({
 
 function Index() {
   const [sport, setSport] = useState<Sport>(SPORTS[0]!);
-  const { user, membershipActive, vipMaintenance } = useApp();
-  const [promptOpen, setPromptOpen] = useState(false);
-  const [prompted, setPrompted] = useState(true);
+  const { user } = useApp();
   const keys = sport.leagues.map((l) => l.key);
-
-  useEffect(() => {
-    if (!user || membershipActive) return;
-    const key = `vipbet.memberPrompt.${user.id}`;
-    if (localStorage.getItem(key) === "1") {
-      setPrompted(true);
-      return;
-    }
-    localStorage.setItem(key, "1");
-    setPrompted(true);
-    setPromptOpen(true);
-  }, [user, membershipActive]);
 
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["odds", keys],
@@ -438,11 +186,6 @@ function Index() {
 
   return (
     <div className="pb-4">
-      <MembershipDialog open={promptOpen} onOpenChange={setPromptOpen} />
-      {user && vipMaintenance && <VipMaintenanceNotice />}
-      {user && <VipPicks />}
-      {user && !membershipActive && <MembershipActivationBanner />}
-      {user && <MembershipCard />}
       {user && <InsuranceBanner />}
       <PromoCarousel />
       <SportChips active={sport} setActive={setSport} />

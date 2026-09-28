@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Crown, History } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ChevronRight, Crown, History } from "lucide-react";
 import { TELEGRAM_VIP_URL } from "@/lib/vip";
 import { getVipHistory, getVipPicks } from "@/lib/betting.functions";
 import { useApp } from "@/lib/store";
 import { groupPicks, VipPickCard, type VipPickRow } from "@/components/vip/vip-pick-card";
+import { MembershipActivationBanner } from "@/components/vip/membership-activation-banner";
+import { MembershipCard } from "@/components/vip/membership-card";
 
 export const Route = createFileRoute("/club-vip")({
   ssr: false,
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/club-vip")({
 });
 
 function ClubVipPage() {
-  const { user } = useApp();
+  const { user, membershipActive, vipMaintenance } = useApp();
 
   const { data: active = [] } = useQuery({
     queryKey: ["vip-picks", user?.id],
@@ -81,6 +83,28 @@ function ClubVipPage() {
           <h1 className="font-display text-lg font-bold">CLUB VIP</h1>
         </div>
       </header>
+
+      {user && (
+        <div className="px-3">
+          {!membershipActive && <MembershipActivationBanner />}
+          <MembershipCard />
+          {vipMaintenance && (
+            <Link
+              to="/vip-maintenance"
+              className="mt-3 flex items-center gap-3 rounded-xl border border-live/60 bg-live/10 p-3"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-live/20 text-live">
+                <AlertTriangle className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-xs font-bold text-live">VIP EN MANTENIMIENTO</p>
+                <p className="text-[11px] text-muted-foreground">Toca para ver el estado de tu acceso VIP.</p>
+              </div>
+              <ChevronRight className="size-4 shrink-0 text-live" />
+            </Link>
+          )}
+        </div>
+      )}
 
       <div className="px-3">
         <div className="relative mt-4">
