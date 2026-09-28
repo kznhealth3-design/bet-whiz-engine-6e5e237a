@@ -140,6 +140,7 @@ function ClubVipPage() {
       )}
 
       <div className="px-3">
+        {user ? (
         <div className="relative mt-4">
           {/* Animated gold aura */}
           <div className="absolute -inset-1 rounded-2xl bg-linear-to-r from-gold-deep via-gold to-gold-deep blur-md opacity-70 animate-pulse" />
@@ -202,6 +203,24 @@ function ClubVipPage() {
             En Vivo
           </div>
         </div>
+        ) : (
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <Link
+            to="/auth"
+            search={{ redirect: "/club-vip" }}
+            className="relative flex items-center justify-center overflow-hidden rounded-xl border border-gold/50 bg-linear-to-r from-gold-deep via-gold to-gold-deep px-5 py-4 font-display text-sm font-black uppercase text-black shadow-lg transition-transform active:scale-95"
+          >
+            Iniciar sesión
+          </Link>
+          <Link
+            to="/auth"
+            search={{ redirect: "/club-vip" }}
+            className="flex items-center justify-center rounded-xl border border-gold/50 bg-card px-5 py-4 font-display text-sm font-black uppercase text-gold transition-transform active:scale-95"
+          >
+            Registrarse
+          </Link>
+        </div>
+        )}
       </div>
 
       <section className="mt-4">
