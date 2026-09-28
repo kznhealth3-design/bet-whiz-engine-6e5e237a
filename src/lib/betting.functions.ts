@@ -239,7 +239,7 @@ export const getTransaction = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .limit(20);
     const txTime = new Date(tx.created_at).getTime();
-    const match = (candidates ?? []).reduce<(typeof candidates)[number] | null>((closest, row) => {
+    const match = (candidates ?? []).reduce<{ status: string; amount: number; created_at: string } | null>((closest, row) => {
       if (!closest) return row;
       const rowDistance = Math.abs(new Date(row.created_at).getTime() - txTime);
       const closestDistance = Math.abs(new Date(closest.created_at).getTime() - txTime);
