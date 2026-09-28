@@ -418,7 +418,7 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
     if (updateError) throw new Error(updateError.message);
     const { data: row } = await context.supabase
       .from("withdrawal_requests")
-      .select("user_id, amount, bank")
+      .select("user_id, amount, bank, account_number, account_holder")
       .eq("id", data.id)
       .maybeSingle();
     if (row) {
