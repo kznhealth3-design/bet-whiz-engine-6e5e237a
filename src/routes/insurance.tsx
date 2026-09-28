@@ -125,7 +125,7 @@ function InsurancePage() {
               className={
                 insuranceActive
                   ? "rounded-full bg-success px-3 py-1 text-[11px] font-bold text-success-foreground"
-                  : "rounded-full bg-muted px-3 py-1 text-[11px] font-bold text-muted-foreground"
+                  : "rounded-full bg-orange-500 px-3 py-1 text-[11px] font-bold text-white"
               }
             >
               {insuranceActive ? "ACTIVO" : "INACTIVO"}
