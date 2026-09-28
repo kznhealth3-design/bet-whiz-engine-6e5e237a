@@ -6,5 +6,6 @@
 - [x] Restore Smartsupp composer prefill with clipboard backup
 - [x] Centralize VIP membership, maintenance, activation, and results in Club VIP
 - [x] Restore the membership activation popup on home and expand the betting insurance summary
+- [x] Restore current admin VIP bets on the home page
 
 
