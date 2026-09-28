@@ -245,13 +245,17 @@ function SportChips({
 
 function Index() {
   const [sport, setSport] = useState<Sport>(SPORTS[0]!);
-  const { user, membershipActive } = useApp();
+  const { user, membershipActive, profileReady } = useApp();
   const [membershipPromptOpen, setMembershipPromptOpen] = useState(false);
   const keys = sport.leagues.map((l) => l.key);
 
   useEffect(() => {
-    if (user && !membershipActive) setMembershipPromptOpen(true);
-  }, [user, membershipActive]);
+    if (!user || !profileReady || membershipActive) {
+      setMembershipPromptOpen(false);
+      return;
+    }
+    setMembershipPromptOpen(true);
+  }, [user, profileReady, membershipActive]);
 
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["odds", keys],
