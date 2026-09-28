@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin, expirePending, listAdminProfiles, withUserInfo } from "./admin.server";
+import { bankLogoUrl } from "./bank-logos";
 
 export const amIAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -467,7 +468,7 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
               kind: "retiro",
               html: receiptStatusHtml(
                 "completed",
-                `Tu retiro de <b>${amountText}</b> fue aprobado y enviado a <b>${row.bank}</b>.${noteHtml}`,
+                `Tu retiro de <b>${amountText}</b> fue aprobado y enviado a ${bankLogoImg(row.bank)}<b>${row.bank}</b>.${noteHtml}`,
               ),
             }
           : {

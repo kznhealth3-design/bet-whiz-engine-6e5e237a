@@ -792,7 +792,16 @@ function WalletPage() {
                 ].map(([k, v]) => (
                   <div key={k} className="flex items-center justify-between gap-3 px-3 py-2.5">
                     <span className="text-[11px] text-muted-foreground">{k}</span>
-                    <span className="text-right text-xs font-semibold">{v}</span>
+                    <span className="text-right text-xs font-semibold">
+                      {k === "Banco" ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <BankLogo name={String(v)} className="size-4" />
+                          {v}
+                        </span>
+                      ) : (
+                        v
+                      )}
+                    </span>
                   </div>
                 ))}
                 <div className="flex items-center justify-between gap-3 px-3 py-2.5">
