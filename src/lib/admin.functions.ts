@@ -418,7 +418,7 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
     if (updateError) throw new Error(updateError.message);
     const { data: row } = await context.supabase
       .from("withdrawal_requests")
-      .select("user_id, amount, bank")
+      .select("user_id, amount, bank, account_number, account_holder")
       .eq("id", data.id)
       .maybeSingle();
     if (row) {
@@ -429,6 +429,14 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
         s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
       const noteText = data.note ? `\nNota: ${data.note}` : "";
       const noteHtml = data.note ? `<br/><br/><b>Nota:</b> ${esc(data.note)}` : "";
+      const account = row.account_number ? esc(String(row.account_number)) : "";
+      const holder = row.account_holder ? esc(String(row.account_holder)) : "";
+      const accountLine =
+        account || holder
+          ? `${holder ? `Titular ${holder}` : "Cuenta"}${account ? ` · ${account}` : ""}`
+          : "";
+      const accountHtml = accountLine ? `<br/><br/><b>Cuenta:</b> ${accountLine}` : "";
+      const accountText = accountLine ? `\nCuenta: ${accountLine}` : "";
       if (data.note) {
         const { data: originalWithdrawal } = await supabaseAdmin
           .from("wallet_transactions")
@@ -469,29 +477,29 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
       }
       await notifyUser(
         row.user_id,
-        data.approve
-          ? {
-              title: "Retiro procesado",
-              body: `Tu retiro de ${amountText} fue aprobado y enviado a ${row.bank}.${noteText}`,
-              kind: "retiro",
-              html: receiptStatusHtml(
-                "completed",
-                `Tu retiro de <b>${amountText}</b> fue aprobado y enviado a ${bankLogoImg(row.bank)}<b>${row.bank}</b>.${noteHtml}`,
-              ),
-            }
-          : {
-              title: "Retiro rechazado",
-              body: `Tu solicitud de retiro de ${amountText} fue rechazada.${noteText}`,
-              kind: "retiro",
-              html: receiptStatusHtml(
-                "rejected",
-                `Tu solicitud de retiro de <b>${amountText}</b> a ${bankLogoImg(row.bank)}<b>${row.bank}</b> fue rechazada.${noteHtml}`,
-              ),
-            },
-      );
-    }
-    return { ok: true };
-  });
+          data.approve
+            ? {
+                title: "Retiro procesado",
+                body: `Tu retiro de ${amountText} fue aprobado y enviado a ${row.bank}.${accountText}${noteText}`,
+                kind: "retiro",
+                html: receiptStatusHtml(
+                  "completed",
+                  `Tu retiro de <b>${amountText}</b> fue aprobado y enviado a ${bankLogoImg(row.bank)}<b>${row.bank}</b>.${accountHtml}${noteHtml}`,
+                ),
+              }
+            : {
+                title: "Retiro rechazado",
+                body: `Tu solicitud de retiro de ${amountText} fue rechazada.${accountText}${noteText}`,
+                kind: "retiro",
+                html: receiptStatusHtml(
+                  "rejected",
+                  `Tu solicitud de retiro de <b>${amountText}</b> a ${bankLogoImg(row.bank)}<b>${row.bank}</b> fue rechazada.${accountHtml}${noteHtml}`,
+                ),
+              },
+        );
+      }
+      return { ok: true };
+    });
 
 export type PickLegInput = {
   eventId: string;
