@@ -15,6 +15,7 @@ import { getLiveScoresMulti, getOddsMulti } from "@/lib/odds.functions";
 import { EventCard } from "@/components/vip/event-card";
 import { Section } from "@/components/vip/section";
 import { ApiBanner } from "@/components/vip/api-banner";
+import { VipPicks } from "@/components/vip/vip-picks";
 import { useApp } from "@/lib/store";
 import { SiteFooter } from "@/components/vip/site-footer";
 import { cn } from "@/lib/utils";
@@ -271,6 +272,7 @@ function Index() {
   return (
     <div className="pb-4">
       <MembershipDialog open={membershipPromptOpen} onOpenChange={setMembershipPromptOpen} />
+      {user && <VipPicks />}
       {user && <InsuranceBanner />}
       <PromoCarousel />
       <SportChips active={sport} setActive={setSport} />

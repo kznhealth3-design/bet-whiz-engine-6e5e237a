@@ -9,4 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep membership identity, activation controls, maintenance, and VIP results on Club VIP; the home page may show only the requested activation reminder popup.
+- Keep membership identity, activation controls, maintenance, and full VIP history on Club VIP; the home page may show the activation reminder popup and current admin VIP bets.
