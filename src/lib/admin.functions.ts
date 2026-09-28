@@ -480,7 +480,7 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
           data.approve
             ? {
                 title: "Retiro procesado",
-                body: `Tu retiro de ${amountText} fue aprobado y enviado a ${row.bank}. Cuenta: ${accountLine}${noteText}`,
+                body: `Tu retiro de ${amountText} fue aprobado y enviado a ${row.bank}.${accountText}${noteText}`,
                 kind: "retiro",
                 html: receiptStatusHtml(
                   "completed",
@@ -489,7 +489,7 @@ export const adminDecideWithdrawal = createServerFn({ method: "POST" })
               }
             : {
                 title: "Retiro rechazado",
-                body: `Tu solicitud de retiro de ${amountText} fue rechazada. Cuenta: ${accountLine}${noteText}`,
+                body: `Tu solicitud de retiro de ${amountText} fue rechazada.${accountText}${noteText}`,
                 kind: "retiro",
                 html: receiptStatusHtml(
                   "rejected",
