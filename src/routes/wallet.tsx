@@ -7,8 +7,8 @@ import {
   BadgeCheck,
   Building2,
   Clock,
-  CreditCard,
   Headphones,
+  Landmark,
   Loader2,
   Lock,
   ShieldCheck,
@@ -33,7 +33,7 @@ import {
 import { money } from "@/lib/sports";
 import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
 import { banksOf, MIN_WITHDRAW_USD } from "@/lib/banks";
-import { BankLogo } from "@/components/bank-logo";
+import { BankLogo, UsdtLogo } from "@/components/bank-logo";
 import { openSmartsuppChat, SUPPORT_MESSAGES } from "@/lib/support";
 import {
   Select,
