@@ -6,6 +6,7 @@ import { openSmartsuppChat, SUPPORT_MESSAGES } from "@/lib/support";
 import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
 import { cn } from "@/lib/utils";
+import { BankLogo } from "@/components/bank-logo";
 
 export const Route = createFileRoute("/transaction/$id")({
   ssr: false,
@@ -54,6 +55,8 @@ function TransactionDetail() {
   const negative = amount < 0;
   const rejected = data?.label.toLowerCase().includes("rechazado") ?? false;
   const ref = data ? `MV-${data.id.slice(0, 8).toUpperCase()}` : "";
+  // Los retiros guardan el banco en el concepto: "Retiro solicitado (Banco X)".
+  const bank = data?.label.match(/^Retiro.*\((.+)\)\s*$/)?.[1] ?? null;
 
   return (
     <div className="px-3 pb-8 pt-3">
@@ -102,11 +105,12 @@ function TransactionDetail() {
           </div>
 
           <div className="surface-card mt-3 divide-y divide-border rounded-xl">
-            {[
+            {([
               ["Referencia", ref],
               ["Concepto", data.label],
               ["Tipo", kindOf(data.label)],
               ["Movimiento", negative ? "Cargo" : "Abono"],
+              ...(bank ? ([["Banco", bank]] as [string, string][]) : []),
                ["Estado", rejected ? "Rechazado" : "Completado"],
               [
                 "Fecha",
@@ -118,10 +122,19 @@ function TransactionDetail() {
                   minute: "2-digit",
                 }),
               ],
-            ].map(([k, v]) => (
+            ] as [string, string][]).map(([k, v]) => (
               <div key={k} className="flex items-start justify-between gap-3 px-3 py-3">
                 <span className="text-[11px] text-muted-foreground">{k}</span>
-                <span className="text-right text-xs font-semibold">{v}</span>
+                <span className="text-right text-xs font-semibold">
+                  {k === "Banco" ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <BankLogo name={v} className="size-4" />
+                      {v}
+                    </span>
+                  ) : (
+                    v
+                  )}
+                </span>
               </div>
             ))}
           </div>
