@@ -321,7 +321,12 @@ function WalletPage() {
                   method === m && "border-gold text-gold",
                 )}
               >
-                <CreditCard className="size-4" /> {m}
+                {m === "Cripto (USDT)" ? (
+                  <UsdtLogo className="size-4" />
+                ) : (
+                  <Landmark className="size-4" />
+                )}
+                {m}
               </button>
             ))}
           </div>
@@ -333,10 +338,10 @@ function WalletPage() {
             <Select value={bank} onValueChange={setBank}>
               <SelectTrigger className="w-full border-border bg-elevated text-sm">
                 {bank ? (
-                  <span className="flex min-w-0 items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <BankLogo name={bank} />
                     <span className="truncate">{bank}</span>
-                  </span>
+                  </div>
                 ) : (
                   <SelectValue placeholder="Selecciona tu banco" />
                 )}
