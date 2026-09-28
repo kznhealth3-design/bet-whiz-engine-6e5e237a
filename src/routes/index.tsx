@@ -25,7 +25,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { planPriceLocal, TELEGRAM_VIP_URL } from "@/lib/vip";
+import { planPriceLocal } from "@/lib/vip";
 import { useFx } from "@/lib/fx";
 import { money } from "@/lib/sports";
 import { useApp } from "@/lib/store";
@@ -188,27 +188,6 @@ function MembershipCard() {
   );
 }
 
-function TelegramIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.273c-.15.675-.537.844-1.088.525l-3.014-2.22-1.455 1.397c-.14.18-.357.223-.548.223l.188-2.623 5.59-5.052c.242-.213-.054-.334-.373-.121l-6.899 4.346-2.974-.932c-.64-.203-.657-.64.135-.954l11.619-4.48c.534-.196 1.002.147.789.938z" />
-    </svg>
-  );
-}
-
-function TelegramVipButton() {
-  return (
-    <a
-      href={TELEGRAM_VIP_URL}
-      target="_blank"
-      rel="noreferrer"
-      className="telegram-live mx-3 mt-2 flex h-10 items-center justify-center gap-2 rounded-lg bg-telegram font-display text-[12px] font-bold tracking-wide text-white shadow-lg shadow-telegram/30"
-    >
-      <TelegramIcon className="size-5" />
-      UNIRME AL GRUPO VIP
-    </a>
-  );
-}
 
 function InsuranceBanner() {
   const { insuranceActive } = useApp();
@@ -464,7 +443,6 @@ function Index() {
       {user && <VipPicks />}
       {user && !membershipActive && <MembershipActivationBanner />}
       {user && <MembershipCard />}
-      {user && <TelegramVipButton />}
       {user && <InsuranceBanner />}
       <PromoCarousel />
       <SportChips active={sport} setActive={setSport} />
