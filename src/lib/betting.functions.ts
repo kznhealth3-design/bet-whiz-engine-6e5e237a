@@ -225,7 +225,28 @@ export const getTransaction = createServerFn({ method: "GET" })
       .select("*")
       .eq("id", data.id)
       .maybeSingle();
-    return tx;
+    if (!tx || !tx.label.toLowerCase().includes("retiro")) {
+      return tx ? { ...tx, withdrawal_status: null as string | null } : null;
+    }
+
+    // The wallet movement is created immediately before its withdrawal request.
+    // Resolve the matching request so a newly submitted withdrawal stays pending
+    // on its transaction receipt until an admin approves or rejects it.
+    const { data: candidates } = await context.supabase
+      .from("withdrawal_requests")
+      .select("status, amount, created_at")
+      .eq("amount", Math.abs(Number(tx.amount)))
+      .order("created_at", { ascending: false })
+      .limit(20);
+    const txTime = new Date(tx.created_at).getTime();
+    const match = (candidates ?? []).reduce<(typeof candidates)[number] | null>((closest, row) => {
+      if (!closest) return row;
+      const rowDistance = Math.abs(new Date(row.created_at).getTime() - txTime);
+      const closestDistance = Math.abs(new Date(closest.created_at).getTime() - txTime);
+      return rowDistance < closestDistance ? row : closest;
+    }, null);
+
+    return { ...tx, withdrawal_status: match?.status ?? null };
   });
 
 
