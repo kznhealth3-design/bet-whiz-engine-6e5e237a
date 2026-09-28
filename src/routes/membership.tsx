@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BadgeCheck, Check, Crown, Send, Sparkles, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { activateMembership } from "@/lib/betting.functions";
@@ -12,6 +12,9 @@ import { useFx } from "@/lib/fx";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/membership")({
+  beforeLoad: () => {
+    throw redirect({ to: "/club-vip" });
+  },
   head: () => ({
     meta: [
       { title: "Activa tu membresía VIP | APUESTAVIP" },

@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep membership identity, activation, maintenance, and VIP results centralized on Club VIP so the home page remains focused on sports betting.

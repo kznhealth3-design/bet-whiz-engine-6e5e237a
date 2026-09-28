@@ -79,7 +79,7 @@ export function BetSlip() {
 
       toast.error("Membresía no activada", {
         description: "Debes tener una membresía activa para poder apostar los pronósticos VIP.",
-        action: { label: "Activar", onClick: () => void navigate({ to: "/membership" }) },
+        action: { label: "Ir al Club VIP", onClick: () => void navigate({ to: "/club-vip" }) },
       });
       return;
     }
