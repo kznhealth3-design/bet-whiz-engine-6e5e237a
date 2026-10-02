@@ -32,6 +32,7 @@ export type TicketBet = {
   total_odds: number | string;
   potential: number | string;
   payout: number | string;
+  pending_payout?: number | string | null;
   bet_selections: Selection[];
 };
 
@@ -228,7 +229,12 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
                     : "text-foreground"
               }
             />
+            {Number(bet.pending_payout ?? 0) > 0 && (
+              <PendingPayoutNote amount={Number(bet.pending_payout)} />
+            )}
           </div>
+
+
 
           <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-[11px] text-muted-foreground">
             <span>
