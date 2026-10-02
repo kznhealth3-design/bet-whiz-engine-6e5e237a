@@ -141,6 +141,13 @@
       "when": 1788698157001,
       "tag": "0019_localize_activation_prices_by_currency",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1790928251064,
+      "tag": "0020_balance_cap_pending_payouts",
+      "breakpoints": true
     }
   ]
 }
