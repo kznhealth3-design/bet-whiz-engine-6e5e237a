@@ -271,3 +271,16 @@ function Row({ label, value, accent }: { label: string; value: string; accent?: 
     </div>
   );
 }
+
+/** Ganancia retenida porque el saldo alcanzó el máximo (equivalente a 500,000 USD). */
+export function PendingPayoutNote({ amount }: { amount: number }) {
+  return (
+    <div className="mt-2 rounded-md border border-pending/50 bg-pending/10 px-3 py-2 text-[11px] text-pending">
+      <p className="font-bold">Pago pendiente: {money(amount)}</p>
+      <p className="mt-0.5 text-muted-foreground">
+        Tu saldo alcanzó el máximo permitido (equivalente a 500,000 USD). Realiza un retiro y el
+        pago pendiente se acreditará automáticamente a tu saldo.
+      </p>
+    </div>
+  );
+}
