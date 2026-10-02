@@ -102,6 +102,7 @@ export type Database = {
           created_at: string
           id: string
           payout: number
+          pending_payout: number
           potential: number
           settled_at: string | null
           stake: number
@@ -116,6 +117,7 @@ export type Database = {
           created_at?: string
           id?: string
           payout?: number
+          pending_payout?: number
           potential: number
           settled_at?: string | null
           stake: number
@@ -130,6 +132,7 @@ export type Database = {
           created_at?: string
           id?: string
           payout?: number
+          pending_payout?: number
           potential?: number
           settled_at?: string | null
           stake?: number
@@ -792,6 +795,7 @@ export type Database = {
         Args: { _selections: Json; _stake: number }
         Returns: string
       }
+      release_pending_payouts: { Args: { _user_id: string }; Returns: number }
       request_deposit: {
         Args: { _amount: number; _method: string }
         Returns: {

@@ -7,7 +7,7 @@ import { money } from "@/lib/sports";
 import { compactScore } from "@/lib/score";
 import { isVipMarket } from "@/lib/markets";
 import { useEventStates } from "@/lib/use-event-states";
-import { LegBadge } from "@/components/vip/bet-ticket";
+import { LegBadge, PendingPayoutNote } from "@/components/vip/bet-ticket";
 
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -128,6 +128,9 @@ function TicketPage() {
             }
           />
         </div>
+        {Number((bet as { pending_payout?: number }).pending_payout ?? 0) > 0 && (
+          <PendingPayoutNote amount={Number((bet as { pending_payout?: number }).pending_payout)} />
+        )}
       </div>
 
       <h2 className="mt-4 font-display text-sm font-bold">
