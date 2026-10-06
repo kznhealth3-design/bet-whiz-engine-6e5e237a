@@ -153,10 +153,19 @@ function TermsPage() {
         Con el fin de garantizar la integridad de las operaciones, la cobertura de los saldos y la
         continuidad del servicio de pagos, la contratación y el mantenimiento del{" "}
         <strong>seguro de apuestas es de carácter obligatorio</strong> para toda cuenta que opere en
-        la Plataforma, incluyendo la solicitud y liberación de retiros. El seguro tiene un coste de
+        la Plataforma. El seguro tiene un coste de
         {m(INSURANCE_PRICE)} por un periodo de doce meses y cubre el reembolso de apuestas perdidas hasta un
         máximo acumulado de {m(INSURANCE_MAX_REFUND)}. La ausencia o caducidad de la póliza puede motivar la
         retención temporal de las solicitudes de retiro hasta su regularización.
+      </p>
+      <p>
+        <strong>
+          Sin el seguro de apuestas activo, el usuario no tendrá acceso al grupo privado de Telegram
+          VIP ni a los pronósticos y apuestas VIP publicados en la Plataforma
+        </strong>
+        , incluso si su membresía se encuentra activada. La activación del seguro es, por tanto,
+        requisito indispensable para recibir las apuestas del equipo VIP y permanecer en el grupo de
+        Telegram; el acceso se restablece de forma automática una vez activada o renovada la póliza.
       </p>
 
       <h2>13. Inactividad y cierre de cuentas</h2>
