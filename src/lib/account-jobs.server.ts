@@ -8,7 +8,6 @@ export async function deactivateInactiveAccounts() {
     .is("deactivated_at", null)
     .lt("last_login_at", weekAgo)
     .lte("balance", 0)
-    .neq("membership_status", "activa")
     .select("id");
   if (error) return { error: error.message };
   return { deactivated: data?.length ?? 0 };
