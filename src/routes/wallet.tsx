@@ -45,6 +45,12 @@ import {
 import { cn } from "@/lib/utils";
 import { ProcessingFeeDialog } from "@/components/vip/processing-fee";
 import { formatAmountInput, parseAmount } from "@/lib/format";
+import {
+  isDepositOpen,
+  isMovementOpen,
+  isWithdrawalOpen,
+  openFirst,
+} from "@/lib/wallet-order";
 
 export const Route = createFileRoute("/wallet")({
   ssr: false,
