@@ -32,6 +32,7 @@ import {
   adminListDeposits,
   adminListUsers,
   adminSetVipMaintenance,
+  adminSetProcessingFeeCleared,
   adminListKyc,
   adminDecideKyc,
   adminGenerateCot,
@@ -976,6 +977,21 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
     }
   }
 
+  async function toggleFee() {
+    if (!p) return;
+    const cleared = !(p as { processing_fee_cleared?: boolean }).processing_fee_cleared;
+    setBusy(true);
+    try {
+      await adminSetProcessingFeeCleared({ data: { userId: p.id, cleared } });
+      toast.success(cleared ? "Tarifa de procesamiento liquidada" : "Tarifa marcada como pendiente");
+      await refetch();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo actualizar");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function toggleMaintenance() {
     if (!p) return;
     setBusy(true);
@@ -1066,6 +1082,21 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
                 </div>
               </div>
             )}
+
+            <button
+              disabled={busy}
+              onClick={toggleFee}
+              className={cn(
+                "flex h-11 w-full items-center justify-center gap-2 rounded-xl font-display text-sm font-bold disabled:opacity-60",
+                (p as { processing_fee_cleared?: boolean }).processing_fee_cleared
+                  ? "bg-success text-success-foreground"
+                  : "border border-gold/60 text-gold",
+              )}
+            >
+              {(p as { processing_fee_cleared?: boolean }).processing_fee_cleared
+                ? "TARIFA DE PROCESAMIENTO LIQUIDADA ✓"
+                : "MARCAR TARIFA DE PROCESAMIENTO LIQUIDADA"}
+            </button>
 
             <button
               disabled={busy}

@@ -112,9 +112,11 @@ export async function notifyUser(
   if (opts.email === false) return;
   const { data: profile, error: profileError } = await supabaseAdmin
     .from("profiles")
-    .select("email, email_notifications")
+    .select("email, email_notifications, deactivated_at")
     .eq("id", userId)
     .maybeSingle();
+  // Las cuentas desactivadas por inactividad no reciben correos.
+  if (!profileError && (profile as { deactivated_at?: string | null } | null)?.deactivated_at) return;
   // Si un despliegue antiguo aún no tiene la preferencia, conservar el envío normal.
   if (!profileError && profile?.email_notifications === false) return;
   const to = profile?.email ?? (await emailOf(userId));

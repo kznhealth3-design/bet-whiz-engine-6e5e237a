@@ -18,6 +18,7 @@ import { Header } from "../components/vip/header";
 import { BottomNav } from "../components/vip/bottom-nav";
 import { BetSlip } from "../components/vip/bet-slip";
 import { Toaster } from "../components/ui/sonner";
+import { ProcessingFeeReminder } from "../components/vip/processing-fee";
 import { LoginPrompt } from "../components/vip/login-prompt";
 import { SMARTSUPP_LOADER_SCRIPT } from "../lib/smartsupp-script";
 
@@ -184,6 +185,7 @@ function RootComponent() {
           <BetSlip />
           <BottomNav />
           <LoginPrompt />
+          <ProcessingFeeReminder />
         </div>
         <Toaster position="top-center" />
         <SmartSuppLoader />

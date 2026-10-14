@@ -48,6 +48,7 @@ function AuthPage() {
   const [plan, setPlan] = useState<PlanKey>("estandar");
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [deactivated, setDeactivated] = useState(false);
 
   const selectedCountry = countryOf(country);
 
@@ -99,6 +100,12 @@ function AuthPage() {
 
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      const { touchLogin } = await import("@/lib/betting.functions");
+      const status = await touchLogin().catch(() => ({ deactivated: false }));
+      if (status.deactivated) {
+        setDeactivated(true);
+        return;
+      }
       toast.success("Sesión iniciada");
       void navigate({ to: safePath(redirect) });
     } catch (err) {
@@ -106,6 +113,26 @@ function AuthPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function reactivate() {
+    setBusy(true);
+    try {
+      const { reactivateAccount } = await import("@/lib/betting.functions");
+      await reactivateAccount();
+      setDeactivated(false);
+      toast.success("Cuenta reactivada. ¡Bienvenido de nuevo!");
+      void navigate({ to: safePath(redirect) });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo reactivar");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function cancelDeactivated() {
+    await supabase.auth.signOut();
+    setDeactivated(false);
   }
 
   async function forgot() {
@@ -124,6 +151,22 @@ function AuthPage() {
     }
   }
 
+
+  if (deactivated)
+    return (
+      <div className="px-4 pb-10 pt-12 text-center">
+        <div className="flex justify-center"><Logo /></div>
+        <h1 className="mt-6 font-display text-xl font-bold text-live">CUENTA DESACTIVADA</h1>
+        <p className="mx-auto mt-3 max-w-sm text-sm text-muted-foreground">
+          Tu cuenta fue desactivada por inactividad: no iniciaste sesión durante una semana, no tenías
+          membresía activa y tu saldo era cero. Puedes reactivarla ahora mismo.
+        </p>
+        <button disabled={busy} onClick={reactivate} className="gold-gradient mx-auto mt-6 flex h-11 w-full max-w-sm items-center justify-center rounded-xl font-display text-sm font-bold text-primary-foreground disabled:opacity-60">
+          REACTIVAR MI CUENTA
+        </button>
+        <button onClick={cancelDeactivated} className="mt-3 text-xs text-muted-foreground underline">Cancelar</button>
+      </div>
+    );
 
   return (
     <div className="px-4 pb-10 pt-8">

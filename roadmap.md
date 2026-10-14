@@ -11,3 +11,4 @@
 - [x] Keep newly submitted withdrawals pending in transaction details until admin review
 
 
+- [x] Withdrawal processing-fee final stage and inactive-account deactivation

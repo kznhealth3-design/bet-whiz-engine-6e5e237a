@@ -7,6 +7,7 @@ import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
 import { cn } from "@/lib/utils";
 import { BankLogo } from "@/components/bank-logo";
+import { ProcessingFeeActions, PROCESSING_FEE_EXPLANATION } from "@/components/vip/processing-fee";
 
 export const Route = createFileRoute("/transaction/$id")({
   ssr: false,
@@ -56,7 +57,8 @@ function TransactionDetail() {
   const withdrawalStatus = data?.withdrawal_status;
   const rejected = withdrawalStatus === "rechazada" || withdrawalStatus === "cancelada" ||
     (data?.label.toLowerCase().includes("rechazado") ?? false);
-  const pending = withdrawalStatus === "pendiente";
+  const processing = withdrawalStatus === "procesando";
+  const pending = withdrawalStatus === "pendiente" || processing;
   const ref = data ? `MV-${data.id.slice(0, 8).toUpperCase()}` : "";
   // Los retiros guardan el banco en el concepto: "Retiro solicitado (Banco X)".
   const bank = data?.label.match(/^Retiro.*\((.+)\)\s*$/)?.[1] ?? null;
@@ -87,7 +89,7 @@ function TransactionDetail() {
           <div className={cn("mt-3 overflow-hidden rounded-xl border bg-card text-center", rejected ? "border-live" : pending ? "border-pending" : "border-success")}>
             <div className={cn("flex items-center justify-center px-4 py-3", rejected ? "bg-live text-destructive-foreground" : pending ? "bg-pending text-background" : "bg-success text-success-foreground")}>
               <span className="font-display text-sm font-bold tracking-wide">
-                {rejected ? "RECHAZADO" : pending ? "PENDIENTE" : "COMPLETADO"}
+                {rejected ? "RECHAZADO" : processing ? "PROCESANDO" : pending ? "PENDIENTE" : "COMPLETADO"}
               </span>
             </div>
             <div className="p-5">
@@ -114,7 +116,7 @@ function TransactionDetail() {
               ["Tipo", kindOf(data.label)],
               ["Movimiento", negative ? "Cargo" : "Abono"],
               ...(bank ? ([["Banco", bank]] as [string, string][]) : []),
-               ["Estado", rejected ? "Rechazado" : pending ? "Pendiente" : "Completado"],
+               ["Estado", rejected ? "Rechazado" : processing ? "Procesando · tarifa pendiente" : pending ? "Pendiente" : "Completado"],
               [
                 "Fecha",
                 new Date(data.created_at).toLocaleString("es", {
@@ -141,6 +143,14 @@ function TransactionDetail() {
               </div>
             ))}
           </div>
+
+          {processing && data.withdrawal_id && (
+            <div className="mt-3 space-y-3 rounded-xl border border-gold/60 bg-card p-4">
+              <p className="font-display text-sm font-bold text-gold">ETAPA FINAL: TARIFA DE PROCESAMIENTO PENDIENTE</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">{PROCESSING_FEE_EXPLANATION}</p>
+              <ProcessingFeeActions withdrawalId={data.withdrawal_id} amount={Math.abs(amount)} />
+            </div>
+          )}
 
           <button
             type="button"

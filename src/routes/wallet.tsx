@@ -43,6 +43,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { ProcessingFeeDialog } from "@/components/vip/processing-fee";
 import { formatAmountInput, parseAmount } from "@/lib/format";
 
 export const Route = createFileRoute("/wallet")({
@@ -101,6 +102,7 @@ function WalletPage() {
   const [cot, setCot] = useState("");
   const [cotChecking, setCotChecking] = useState(false);
   const [cotVerified, setCotVerified] = useState(false);
+  const [feeStage, setFeeStage] = useState<{ id: string; amount: number } | null>(null);
 
   const { data: deposits = [], refetch: refetchDeposits } = useQuery({
     queryKey: ["deposits", user?.id],
@@ -234,7 +236,7 @@ function WalletPage() {
     setCotChecking(true);
     try {
       await new Promise((resolve) => window.setTimeout(resolve, 3500));
-      await requestWithdrawal({
+      const created = await requestWithdrawal({
         data: {
           amount,
           amountUsd: Math.round((amount / (rate || 1)) * 100) / 100,
@@ -247,15 +249,18 @@ function WalletPage() {
         },
       });
       setCotVerified(true);
+      const createdId = (created as unknown as { id?: string } | null)?.id;
+      const requested = amount;
       window.setTimeout(() => {
         setCotOpen(false);
+        if (createdId) setFeeStage({ id: createdId, amount: requested });
         setCotVerified(false);
         setAccountNumber("");
         setDocId("");
       }, 1600);
       refresh();
       await Promise.all([refetchWithdrawals(), refetch()]);
-      toast.success(`Retiro de ${money(amount)} en proceso vía ${bank}`);
+      toast.success(`COT confirmado. Retiro de ${money(amount)} en etapa final`);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
       toast.error(/cot|código/i.test(msg) ? "Código COT incorrecto. Contacta a soporte para verificarlo." : msg || "No se pudo procesar el retiro");
@@ -495,7 +500,7 @@ function WalletPage() {
                 <span
                   className={cn(
                     "rounded-full px-2 py-0.5 text-[10px] font-bold",
-                    w.status === "pendiente" && "bg-pending text-background",
+                    (w.status === "pendiente" || w.status === "procesando") && "bg-pending text-background",
                     w.status === "pagada" && "bg-success text-success-foreground",
                       (w.status === "cancelada" || w.status === "rechazada") &&
                         "bg-live text-destructive-foreground",
@@ -505,6 +510,8 @@ function WalletPage() {
                       ? "COMPLETADO"
                       : w.status === "rechazada" || w.status === "cancelada"
                         ? "RECHAZADO"
+                        : w.status === "procesando"
+                          ? "PROCESANDO"
                           : "PENDIENTE"}
                 </span>
               </button>
@@ -719,7 +726,7 @@ function WalletPage() {
             </DialogTitle>
             <DialogDescription className={cn("text-sm leading-relaxed", cotVerified ? "text-center font-semibold text-success-foreground" : "text-left")}>
               {cotVerified
-                ? "Tu código COT es válido. El retiro fue solicitado correctamente."
+                ? "Tu código COT es válido. Pasando a la etapa final..."
                 : "El código COT (Cost of Transfer) es un código obligatorio de seguridad y cumplimiento utilizado durante ciertas transacciones financieras. Confirma que todos los cargos relacionados con la transferencia, las verificaciones y los requisitos regulatorios han sido reconocidos antes de que la transacción pueda continuar."}
             </DialogDescription>
           </DialogHeader>
@@ -746,6 +753,13 @@ function WalletPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      <ProcessingFeeDialog
+        open={!!feeStage}
+        onClose={() => setFeeStage(null)}
+        withdrawalId={feeStage?.id ?? null}
+        amount={feeStage?.amount}
+      />
 
       {/* Comprobante de retiro */}
       <Dialog open={!!receipt} onOpenChange={(v) => !v && setReceipt(null)}>

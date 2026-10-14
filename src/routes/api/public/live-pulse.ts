@@ -69,8 +69,17 @@ async function pulse({ request }: { request: Request }) {
     memberships = { error: err instanceof Error ? err.message : String(err) };
   }
 
+  let accounts: unknown = null;
+  try {
+    const { deactivateInactiveAccounts, sendProcessingFeeReminders } = await import("@/lib/account-jobs.server");
+    accounts = { ...(await deactivateInactiveAccounts()), ...(await sendProcessingFeeReminders()) };
+  } catch (err) {
+    accounts = { error: err instanceof Error ? err.message : String(err) };
+  }
+
   return Response.json({
     ok: true,
+    accounts,
     events: ids.length,
     states,
     settlement,

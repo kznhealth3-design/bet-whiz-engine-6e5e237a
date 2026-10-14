@@ -222,6 +222,29 @@ export const adminSetVipMaintenance = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const adminSetProcessingFeeCleared = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string; cleared: boolean }) => d)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("profiles")
+      .update({ processing_fee_cleared: data.cleared })
+      .eq("id", data.userId);
+    if (error) throw new Error(error.message);
+    if (data.cleared) {
+      const { notifyUser } = await import("./email.server");
+      await notifyUser(data.userId, {
+        title: "Tarifa de procesamiento liquidada",
+        body: "Confirmamos el pago de tu tarifa de procesamiento. Ya puedes continuar con tu retiro pulsando «Ya pagué y liquidé la tarifa de procesamiento».",
+        kind: "retiro",
+        html: `<p>Confirmamos el pago de tu <b>tarifa de procesamiento</b>.</p><p>Ya puedes continuar con tu retiro: abre el movimiento en la app y pulsa <b>«Ya pagué y liquidé la tarifa de procesamiento»</b>.</p>`,
+      });
+    }
+    return { ok: true };
+  });
+
 export const adminDeleteUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { userId: string }) => d)
