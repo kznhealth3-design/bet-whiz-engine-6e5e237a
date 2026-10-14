@@ -57,15 +57,18 @@ export function ProcessingFeeActions({
       {!cleared && (
         <button
           type="button"
-          onClick={() =>
-            void openSmartsuppChat(
+          onClick={(e) => {
+            // Cerrar la ventana y quitar el foco para que el chat reciba los clics/Enter.
+            e.currentTarget.blur();
+            onDone?.();
+            setTimeout(() => void openSmartsuppChat(
               SUPPORT_MESSAGES.processingFee(
                 amount ? money(amount) : undefined,
                 fullName,
                 user?.email ?? "",
               ),
-            )
-          }
+            ), 150);
+          }}
           className="gold-gradient flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-2 font-display text-xs font-bold tracking-wide text-primary-foreground"
         >
           <Headphones className="size-4 shrink-0" /> CONTACTAR SOPORTE PARA LIQUIDAR LA TARIFA DE
