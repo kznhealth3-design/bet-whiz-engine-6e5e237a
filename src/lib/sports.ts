@@ -238,15 +238,26 @@ export const subscribeCurrency = (l: () => void) => {
 };
 
 export const money = (n: number, currency: string = activeCurrency) => {
+  // es-ES only groups from five digits by default, so 1000 renders as "1000,00".
+  // Force grouping to keep every amount readable as "1.000,00".
+  const grouping = { useGrouping: true };
   try {
     return new Intl.NumberFormat("es-ES", {
       style: "currency",
       currency,
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
+      ...grouping,
     }).format(Number(n));
   } catch {
-    return `${currency} ${Number(n).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    // Some profile currencies are display codes Intl rejects (e.g. "US$").
+    // Group thousands the same way the currency path does, then append the code.
+    const num = new Intl.NumberFormat("es-ES", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+      ...grouping,
+    }).format(Number(n));
+    return `${num} ${currency}`;
   }
 };
 
