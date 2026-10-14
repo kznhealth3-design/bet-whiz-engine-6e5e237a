@@ -240,7 +240,7 @@ export const subscribeCurrency = (l: () => void) => {
 export const money = (n: number, currency: string = activeCurrency) => {
   // es-ES only groups from five digits by default, so 1000 renders as "1000,00".
   // Force grouping to keep every amount readable as "1.000,00".
-  const grouping = { useGrouping: "always" as const };
+  const grouping = { useGrouping: true };
   try {
     return new Intl.NumberFormat("es-ES", {
       style: "currency",
