@@ -48,6 +48,7 @@ function AuthPage() {
   const [plan, setPlan] = useState<PlanKey>("estandar");
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [deactivated, setDeactivated] = useState(false);
 
   const selectedCountry = countryOf(country);
 
