@@ -500,7 +500,7 @@ function WalletPage() {
                 <span
                   className={cn(
                     "rounded-full px-2 py-0.5 text-[10px] font-bold",
-                    w.status === "pendiente" && "bg-pending text-background",
+                    (w.status === "pendiente" || w.status === "procesando") && "bg-pending text-background",
                     w.status === "pagada" && "bg-success text-success-foreground",
                       (w.status === "cancelada" || w.status === "rechazada") &&
                         "bg-live text-destructive-foreground",
@@ -510,6 +510,8 @@ function WalletPage() {
                       ? "COMPLETADO"
                       : w.status === "rechazada" || w.status === "cancelada"
                         ? "RECHAZADO"
+                        : w.status === "procesando"
+                          ? "PROCESANDO"
                           : "PENDIENTE"}
                 </span>
               </button>
