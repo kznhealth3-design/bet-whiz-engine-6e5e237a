@@ -311,16 +311,19 @@ export type Database = {
           created_at: string
           currency: string
           date_of_birth: string | null
+          deactivated_at: string | null
           display_name: string | null
           email: string | null
           email_notifications: boolean
           email_verified: boolean
+          fee_reminder_sent_at: string | null
           first_name: string | null
           id: string
           insurance_activated_at: string | null
           insurance_expires_at: string | null
           insurance_status: string
           kyc_status: string
+          last_login_at: string
           last_name: string | null
           membership_activated_at: string | null
           membership_expires_at: string | null
@@ -328,6 +331,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          processing_fee_cleared: boolean
           terms_accepted_at: string | null
           vat_code: string | null
           vip_maintenance: boolean
@@ -341,16 +345,19 @@ export type Database = {
           created_at?: string
           currency?: string
           date_of_birth?: string | null
+          deactivated_at?: string | null
           display_name?: string | null
           email?: string | null
           email_notifications?: boolean
           email_verified?: boolean
+          fee_reminder_sent_at?: string | null
           first_name?: string | null
           id: string
           insurance_activated_at?: string | null
           insurance_expires_at?: string | null
           insurance_status?: string
           kyc_status?: string
+          last_login_at?: string
           last_name?: string | null
           membership_activated_at?: string | null
           membership_expires_at?: string | null
@@ -358,6 +365,7 @@ export type Database = {
           membership_status?: string
           middle_name?: string | null
           phone?: string | null
+          processing_fee_cleared?: boolean
           terms_accepted_at?: string | null
           vat_code?: string | null
           vip_maintenance?: boolean
@@ -371,16 +379,19 @@ export type Database = {
           created_at?: string
           currency?: string
           date_of_birth?: string | null
+          deactivated_at?: string | null
           display_name?: string | null
           email?: string | null
           email_notifications?: boolean
           email_verified?: boolean
+          fee_reminder_sent_at?: string | null
           first_name?: string | null
           id?: string
           insurance_activated_at?: string | null
           insurance_expires_at?: string | null
           insurance_status?: string
           kyc_status?: string
+          last_login_at?: string
           last_name?: string | null
           membership_activated_at?: string | null
           membership_expires_at?: string | null
@@ -388,6 +399,7 @@ export type Database = {
           membership_status?: string
           middle_name?: string | null
           phone?: string | null
+          processing_fee_cleared?: boolean
           terms_accepted_at?: string | null
           vat_code?: string | null
           vip_maintenance?: boolean
@@ -593,16 +605,19 @@ export type Database = {
           created_at: string
           currency: string
           date_of_birth: string | null
+          deactivated_at: string | null
           display_name: string | null
           email: string | null
           email_notifications: boolean
           email_verified: boolean
+          fee_reminder_sent_at: string | null
           first_name: string | null
           id: string
           insurance_activated_at: string | null
           insurance_expires_at: string | null
           insurance_status: string
           kyc_status: string
+          last_login_at: string
           last_name: string | null
           membership_activated_at: string | null
           membership_expires_at: string | null
@@ -610,6 +625,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          processing_fee_cleared: boolean
           terms_accepted_at: string | null
           vat_code: string | null
           vip_maintenance: boolean
@@ -632,16 +648,19 @@ export type Database = {
           created_at: string
           currency: string
           date_of_birth: string | null
+          deactivated_at: string | null
           display_name: string | null
           email: string | null
           email_notifications: boolean
           email_verified: boolean
+          fee_reminder_sent_at: string | null
           first_name: string | null
           id: string
           insurance_activated_at: string | null
           insurance_expires_at: string | null
           insurance_status: string
           kyc_status: string
+          last_login_at: string
           last_name: string | null
           membership_activated_at: string | null
           membership_expires_at: string | null
@@ -649,6 +668,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          processing_fee_cleared: boolean
           terms_accepted_at: string | null
           vat_code: string | null
           vip_maintenance: boolean
@@ -671,16 +691,19 @@ export type Database = {
           created_at: string
           currency: string
           date_of_birth: string | null
+          deactivated_at: string | null
           display_name: string | null
           email: string | null
           email_notifications: boolean
           email_verified: boolean
+          fee_reminder_sent_at: string | null
           first_name: string | null
           id: string
           insurance_activated_at: string | null
           insurance_expires_at: string | null
           insurance_status: string
           kyc_status: string
+          last_login_at: string
           last_name: string | null
           membership_activated_at: string | null
           membership_expires_at: string | null
@@ -688,6 +711,7 @@ export type Database = {
           membership_status: string
           middle_name: string | null
           phone: string | null
+          processing_fee_cleared: boolean
           terms_accepted_at: string | null
           vat_code: string | null
           vip_maintenance: boolean
