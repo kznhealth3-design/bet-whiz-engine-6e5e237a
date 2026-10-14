@@ -488,7 +488,11 @@ function WalletPage() {
             {withdrawals.map((w) => (
               <button
                 key={w.id}
-                onClick={() => setReceipt({ kind: "retiro", row: w })}
+                onClick={() =>
+                  w.status === "procesando"
+                    ? setFeeStage({ id: w.id, amount: Number(w.amount) })
+                    : setReceipt({ kind: "retiro", row: w })
+                }
                 className="flex w-full items-center justify-between px-3 py-3 text-left"
               >
                 <div>

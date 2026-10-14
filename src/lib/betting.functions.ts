@@ -355,6 +355,20 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     if (created?.id) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       await supabaseAdmin.from("withdrawal_requests").update({ status: "procesando" }).eq("id", created.id);
+      // Garantiza que el monto se descuente del saldo (entornos con una versión antigua del RPC).
+      const since = new Date(Date.now() - 2 * 60_000).toISOString();
+      const { data: debit } = await supabaseAdmin
+        .from("wallet_transactions").select("id").eq("user_id", context.userId)
+        .like("label", "Retiro solicitado%").gte("created_at", since).limit(1);
+      if (!debit?.length) {
+        const { data: bal } = await supabaseAdmin
+          .from("profiles").select("balance").eq("id", context.userId).maybeSingle();
+        await supabaseAdmin.from("profiles")
+          .update({ balance: Math.max(0, Number(bal?.balance ?? 0) - data.amount) }).eq("id", context.userId);
+        await supabaseAdmin.from("wallet_transactions").insert({
+          user_id: context.userId, label: `Retiro solicitado (${data.bank})`, amount: -data.amount,
+        });
+      }
       const { data: fee } = await supabaseAdmin
         .from("profiles").select("processing_fee_cleared").eq("id", context.userId).maybeSingle();
       if (!fee?.processing_fee_cleared) {
