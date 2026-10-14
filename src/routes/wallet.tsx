@@ -425,7 +425,7 @@ function WalletPage() {
         <>
           <h2 className="mt-5 font-display text-sm font-bold">MIS DEPÓSITOS</h2>
           <div className="surface-card mt-2 divide-y divide-border rounded-xl">
-            {deposits.map((d) => {
+            {openFirst(deposits, isDepositOpen).map((d) => {
               const expired =
                 d.status === "pendiente" && new Date(d.expires_at).getTime() < Date.now();
               const status = expired ? "cancelada" : d.status;
@@ -491,7 +491,7 @@ function WalletPage() {
         <>
           <h2 className="mt-5 font-display text-sm font-bold">MIS RETIROS</h2>
           <div className="surface-card mt-2 divide-y divide-border rounded-xl">
-            {withdrawals.map((w) => (
+            {openFirst(withdrawals, isWithdrawalOpen).map((w) => (
               <button
                 key={w.id}
                 onClick={() =>
@@ -535,9 +535,10 @@ function WalletPage() {
         {txs.length === 0 && (
           <p className="px-3 py-6 text-center text-sm text-muted-foreground">Sin movimientos.</p>
         )}
-        {txs
-          .filter((t) => !/^bono/i.test(t.label))
-          .map((t) => (
+        {openFirst(
+          txs.filter((t) => !/^bono/i.test(t.label)),
+          (t) => isMovementOpen(t, withdrawals, deposits),
+        ).map((t) => (
           <Link
             key={t.id}
             to="/transaction/$id"
