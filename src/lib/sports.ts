@@ -246,7 +246,13 @@ export const money = (n: number, currency: string = activeCurrency) => {
       maximumFractionDigits: 2,
     }).format(Number(n));
   } catch {
-    return `${currency} ${Number(n).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    // Some profile currencies are display codes Intl rejects (e.g. "US$").
+    // Group thousands the same way the currency path does, then append the code.
+    const num = new Intl.NumberFormat("es-ES", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(n));
+    return `${num} ${currency}`;
   }
 };
 
