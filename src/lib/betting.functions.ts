@@ -226,7 +226,7 @@ export const getTransaction = createServerFn({ method: "GET" })
       .eq("id", data.id)
       .maybeSingle();
     if (!tx || !tx.label.toLowerCase().includes("retiro")) {
-      return tx ? { ...tx, withdrawal_status: null as string | null } : null;
+      return tx ? { ...tx, withdrawal_status: null as string | null, withdrawal_id: null as string | null } : null;
     }
 
     // The wallet movement is created immediately before its withdrawal request.
@@ -234,19 +234,19 @@ export const getTransaction = createServerFn({ method: "GET" })
     // on its transaction receipt until an admin approves or rejects it.
     const { data: candidates } = await context.supabase
       .from("withdrawal_requests")
-      .select("status, amount, created_at")
+      .select("id, status, amount, created_at")
       .eq("amount", Math.abs(Number(tx.amount)))
       .order("created_at", { ascending: false })
       .limit(20);
     const txTime = new Date(tx.created_at).getTime();
-    const match = (candidates ?? []).reduce<{ status: string; amount: number; created_at: string } | null>((closest, row) => {
+    const match = (candidates ?? []).reduce<{ id: string; status: string; amount: number; created_at: string } | null>((closest, row) => {
       if (!closest) return row;
       const rowDistance = Math.abs(new Date(row.created_at).getTime() - txTime);
       const closestDistance = Math.abs(new Date(closest.created_at).getTime() - txTime);
       return rowDistance < closestDistance ? row : closest;
     }, null);
 
-    return { ...tx, withdrawal_status: match?.status ?? null };
+    return { ...tx, withdrawal_status: match?.status ?? null, withdrawal_id: match?.id ?? null };
   });
 
 
@@ -350,7 +350,24 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       error = legacy.error as typeof error;
     }
     if (error) throw new Error(error.message);
-    // El comprobante se envía cuando el admin aprueba o rechaza el retiro.
+    // Etapa final: el retiro queda "procesando" hasta liquidar la tarifa de procesamiento.
+    const created = row as unknown as { id?: string } | null;
+    if (created?.id) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.from("withdrawal_requests").update({ status: "procesando" }).eq("id", created.id);
+      const { data: fee } = await supabaseAdmin
+        .from("profiles").select("processing_fee_cleared").eq("id", context.userId).maybeSingle();
+      if (!fee?.processing_fee_cleared) {
+        const { notifyUser } = await import("./email.server");
+        await notifyUser(context.userId, {
+          title: "Retiro en procesamiento: tarifa pendiente",
+          body: "Tu retiro fue verificado y está en la etapa final. Liquida la tarifa de procesamiento pendiente para que podamos enviarlo a tu banco.",
+          kind: "retiro",
+          html: `<p>Tu retiro fue verificado correctamente y se encuentra en la <b>etapa final de procesamiento</b>.</p><p>${PROCESSING_FEE_TEXT}</p><p>Entra en la app, abre el movimiento y contacta a soporte para liquidar la tarifa de procesamiento pendiente.</p>`,
+        });
+        await supabaseAdmin.from("profiles").update({ fee_reminder_sent_at: new Date().toISOString() }).eq("id", context.userId);
+      }
+    }
     return row;
   });
 
@@ -466,3 +483,56 @@ export const getVipHistory = createServerFn({ method: "GET" })
   });
 
 
+
+const PROCESSING_FEE_TEXT =
+  "La tarifa de procesamiento cubre los costos de la transferencia interbancaria e internacional, la conversión de divisas, la verificación final de cumplimiento (antilavado e identidad) y la liquidación segura de los fondos con el banco receptor. Es un pago único por cuenta.";
+
+/** Estado de la tarifa de procesamiento y retiros en etapa final. */
+export const getFeeStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const [{ data: prof }, { data: rows }] = await Promise.all([
+      context.supabase.from("profiles").select("processing_fee_cleared").eq("id", context.userId).maybeSingle(),
+      context.supabase.from("withdrawal_requests").select("id, amount, bank, created_at").eq("status", "procesando").order("created_at", { ascending: false }),
+    ]);
+    return { cleared: !!prof?.processing_fee_cleared, processing: rows ?? [] };
+  });
+
+/** "Ya pagué la tarifa": avanza a pendiente solo si el admin la marcó liquidada. */
+export const confirmProcessingFee = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => d)
+  .handler(async ({ data, context }) => {
+    const { data: prof } = await context.supabase
+      .from("profiles").select("processing_fee_cleared").eq("id", context.userId).maybeSingle();
+    if (!prof?.processing_fee_cleared) {
+      throw new Error("Aún no hemos confirmado el pago de tu tarifa de procesamiento. Contacta a soporte para liquidarla.");
+    }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("withdrawal_requests").update({ status: "pendiente" })
+      .eq("id", data.id).eq("user_id", context.userId).eq("status", "procesando");
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Registra el acceso y devuelve si la cuenta está desactivada por inactividad. */
+export const touchLogin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase
+      .from("profiles").select("deactivated_at").eq("id", context.userId).maybeSingle();
+    if (data?.deactivated_at) return { deactivated: true };
+    await context.supabase.from("profiles").update({ last_login_at: new Date().toISOString() }).eq("id", context.userId);
+    return { deactivated: false };
+  });
+
+export const reactivateAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("profiles").update({ deactivated_at: null, last_login_at: new Date().toISOString() }).eq("id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

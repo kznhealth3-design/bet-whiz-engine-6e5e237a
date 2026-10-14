@@ -19,6 +19,8 @@ export const SUPPORT_MESSAGES = {
     `Hola, necesito mi código VAT para completar un retiro. Mi nombre es ${name || "—"} y mi correo es ${email || "—"}. Por favor verifiquen mi cuenta y envíenme el código VAT.`,
   cot: (name?: string, email?: string) =>
     `Hola, necesito mi código COT (Cost of Transfer) para completar un retiro. Mi nombre es ${name || "—"} y mi correo es ${email || "—"}. Por favor verifiquen mi cuenta y envíenme el código COT.`,
+  processingFee: (amount?: string, name?: string, email?: string) =>
+    `Hola, mi retiro${amount ? ` de ${amount}` : ""} está en la etapa final y necesito liquidar la tarifa de procesamiento pendiente. Mi nombre es ${name || "—"} y mi correo es ${email || "—"}. Por favor envíenme los datos para realizar el pago.`,
   transaction: (ref?: string) =>
     `Hola, tengo una consulta sobre un movimiento de mi cuenta${ref ? ` (${ref})` : ""}. Por favor revisen el detalle.`,
   generic: () => "Hola, necesito ayuda con mi cuenta.",
