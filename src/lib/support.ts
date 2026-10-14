@@ -79,6 +79,13 @@ export async function openSmartsuppChat(message?: string) {
 
   if (typeof window.smartsupp === "function") {
     window.smartsupp("chat:open");
+    if (!message) {
+      // Sin mensaje: vaciamos cualquier texto previo para que el usuario escriba libremente.
+      let tries = 0;
+      const timer = window.setInterval(() => {
+        if (writeInComposer("") || ++tries > 15) window.clearInterval(timer);
+      }, 300);
+    }
     if (message) {
       try {
         window.smartsupp("chat:message", message);

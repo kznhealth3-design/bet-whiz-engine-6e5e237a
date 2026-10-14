@@ -415,7 +415,7 @@ function WalletPage() {
         </button>
       </div>
 
-      {mode === "deposit" && deposits.length > 0 && (
+      {deposits.length > 0 && (
         <>
           <h2 className="mt-5 font-display text-sm font-bold">MIS DEPÓSITOS</h2>
           <div className="surface-card mt-2 divide-y divide-border rounded-xl">
@@ -481,7 +481,7 @@ function WalletPage() {
         </>
       )}
 
-      {mode === "withdraw" && withdrawals.length > 0 && (
+      {withdrawals.length > 0 && (
         <>
           <h2 className="mt-5 font-display text-sm font-bold">MIS RETIROS</h2>
           <div className="surface-card mt-2 divide-y divide-border rounded-xl">
@@ -855,7 +855,7 @@ function WalletPage() {
             )}
             <button
               type="button"
-              onClick={() => void openSmartsuppChat(SUPPORT_MESSAGES.withdrawal(receipt ? `RT-${receipt.row.id.slice(0, 8).toUpperCase()}` : undefined))}
+              onClick={() => void openSmartsuppChat()}
               className="flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-xs font-bold"
             >
               <Headphones className="size-4" /> CONSULTAR CON SOPORTE

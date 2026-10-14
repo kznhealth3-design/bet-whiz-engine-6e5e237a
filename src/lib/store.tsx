@@ -71,7 +71,9 @@ type Ctx = {
 };
 
 const KEY = "vipbet-slip-v2";
-const AppCtx = createContext<Ctx | null>(null);
+// Reutiliza el mismo contexto tras recargas en caliente para evitar proveedores desconectados.
+const g = globalThis as unknown as { __apvAppCtx?: import("react").Context<Ctx | null> };
+const AppCtx = (g.__apvAppCtx ??= createContext<Ctx | null>(null));
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [slip, setSlip] = useState<Selection[]>([]);
