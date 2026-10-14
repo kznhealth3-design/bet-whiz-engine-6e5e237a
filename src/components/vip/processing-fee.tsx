@@ -24,7 +24,7 @@ export function ProcessingFeeActions({
   onDone,
 }: {
   withdrawalId: string;
-  amount?: number;
+  amount?: number | undefined;
   onDone?: () => void;
 }) {
   const { user, fullName, refresh } = useApp();
@@ -95,7 +95,7 @@ export function ProcessingFeeDialog({
   open: boolean;
   onClose: () => void;
   withdrawalId: string | null;
-  amount?: number;
+  amount?: number | undefined;
 }) {
   return (
     <Dialog open={open && !!withdrawalId} onOpenChange={(v) => !v && onClose()}>
