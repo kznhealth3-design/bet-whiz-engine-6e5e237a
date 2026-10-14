@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 
 export const PROCESSING_FEE_EXPLANATION =
-  "Tu retiro fue verificado. Antes de enviar los fondos a tu cuenta bancaria, debes liquidar la tarifa de procesamiento pendiente. Esta tarifa cubre los costos de la transferencia interbancaria e internacional, la conversión de divisas, la verificación final de cumplimiento (antilavado e identidad) y la liquidación segura de los fondos con el banco receptor. Es un pago único por cuenta. Una vez confirmado, tu retiro pasa a revisión final y se envía a tu banco.";
+  "Tu retiro fue verificado. Antes de enviar los fondos a tu cuenta bancaria, debes liquidar la tarifa de procesamiento pendiente. Esta tarifa cubre los costos de la transferencia interbancaria e internacional, la conversión de divisas, la verificación final de cumplimiento (antilavado e identidad) y la liquidación segura de los fondos con el banco receptor. Es un pago único. Una vez confirmado, tu retiro pasa a revisión final y se envía a tu banco.";
 
 /** Acciones de la etapa final de un retiro. */
 export function ProcessingFeeActions({

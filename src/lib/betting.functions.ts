@@ -485,7 +485,7 @@ export const getVipHistory = createServerFn({ method: "GET" })
 
 
 const PROCESSING_FEE_TEXT =
-  "La tarifa de procesamiento cubre los costos de la transferencia interbancaria e internacional, la conversión de divisas, la verificación final de cumplimiento (antilavado e identidad) y la liquidación segura de los fondos con el banco receptor. Es un pago único por cuenta.";
+  "La tarifa de procesamiento cubre los costos de la transferencia interbancaria e internacional, la conversión de divisas, la verificación final de cumplimiento (antilavado e identidad) y la liquidación segura de los fondos con el banco receptor. Es un pago único.";
 
 /** Estado de la tarifa de procesamiento y retiros en etapa final. */
 export const getFeeStatus = createServerFn({ method: "GET" })
