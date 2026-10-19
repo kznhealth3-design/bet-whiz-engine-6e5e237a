@@ -62,9 +62,10 @@ type Ctx = {
   clearSlip: () => void;
   remove: (id: string) => void;
   setSlipOpen: (v: boolean) => void;
-  placeBet: (stake: number) => Promise<{ ok: boolean; message: string; betId?: string }>;
+  placeBet: (stake: number, useBonus?: boolean) => Promise<{ ok: boolean; message: string; betId?: string }>;
   placeSingles: (
     stakes: Record<string, number>,
+    useBonus?: boolean,
   ) => Promise<{ ok: boolean; message: string; betId?: string }>;
   refresh: () => void;
   signOut: () => Promise<void>;
@@ -193,13 +194,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     remove: (id) => setSlip((p) => p.filter((s) => s.id !== id)),
     setSlipOpen,
-    placeBet: async (stake) => {
+    placeBet: async (stake, useBonus = false) => {
       if (!user) return { ok: false, message: "Inicia sesión para apostar" };
       if (slip.length === 0) return { ok: false, message: "Tu boleto está vacío" };
       try {
         const res = await placeBetFn({
           data: {
             stake,
+            useBonus,
             selections: slip.map((s) => ({
               eventId: s.eventId,
               sportKey: s.sportKey,
@@ -223,7 +225,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return { ok: false, message: e instanceof Error ? e.message : "No se pudo apostar" };
       }
     },
-    placeSingles: async (stakes) => {
+    placeSingles: async (stakes, useBonus = false) => {
       if (!user) return { ok: false, message: "Inicia sesión para apostar" };
       const legs = slip.filter((s) => (stakes[s.id] ?? 0) > 0);
       if (legs.length === 0) return { ok: false, message: "Ingresa el monto de cada apuesta" };
@@ -233,6 +235,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           const res = await placeBetFn({
             data: {
               stake: stakes[s.id]!,
+              useBonus,
               selections: [
                 {
                   eventId: s.eventId,

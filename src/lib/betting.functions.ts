@@ -178,16 +178,16 @@ export const getBet = createServerFn({ method: "GET" })
 
 export const placeBet = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { stake: number; selections: SelectionInput[] }) => {
+  .inputValidator((d: { stake: number; selections: SelectionInput[]; useBonus?: boolean }) => {
     if (!Array.isArray(d.selections) || d.selections.length === 0)
       throw new Error("El boleto está vacío");
     if (!(d.stake > 0)) throw new Error("Monto inválido");
-    return d;
+    return { ...d, useBonus: d.useBonus === true };
   })
   .handler(async ({ data, context }) => {
     const { data: betId, error } = await context.supabase.rpc("place_bet", {
       _stake: data.stake,
-      _selections: data.selections as unknown as never,
+      _selections: data.selections.map(s => ({ ...s, useBonus: data.useBonus })) as unknown as never,
     });
     if (error) throw new Error(error.message);
     return { betId: betId as unknown as string };

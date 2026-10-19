@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Trash2, Ticket, X, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
@@ -8,6 +8,8 @@ import { useFx } from "@/lib/fx";
 import { formatAmountInput, parseAmount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Switch } from "@/components/ui/switch";
+import { canUseBonus } from "@/lib/bonus-betting";
 
 const QUICK = [50, 100, 250, 500];
 
@@ -42,6 +44,9 @@ export function BetSlip() {
   const [singleStakes, setSingleStakes] = useState<Record<string, string>>({});
   const [mode, setMode] = useState<"multiple" | "simples">("multiple");
   const [busy, setBusy] = useState(false);
+  const [useBonus, setUseBonus] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
   const navigate = useNavigate();
   const { toLocal } = useFx();
 
@@ -55,6 +60,8 @@ export function BetSlip() {
   const minUsd = Math.max(0, ...slip.map((s) => Number(s.minStakeUsd ?? 0)));
   const minStake = minUsd > 0 ? toLocal(minUsd) : 0;
   const singlesTotal = slip.reduce((a, s) => a + parseAmount(singleStakes[s.id] ?? ""), 0);
+  const bonusAllowed = canUseBonus(slip, now);
+  useEffect(() => { if (!bonusAllowed || !slipOpen) setUseBonus(false); }, [bonusAllowed, slipOpen]);
 
 
   async function submit() {
@@ -73,6 +80,15 @@ export function BetSlip() {
           action: { label: "Quitar", onClick: removeEnded },
         },
       );
+      return;
+    }
+    if (useBonus && !canUseBonus(slip)) {
+      setUseBonus(false);
+      toast.error("El bono solo se puede usar en partidos que no han comenzado.");
+      return;
+    }
+    if ((asSingles ? singlesTotal : stake) > (useBonus ? bonus : balance)) {
+      toast.error(useBonus ? "Saldo de bono insuficiente" : "Saldo disponible insuficiente");
       return;
     }
     if (hasHidden && !membershipActive) {
@@ -99,7 +115,7 @@ export function BetSlip() {
         return;
       }
       setBusy(true);
-      const res = await placeSingles(stakes);
+      const res = await placeSingles(stakes, useBonus);
       setBusy(false);
       if (!res.ok) return void toast.error(res.message);
       setSingleStakes({});
@@ -112,7 +128,7 @@ export function BetSlip() {
       return;
     }
     setBusy(true);
-    const res = await placeBet(stake);
+    const res = await placeBet(stake, useBonus);
     setBusy(false);
     if (!res.ok) {
       toast.error(res.message);
@@ -280,6 +296,18 @@ export function BetSlip() {
                 </>
               )}
 
+              {user && (
+                <div className="border-y border-border py-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <label htmlFor="bet-bonus" className="text-xs">
+                      Usar bono <b className="ml-2 text-gold">{money(bonus)}</b>
+                    </label>
+                    <Switch id="bet-bonus" checked={useBonus && bonusAllowed} onCheckedChange={setUseBonus} disabled={!bonusAllowed || bonus <= 0 || busy} aria-label="Usar bono" />
+                  </div>
+                  {!bonusAllowed && <p className="mt-2 text-[10px] text-muted-foreground">El bono no está disponible para partidos en vivo ni pronósticos VIP.</p>}
+                </div>
+              )}
+
               <div className="flex justify-between text-xs text-muted-foreground">
                 <span>Tipo</span>
                 <span className="font-bold text-foreground">
@@ -320,9 +348,7 @@ export function BetSlip() {
               )}
               <p className="text-[10px] text-muted-foreground">
                 {user
-                  ? `Saldo disponible: ${money(balance)}${
-                      !hasHidden && bonus > 0 ? ` + bono ${money(bonus)}` : ""
-                    }`
+                  ? `${useBonus ? "Saldo de bono" : "Saldo disponible"}: ${money(useBonus ? bonus : balance)}`
                   : "Inicia sesión para apostar"}
               </p>
               <button
