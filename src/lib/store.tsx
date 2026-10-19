@@ -141,6 +141,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void queryClient.invalidateQueries({ queryKey: ["profile"] });
     void queryClient.invalidateQueries({ queryKey: ["bets"] });
     void queryClient.invalidateQueries({ queryKey: ["transactions"] });
+    void queryClient.invalidateQueries({ queryKey: ["frozen-withdrawals"] });
   }, [queryClient]);
 
   const value: Ctx = {
