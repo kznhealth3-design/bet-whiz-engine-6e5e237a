@@ -15,4 +15,4 @@
 - [x] Correct Vercel deposit bonus approval and prepare tested guarded recovery SQL
 - [x] Apply bonus correction to the external Vercel database (user reported execution)
 - [x] Display credited bonus movements separately in the wallet
-- [ ] Add top balance dropdown and visible wallet bonus/frozen balances
+- [x] Add top balance dropdown and visible wallet bonus/frozen balances
