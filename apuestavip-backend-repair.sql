@@ -293,13 +293,19 @@ END $$;
 
 CREATE OR REPLACE FUNCTION public.admin_decide_deposit(_id uuid,_approve boolean,_amount numeric DEFAULT NULL)
 RETURNS public.deposit_requests LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
-DECLARE _r public.deposit_requests; _final numeric; BEGIN
+DECLARE _r public.deposit_requests; _final numeric; _locked numeric; _release numeric; BEGIN
   IF NOT public.has_role(auth.uid(),'admin'::public.app_role) THEN RAISE EXCEPTION 'No autorizado'; END IF;
   SELECT * INTO _r FROM public.deposit_requests WHERE id=_id FOR UPDATE;
   IF _r.id IS NULL THEN RAISE EXCEPTION 'Solicitud no encontrada'; END IF; IF _r.status<>'pendiente' THEN RETURN _r; END IF;
   IF _approve THEN _final:=COALESCE(_amount,_r.amount); IF _final<=0 THEN RAISE EXCEPTION 'Monto inválido'; END IF;
-    UPDATE public.profiles SET balance=balance+_final WHERE id=_r.user_id;
+    SELECT COALESCE(bonus_locked,0) INTO _locked FROM public.profiles WHERE id=_r.user_id FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Perfil no encontrado'; END IF;
+    _release:=round(LEAST(GREATEST(_locked,0),_final),2);
+    UPDATE public.profiles SET balance=balance+_final,bonus=bonus+_release,bonus_locked=GREATEST(_locked-_release,0) WHERE id=_r.user_id;
     INSERT INTO public.wallet_transactions(user_id,label,amount) VALUES(_r.user_id,'Depósito aprobado ('||_r.method||')',_final);
+    IF _release>0 THEN
+      INSERT INTO public.wallet_transactions(user_id,label,amount) VALUES(_r.user_id,'Bono de bienvenida liberado',_release);
+    END IF;
     UPDATE public.deposit_requests SET status='aprobada',amount=_final,decided_by=auth.uid(),decided_at=now() WHERE id=_id RETURNING * INTO _r;
   ELSE UPDATE public.deposit_requests SET status='cancelada',decided_by=auth.uid(),decided_at=now() WHERE id=_id RETURNING * INTO _r; END IF;
   RETURN _r;

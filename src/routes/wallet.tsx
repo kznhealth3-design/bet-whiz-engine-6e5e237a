@@ -570,6 +570,27 @@ function WalletPage() {
       </div>
 
 
+      {txs.some((t) => /^bono/i.test(t.label)) && (
+        <>
+          <h2 className="mt-5 font-display text-sm font-bold">MOVIMIENTOS DE BONO</h2>
+          <div className="surface-card mt-2 divide-y divide-border rounded-xl">
+            {txs.filter((t) => /^bono/i.test(t.label)).map((t) => (
+              <Link key={t.id} to="/bonus" className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left">
+                <div className="min-w-0">
+                  <p className="text-sm">{t.label}</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {new Date(t.created_at).toLocaleString("es", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                  </p>
+                </div>
+                <span className="shrink-0 text-sm font-bold text-gold">
+                  {Number(t.amount) < 0 ? "-" : "+"}{money(Math.abs(Number(t.amount)))}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+
       {/* Detalle del depósito */}
       <Dialog open={!!depositDetail} onOpenChange={(v) => !v && setDepositDetail(null)}>
         <DialogContent className="max-w-[92vw] rounded-2xl border-gold/60 text-center">
