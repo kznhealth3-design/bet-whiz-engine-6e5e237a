@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep membership identity, activation controls, maintenance, and full VIP history on Club VIP; the home page may show the activation reminder popup and current admin VIP bets.
+- Keep external production deposit approval SQL aligned with the atomic balance-and-bonus RPC; recovery must consume only documented locked entitlement to prevent duplicate promotional credits.
