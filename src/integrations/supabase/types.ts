@@ -142,6 +142,30 @@ export type Database = {
         }
         Relationships: []
       }
+      bonus_event_states: {
+        Row: {
+          checked_at: string
+          commence_time: string
+          completed: boolean
+          event_id: string
+          live: boolean
+        }
+        Insert: {
+          checked_at?: string
+          commence_time: string
+          completed: boolean
+          event_id: string
+          live: boolean
+        }
+        Update: {
+          checked_at?: string
+          commence_time?: string
+          completed?: boolean
+          event_id?: string
+          live?: boolean
+        }
+        Relationships: []
+      }
       deposit_requests: {
         Row: {
           admin_hidden: boolean
