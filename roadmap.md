@@ -16,3 +16,5 @@
 - [x] Apply bonus correction to the external Vercel database (user reported execution)
 - [x] Display credited bonus movements separately in the wallet
 - [x] Add top balance dropdown and visible wallet bonus/frozen balances
+- [x] Add opt-in bonus betting and enforce no live-game bonus bets
+- [ ] Apply bonus betting SQL to the external Vercel database — awaiting user execution

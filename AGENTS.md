@@ -12,3 +12,4 @@
 - Keep membership identity, activation controls, maintenance, and full VIP history on Club VIP; the home page may show the activation reminder popup and current admin VIP bets.
 - Keep external production deposit approval SQL aligned with the atomic balance-and-bonus RPC; recovery must consume only documented locked entitlement to prevent duplicate promotional credits.
 - Use a shared balance breakdown with an own-user open-withdrawal query for header and wallet so frozen totals are not truncated by paginated transaction history.
+- Bonus betting is explicit and bonus-only; verify current provider event state in the authenticated server function and enforce funding choice and start-time restrictions atomically in place_bet.

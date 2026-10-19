@@ -178,16 +178,34 @@ export const getBet = createServerFn({ method: "GET" })
 
 export const placeBet = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { stake: number; selections: SelectionInput[] }) => {
+  .inputValidator((d: { stake: number; selections: SelectionInput[]; useBonus?: boolean }) => {
     if (!Array.isArray(d.selections) || d.selections.length === 0)
       throw new Error("El boleto está vacío");
     if (!(d.stake > 0)) throw new Error("Monto inválido");
-    return d;
+    return { ...d, useBonus: d.useBonus === true };
   })
   .handler(async ({ data, context }) => {
+    let selections = data.selections;
+    if (data.useBonus) {
+      const { fetchEventStates } = await import("./odds.server");
+      const states = await fetchEventStates(selections.map(s => s.eventId));
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      selections = selections.map(s => {
+        const state = states.find(event => event.id === s.eventId);
+        const start = state ? Date.parse(state.commenceTime) : NaN;
+        if (!state || state.live || state.completed || !Number.isFinite(start) || start <= Date.now()) {
+          throw new Error("El bono solo se puede usar en partidos próximos con horario confirmado.");
+        }
+        return { ...s, commenceTime: state.commenceTime };
+      });
+      const { error: verificationError } = await supabaseAdmin.from("bonus_event_states").upsert(
+        states.map(state => ({ event_id: state.id, commence_time: state.commenceTime, live: state.live, completed: state.completed, checked_at: new Date().toISOString() })),
+      );
+      if (verificationError) throw new Error("No se pudo verificar el partido. Inténtalo de nuevo.");
+    }
     const { data: betId, error } = await context.supabase.rpc("place_bet", {
       _stake: data.stake,
-      _selections: data.selections as unknown as never,
+      _selections: selections.map(s => ({ ...s, useBonus: data.useBonus })) as unknown as never,
     });
     if (error) throw new Error(error.message);
     return { betId: betId as unknown as string };
