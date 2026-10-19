@@ -189,6 +189,7 @@ export const placeBet = createServerFn({ method: "POST" })
     if (data.useBonus) {
       const { fetchEventStates } = await import("./odds.server");
       const states = await fetchEventStates(selections.map(s => s.eventId));
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       selections = selections.map(s => {
         const state = states.find(event => event.id === s.eventId);
         const start = state ? Date.parse(state.commenceTime) : NaN;
@@ -197,6 +198,10 @@ export const placeBet = createServerFn({ method: "POST" })
         }
         return { ...s, commenceTime: state.commenceTime };
       });
+      const { error: verificationError } = await supabaseAdmin.from("bonus_event_states").upsert(
+        states.map(state => ({ event_id: state.id, commence_time: state.commenceTime, live: state.live, completed: state.completed, checked_at: new Date().toISOString() })),
+      );
+      if (verificationError) throw new Error("No se pudo verificar el partido. Inténtalo de nuevo.");
     }
     const { data: betId, error } = await context.supabase.rpc("place_bet", {
       _stake: data.stake,

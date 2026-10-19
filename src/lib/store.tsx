@@ -232,9 +232,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       let firstId: string | undefined;
       try {
         for (const s of legs) {
+          const legStake = stakes[s.id];
+          if (legStake === undefined || legStake <= 0) continue;
           const res = await placeBetFn({
             data: {
-              stake: stakes[s.id]!,
+              stake: legStake,
               useBonus,
               selections: [
                 {
