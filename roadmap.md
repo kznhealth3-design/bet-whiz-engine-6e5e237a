@@ -13,5 +13,6 @@
 
 - [x] Withdrawal processing-fee final stage and inactive-account deactivation
 - [x] Correct Vercel deposit bonus approval and prepare tested guarded recovery SQL
-- [ ] Apply bonus correction to the external Vercel database (requires user execution)
+- [x] Apply bonus correction to the external Vercel database (user reported execution)
 - [x] Display credited bonus movements separately in the wallet
+- [ ] Add top balance dropdown and visible wallet bonus/frozen balances

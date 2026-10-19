@@ -7,6 +7,9 @@ import { useApp } from "@/lib/store";
 import { money } from "@/lib/sports";
 import { getNotifications } from "@/lib/notifications.functions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { BalanceBreakdown } from "./balance-breakdown";
 
 const MENU = [
   { to: "/", label: "Inicio" },
@@ -91,17 +94,21 @@ export function Header() {
                   </span>
                 )}
               </Link>
-              <Link
-                to="/wallet"
-                className="flex min-w-0 items-center gap-1.5 rounded-md border border-gold/60 py-1 pl-2 pr-1"
-              >
-                <span className="truncate text-[11px] font-semibold sm:text-xs">
-                  {money(balance)}
-                </span>
-                <span className="gold-gradient flex size-6 shrink-0 items-center justify-center rounded text-primary-foreground">
-                  <Plus className="size-4" strokeWidth={3} />
-                </span>
-              </Link>
+              <div className="flex min-w-0 items-center gap-1 rounded-md border border-gold/60 p-1">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="ghost" size="sm" aria-label="Ver saldos" className="h-6 min-w-0 px-1 text-[11px] font-semibold sm:text-xs">
+                      <span className="truncate">{money(balance)}</span>
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent align="end" className="w-72 max-w-[calc(100vw-1rem)] px-4 py-1" aria-label="Resumen de saldos">
+                    <BalanceBreakdown />
+                  </PopoverContent>
+                </Popover>
+                <Button asChild size="icon" className="gold-gradient size-6 shrink-0 text-primary-foreground">
+                  <Link to="/wallet" search={{ mode: "deposit" }} aria-label="Depositar"><Plus strokeWidth={3} /></Link>
+                </Button>
+              </div>
             </>
           ) : (
             <Link

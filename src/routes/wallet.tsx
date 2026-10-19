@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { ProcessingFeeDialog } from "@/components/vip/processing-fee";
+import { BalanceBreakdown } from "@/components/vip/balance-breakdown";
 import { formatAmountInput, parseAmount } from "@/lib/format";
 import {
   isDepositOpen,
@@ -70,6 +71,8 @@ export const Route = createFileRoute("/wallet")({
       },
       { property: "og:title", content: "Billetera | VIPBET" },
       { property: "og:description", content: "Depósitos instantáneos y retiros prioritarios." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: WalletPage,
@@ -82,7 +85,7 @@ type WithdrawalRow = Awaited<ReturnType<typeof getMyWithdrawals>>[number];
 
 function WalletPage() {
   const { mode: modeParam } = Route.useSearch();
-  const { balance, bonus, bonusLocked, user, country, fullName, refresh } = useApp();
+  const { balance, bonusLocked, user, country, fullName, refresh } = useApp();
   const [mode, setMode] = useState<"deposit" | "withdraw">(modeParam ?? "deposit");
   useEffect(() => { if (modeParam) setMode(modeParam); }, [modeParam]);
   const [amountStr, setAmountStr] = useState("");
@@ -279,14 +282,13 @@ function WalletPage() {
   return (
     <div className="px-3 pb-4 pt-3">
       <div className="surface-card rounded-xl p-4">
-        <p className="text-xs text-muted-foreground">Saldo disponible</p>
-        <p className="mt-1 font-display text-3xl font-bold text-gold">{money(balance)}</p>
+        <BalanceBreakdown />
         <Link
           to="/bonus"
           className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-gold/40 bg-elevated px-3 py-2"
         >
           <span className="min-w-0 text-xs text-muted-foreground">
-            Bono (no retirable): <b className="text-gold">{money(bonus)}</b>
+            Bono (no retirable)
             {bonusLocked > 0 && (
               <>
                 <br />
