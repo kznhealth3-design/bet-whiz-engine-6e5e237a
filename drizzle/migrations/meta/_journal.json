@@ -169,6 +169,13 @@
       "when": 1792431101551,
       "tag": "0023_verified_bonus_event_state",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1792583391549,
+      "tag": "0024_vip_fixed_stake",
+      "breakpoints": true
     }
   ]
 }
