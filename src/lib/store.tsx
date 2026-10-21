@@ -28,7 +28,7 @@ export type Selection = {
   /** Snapshot completo de las cuotas del mercado al publicarse el pronóstico VIP. */
   marketOutcomes?: Array<{ name: string; price: number; point?: number | null }> | undefined;
   commenceTime?: string | null;
-  /** Monto mínimo en USD fijado por el equipo VIP (solo pronósticos VIP). */
+  /** Monto fijo en USD definido por el equipo VIP: es el único aceptado (solo pronósticos VIP). */
   minStakeUsd?: number | null;
   /** Pronóstico VIP: la selección y la cuota no se muestran al usuario. */
   hidden?: boolean;

@@ -154,7 +154,7 @@ export function VipPickCard({ legs }: { legs: VipPickRow[] }) {
         <div className="mt-2 flex items-center justify-between gap-2">
           <div>
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              Monto mínimo
+              Monto fijo
             </p>
             <p className="font-display text-sm font-bold text-gold">
               {money(toLocal(minUsd))}

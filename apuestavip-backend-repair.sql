@@ -356,6 +356,7 @@ BEGIN
  IF _p.id IS NULL THEN RAISE EXCEPTION 'Perfil no encontrado'; END IF;
  IF _is_vip THEN
    IF NOT (_p.membership_status='activa' AND (_p.membership_expires_at IS NULL OR _p.membership_expires_at>now())) THEN RAISE EXCEPTION 'Activa tu membresía VIP para apostar los pronósticos del equipo'; END IF;
+   IF EXISTS(SELECT 1 FROM jsonb_array_elements(_selections) s JOIN public.vip_picks v ON v.match_name=s->>'match' AND v.active WHERE s->>'market' LIKE 'VIP %' AND COALESCE(v.min_stake_usd,0)>0 AND round(public.usd_to_local(v.min_stake_usd,_p.currency),2)<>round(_stake,2)) THEN RAISE EXCEPTION 'El monto de los pronósticos VIP es fijo: debes apostar exactamente el monto publicado para cada pronóstico.'; END IF;
    SELECT string_agg(DISTINCT s->>'match', ', ') INTO _started FROM jsonb_array_elements(_selections) s WHERE s->>'market' LIKE 'VIP %' AND NULLIF(s->>'commenceTime','') IS NOT NULL AND (s->>'commenceTime')::timestamptz <= now() - interval '3 hours 30 minutes';
    IF _started IS NOT NULL THEN RAISE EXCEPTION 'Este pronóstico VIP ya finalizó: %. Quítalo del boleto para continuar.', _started; END IF;
    SELECT string_agg(DISTINCT s->>'match', ', ') INTO _dup FROM jsonb_array_elements(_selections) s WHERE s->>'market' LIKE 'VIP %' AND EXISTS(SELECT 1 FROM public.bet_selections bs JOIN public.bets b ON b.id=bs.bet_id AND b.user_id=_uid WHERE (NULLIF(s->>'eventId','') IS NOT NULL AND bs.event_id=s->>'eventId') OR bs.match_name=s->>'match');
