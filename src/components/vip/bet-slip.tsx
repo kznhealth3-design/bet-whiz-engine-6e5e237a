@@ -57,11 +57,29 @@ export function BetSlip() {
   const endedLegs = slip.filter((s) => hasEnded(s.commenceTime));
   const hasEndedLeg = endedLegs.length > 0;
   const removeEnded = () => endedLegs.forEach((s) => remove(s.id));
-  const minUsd = Math.max(0, ...slip.map((s) => Number(s.minStakeUsd ?? 0)));
-  const minStake = minUsd > 0 ? toLocal(minUsd) : 0;
+  // Pronósticos VIP: el monto que fija el equipo es el único aceptado.
+  const vipFixedUsd = Math.max(0, ...slip.filter((s) => s.hidden).map((s) => Number(s.minStakeUsd ?? 0)));
+  const fixedStake = vipFixedUsd > 0 ? toLocal(vipFixedUsd) : 0;
+  const stakeLocked = fixedStake > 0;
   const singlesTotal = slip.reduce((a, s) => a + parseAmount(singleStakes[s.id] ?? ""), 0);
   const bonusAllowed = canUseBonus(slip, now);
   useEffect(() => { if (!bonusAllowed || !slipOpen) setUseBonus(false); }, [bonusAllowed, slipOpen]);
+  // Con un pronóstico VIP en el boleto el monto queda fijado automáticamente.
+  useEffect(() => {
+    if (!slipOpen) return;
+    if (fixedStake > 0) setStakeStr(formatAmountInput(fixedStake.toFixed(2)));
+    setSingleStakes((p) => {
+      let changed = false;
+      const next = { ...p };
+      for (const s of slip) {
+        if (s.hidden && Number(s.minStakeUsd ?? 0) > 0) {
+          const v = formatAmountInput(toLocal(Number(s.minStakeUsd)).toFixed(2));
+          if (next[s.id] !== v) { next[s.id] = v; changed = true; }
+        }
+      }
+      return changed ? next : p;
+    });
+  }, [slipOpen, fixedStake, slip, toLocal]);
 
 
   async function submit() {
@@ -104,9 +122,9 @@ export function BetSlip() {
       for (const s of slip) {
         const v = parseAmount(singleStakes[s.id] ?? "");
         if (v > 0) stakes[s.id] = v;
-        const legMin = s.minStakeUsd ? toLocal(Number(s.minStakeUsd)) : 0;
-        if (legMin > 0 && v < legMin) {
-          toast.error(`El monto mínimo para "${s.match}" es ${money(legMin)}`);
+        const legFixed = s.hidden && s.minStakeUsd ? toLocal(Number(s.minStakeUsd)) : 0;
+        if (legFixed > 0 && Math.abs(v - legFixed) > 0.01) {
+          toast.error(`El monto del pronóstico VIP "${s.match}" es fijo: ${money(legFixed)}`);
           return;
         }
       }
@@ -123,8 +141,8 @@ export function BetSlip() {
       void navigate({ to: "/bets" });
       return;
     }
-    if (minStake > 0 && stake < minStake) {
-      toast.error(`El monto mínimo para este pronóstico VIP es ${money(minStake)}`);
+    if (fixedStake > 0 && Math.abs(stake - fixedStake) > 0.01) {
+      toast.error(`El monto de los pronósticos VIP es fijo: ${money(fixedStake)}`);
       return;
     }
     setBusy(true);
@@ -222,20 +240,21 @@ export function BetSlip() {
 
 
                 {asSingles && (
-                  <div className="mt-2 flex items-center gap-2 rounded-md border border-border bg-elevated px-3 py-1.5">
-                    <span className="text-[11px] text-muted-foreground">Monto simple</span>
+                  <div className={cn("mt-2 flex items-center gap-2 rounded-md border px-3 py-1.5", s.hidden && s.minStakeUsd ? "border-gold/40 bg-gold/10" : "border-border bg-elevated")}>
+                    <span className="text-[11px] text-muted-foreground">{s.hidden && s.minStakeUsd ? "Monto fijo VIP" : "Monto simple"}</span>
                     <input
                       type="text"
                       inputMode="decimal"
                       placeholder="Ej. 1,000.00"
                       value={singleStakes[s.id] ?? ""}
+                      disabled={Boolean(s.hidden && s.minStakeUsd)}
                       onChange={(e) =>
                         setSingleStakes((p) => ({
                           ...p,
                           [s.id]: formatAmountInput(e.target.value),
                         }))
                       }
-                      className="w-full bg-transparent text-right text-sm font-bold outline-none placeholder:text-[11px] placeholder:font-normal placeholder:text-muted-foreground"
+                      className="w-full bg-transparent text-right text-sm font-bold outline-none disabled:opacity-90 placeholder:text-[11px] placeholder:font-normal placeholder:text-muted-foreground"
                     />
                     {!s.hidden && (
                       <span className="whitespace-nowrap text-[11px] text-gold">
@@ -270,6 +289,12 @@ export function BetSlip() {
               )}
 
               {!asSingles && (
+                stakeLocked ? (
+                  <div className="flex items-center justify-between rounded-md border border-gold/40 bg-gold/10 px-3 py-2">
+                    <span className="text-xs text-gold">Monto fijo VIP</span>
+                    <span className="text-base font-bold text-gold">{money(fixedStake)}</span>
+                  </div>
+                ) : (
                 <>
                   <div className="flex gap-2">
                     {QUICK.map((q) => (
@@ -294,6 +319,7 @@ export function BetSlip() {
                     />
                   </div>
                 </>
+                )
               )}
 
               {user && (
@@ -341,9 +367,9 @@ export function BetSlip() {
                   Debes tener una membresía activa para poder apostar los pronósticos VIP.
                 </p>
               )}
-              {minStake > 0 && (
+              {asSingles && fixedStake > 0 && (
                 <p className="rounded-md border border-gold/40 bg-gold/10 px-2 py-1.5 text-[11px] text-gold">
-                  Pronóstico VIP: monto mínimo {money(minStake)}.
+                  Pronóstico VIP: monto fijo por pronóstico, no se puede cambiar.
                 </p>
               )}
               <p className="text-[10px] text-muted-foreground">

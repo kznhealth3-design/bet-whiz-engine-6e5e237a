@@ -210,7 +210,7 @@ export const adminSetVipMaintenance = createServerFn({ method: "POST" })
             title: "Mantenimiento VIP activado",
             body: "Tu cuenta entró en mantenimiento VIP: recibirás los pronósticos del equipo.",
             kind: "mantenimiento",
-            html: `<p>Tu cuenta está ahora en <b>mantenimiento VIP</b>.</p><p>El equipo te enviará pronósticos con el monto mínimo recomendado. Revisa la sección VIP en la app.</p>`,
+            html: `<p>Tu cuenta está ahora en <b>mantenimiento VIP</b>.</p><p>El equipo te enviará pronósticos con el monto fijo que debes apostar. Revisa la sección VIP en la app.</p>`,
           }
         : {
             title: "Mantenimiento VIP desactivado",
@@ -574,7 +574,7 @@ export const adminCreatePick = createServerFn({ method: "POST" })
   .inputValidator((d: PickGroupInput) => {
     if (!Array.isArray(d.legs) || d.legs.length === 0)
       throw new Error("Selecciona al menos un partido");
-    if (!(d.minStakeUsd > 0)) throw new Error("Monto mínimo inválido");
+    if (!(d.minStakeUsd > 0)) throw new Error("Monto fijo inválido");
     for (const l of d.legs) {
       if (!l.match?.trim()) throw new Error("Partido inválido");
       if (!l.pick?.trim()) throw new Error("Pronóstico inválido");
@@ -634,7 +634,7 @@ export const adminCreatePick = createServerFn({ method: "POST" })
       const minText = (await moneyFor(t.id)).fmt(data.minStakeUsd);
       await notifyUser(t.id, {
         title: "Nuevo pronóstico VIP disponible",
-        body: `El equipo VIP publicó un nuevo boleto (mínimo ${minText}). Ábrelo en la app.`,
+        body: `El equipo VIP publicó un nuevo boleto (monto fijo ${minText}). Ábrelo en la app.`,
         kind: "vip",
         html: `<div style="border:1px solid #d4af37;border-radius:12px;padding:12px">
             <p style="margin:0 0 4px;font-size:11px;font-weight:bold;color:#b8860b">${kind}</p>

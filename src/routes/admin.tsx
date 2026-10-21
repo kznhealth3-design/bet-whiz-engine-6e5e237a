@@ -788,7 +788,7 @@ function Picks() {
                   <p className="text-sm font-bold">{comboOdds.toFixed(2)}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase text-muted-foreground">Mínimo</p>
+                  <p className="text-[10px] uppercase text-muted-foreground">Monto fijo</p>
                   <p className="text-sm font-bold text-gold">{Number(minStakeUsd) || 0} USD</p>
                 </div>
               </div>
@@ -827,7 +827,7 @@ function Picks() {
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
             <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              Monto mínimo (USD)
+              Monto fijo (USD)
             </span>
             <input
               type="number"
@@ -871,7 +871,7 @@ function Picks() {
                   {g.length > 1 ? `COMBINADA DE ${g.length}` : "BOLETO SIMPLE"}
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  Cuota total {odds.toFixed(2)} · mínimo {Number(head.min_stake_usd)} USD
+                  Cuota total {odds.toFixed(2)} · monto fijo {Number(head.min_stake_usd)} USD
                 </p>
               </div>
               <div className="flex shrink-0 flex-col gap-1">
