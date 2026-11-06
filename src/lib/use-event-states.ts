@@ -19,8 +19,8 @@ export function useEventStates(eventIds: (string | null | undefined)[]) {
     queryKey: ["event-states", ids],
     enabled: ids.length > 0,
     queryFn: () => getEventStates({ data: { eventIds: ids } }),
-    staleTime: 10_000,
-    refetchInterval: 25_000,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
   });
   return new Map<string, LiveState>((data ?? []).map((e) => [e.id, e as LiveState]));
 }
