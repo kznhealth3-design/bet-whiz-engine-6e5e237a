@@ -31,7 +31,7 @@ function BetsPage() {
     queryKey: ["bets", user?.id],
     enabled: !!user,
     queryFn: () => getMyBets(),
-    refetchInterval: 60_000,
+    refetchInterval: 120_000,
   });
 
   // Al entrar siempre ejecutamos la corrección histórica VIP, incluso cuando

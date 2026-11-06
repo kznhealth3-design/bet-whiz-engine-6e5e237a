@@ -12,7 +12,7 @@ export function VipPicks() {
     queryKey: ["vip-picks", user?.id],
     enabled: !!user,
     queryFn: () => getVipPicks(),
-    refetchInterval: 60_000,
+    refetchInterval: 120_000,
   });
 
   if (!user || picks.length === 0) return null;

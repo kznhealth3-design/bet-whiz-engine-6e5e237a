@@ -65,14 +65,14 @@ function ClubVipPage() {
     queryKey: ["vip-picks", user?.id],
     enabled: !!user,
     queryFn: () => getVipPicks(),
-    refetchInterval: 60_000,
+    refetchInterval: 120_000,
   });
 
   const { data: history = [] } = useQuery({
     queryKey: ["vip-history", user?.id],
     enabled: !!user,
     queryFn: () => getVipHistory(),
-    refetchInterval: 60_000,
+    refetchInterval: 120_000,
   });
 
   const activeGroups = groupPicks(

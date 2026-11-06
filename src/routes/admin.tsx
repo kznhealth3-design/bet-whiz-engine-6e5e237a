@@ -164,7 +164,7 @@ function Withdrawals() {
   } = useQuery({
     queryKey: ["admin-withdrawals"],
     queryFn: () => adminListWithdrawals(),
-    refetchInterval: 30_000,
+    refetchInterval: 60_000,
   });
   const [busy, setBusy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -313,7 +313,7 @@ function Deposits() {
   } = useQuery({
     queryKey: ["admin-deposits"],
     queryFn: () => adminListDeposits(),
-    refetchInterval: 30_000,
+    refetchInterval: 60_000,
   });
   const [busy, setBusy] = useState<string | null>(null);
   const [amounts, setAmounts] = useState<Record<string, number>>({});
@@ -1345,7 +1345,7 @@ function KycInbox() {
   } = useQuery({
     queryKey: ["admin-kyc"],
     queryFn: () => adminListKyc(),
-    refetchInterval: 30_000,
+    refetchInterval: 60_000,
   });
   const [busy, setBusy] = useState<string | null>(null);
 

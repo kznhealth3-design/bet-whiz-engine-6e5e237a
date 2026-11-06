@@ -38,7 +38,7 @@ export function Header() {
     queryKey: ["notifications", user?.id],
     enabled: !!user,
     queryFn: () => getNotifications(),
-    refetchInterval: 60_000,
+    refetchInterval: 120_000,
   });
   const unread = (notifications ?? []).filter((n) => !n.read).length;
 

@@ -260,13 +260,13 @@ function Index() {
   const { data: events = [], isLoading } = useQuery({
     queryKey: ["odds", keys],
     queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 60 } }),
-    staleTime: 45_000,
-    refetchInterval: 45_000,
+    staleTime: 90_000,
+    refetchInterval: 90_000,
   });
   const { data: scores = [] } = useQuery({
     queryKey: ["scores", keys],
     queryFn: () => getLiveScoresMulti({ data: { sportKeys: keys } }),
-    refetchInterval: 45_000,
+    refetchInterval: 90_000,
   });
 
   const scoreMap = new Map(scores.map((s) => [s.id, s]));

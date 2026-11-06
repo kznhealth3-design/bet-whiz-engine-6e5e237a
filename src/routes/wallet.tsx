@@ -117,7 +117,7 @@ function WalletPage() {
     queryKey: ["deposits", user?.id],
     enabled: !!user,
     queryFn: () => getMyDeposits(),
-    refetchInterval: 60_000,
+    refetchInterval: 120_000,
   });
 
   const { data: withdrawals = [], refetch: refetchWithdrawals } = useQuery({

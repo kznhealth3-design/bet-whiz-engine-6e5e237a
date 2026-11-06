@@ -16,8 +16,8 @@ export function BalanceBreakdown() {
       if (error) throw error;
       return data;
     },
-    refetchInterval: 30_000,
-    staleTime: 0,
+    refetchInterval: 60_000,
+    staleTime: 30_000,
   });
   return (
     <dl className="divide-y divide-border text-sm">
