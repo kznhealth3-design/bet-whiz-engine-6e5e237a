@@ -13,3 +13,4 @@
 - Keep external production deposit approval SQL aligned with the atomic balance-and-bonus RPC; recovery must consume only documented locked entitlement to prevent duplicate promotional credits.
 - Use a shared balance breakdown with an own-user open-withdrawal query for header and wallet so frozen totals are not truncated by paginated transaction history.
 - Bonus betting is explicit and bonus-only; verify current provider event state in the authenticated server function and enforce funding choice and start-time restrictions atomically in place_bet.
+- Include the result limit in odds query keys and select live/earliest fixtures before truncation, so compact home lists cannot hide today's matches on full-list pages.

@@ -12,6 +12,7 @@ import heroImage from "@/assets/hero-sports.jpg";
 import { SPORTS, type Sport } from "@/lib/sports";
 import { PROMOS } from "@/lib/demo-data";
 import { getLiveScoresMulti, getOddsMulti } from "@/lib/odds.functions";
+import { oddsQueryKey } from "@/lib/fixture-selection";
 import { EventCard } from "@/components/vip/event-card";
 import { Section } from "@/components/vip/section";
 import { ApiBanner } from "@/components/vip/api-banner";
@@ -258,7 +259,7 @@ function Index() {
   }, [user, profileReady, membershipActive]);
 
   const { data: events = [], isLoading } = useQuery({
-    queryKey: ["odds", keys],
+    queryKey: oddsQueryKey(keys, 60),
     queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 60 } }),
     staleTime: 90_000,
     refetchInterval: 90_000,

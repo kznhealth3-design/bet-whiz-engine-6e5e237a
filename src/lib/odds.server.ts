@@ -1,3 +1,5 @@
+import { selectFixtures } from "./fixture-selection";
+
 export type Outcome = { name: string; price: number; point?: number };
 export type MarketKey =
   | "h2h"
@@ -977,11 +979,10 @@ function order(list: ScoreEvent[]): NormalizedEvent[] {
 export async function fetchOdds(sportKey: string, limit = 400): Promise<NormalizedEvent[]> {
   const { sport, leagueId } = parseKey(sportKey);
   const fixtures = await sportFixtures(sport, leagueId ? [leagueId] : undefined);
-  return order(upcoming(fixtures).slice(0, limit));
+  return order(selectFixtures(fixtures, limit));
 }
 
 export async function fetchOddsMulti(sportKeys: string[], limit = 400): Promise<NormalizedEvent[]> {
-  const wanted = new Set(sportKeys);
   const bySport = new Map<string, string[]>();
   for (const k of sportKeys) {
     const { sport, leagueId } = parseKey(k);
@@ -996,9 +997,7 @@ export async function fetchOddsMulti(sportKeys: string[], limit = 400): Promise<
   const all = (
     await Promise.all([...bySport].map(([sport, leagues]) => sportFixtures(sport, leagues)))
   ).flat();
-  const featured = upcoming(all.filter((f) => wanted.has(f.sportKey)));
-  const rest = upcoming(all.filter((f) => !wanted.has(f.sportKey)));
-  return order([...featured, ...rest].slice(0, limit));
+  return order(selectFixtures(all, limit));
 }
 
 export async function fetchScoresRaw(sportKey: string): Promise<ScoreEvent[]> {

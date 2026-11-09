@@ -18,3 +18,4 @@
 - [x] Add top balance dropdown and visible wallet bonus/frozen balances
 - [x] Add opt-in bonus betting and enforce no live-game bonus bets
 - [ ] Apply bonus betting SQL to the external Vercel database — awaiting user execution
+- [x] Correct match-list cache collisions and prioritize today's/live fixtures before result limits
