@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SPORTS, type Sport } from "@/lib/sports";
 import { getOddsMulti } from "@/lib/odds.functions";
+import { oddsQueryKey } from "@/lib/fixture-selection";
 import { EventCard } from "@/components/vip/event-card";
 import { EventSearch } from "@/components/vip/event-search";
 import {
@@ -25,6 +26,8 @@ export const Route = createFileRoute("/sports")({
       },
       { property: "og:title", content: "Deportes | VIPBET" },
       { property: "og:description", content: "Miles de mercados en las ligas más importantes." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SportsPage,
@@ -47,7 +50,7 @@ function SportsPage() {
   const keys = sport.leagues.map((l) => l.key);
 
   const { data: events = [], isLoading } = useQuery({
-    queryKey: ["odds", keys],
+    queryKey: oddsQueryKey(keys, 500),
     queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 500 } }),
     staleTime: 90_000,
     refetchInterval: 90_000,

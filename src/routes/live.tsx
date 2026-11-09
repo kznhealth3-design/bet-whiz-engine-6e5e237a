@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getOddsMulti, getLiveScoresMulti } from "@/lib/odds.functions";
+import { oddsQueryKey } from "@/lib/fixture-selection";
 import { SPORTS } from "@/lib/sports";
 import { EventCard } from "@/components/vip/event-card";
 import { ApiBanner } from "@/components/vip/api-banner";
@@ -22,6 +23,8 @@ export const Route = createFileRoute("/live")({
         property: "og:description",
         content: "Marcadores en directo y cuotas en tiempo real de las mejores ligas.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: LivePage,
@@ -43,8 +46,8 @@ function LivePage() {
   const keys = sport.leagues.map((l) => l.key);
 
   const { data: events = [], isLoading } = useQuery({
-    queryKey: ["odds", keys],
-    queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 200 } }),
+    queryKey: oddsQueryKey(keys, 500),
+    queryFn: () => getOddsMulti({ data: { sportKeys: keys, limit: 500 } }),
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
