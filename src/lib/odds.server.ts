@@ -1,4 +1,5 @@
 import { selectFixtures } from "./fixture-selection";
+import { FeedCache } from "./feed-cache";
 
 export type Outcome = { name: string; price: number; point?: number };
 export type MarketKey =
@@ -50,8 +51,8 @@ export type NormalizedEvent = {
 const BASE = "https://site.api.espn.com/apis/site/v2/sports";
 
 const TTL = 10 * 60_000;
-const LIVE_TTL = 12_000;
-const cache = new Map<string, { at: number; data: unknown }>();
+const LIVE_TTL = 60_000;
+const cache = new FeedCache(dbRead, dbWrite);
 
 let apiState: { ok: boolean; message: string; remaining: number | null } = {
   ok: true,
@@ -157,97 +158,26 @@ async function dbWrite(k: string, data: unknown) {
   }
 }
 
-function hasData(d: unknown) {
-  return Array.isArray(d) ? d.length > 0 : Boolean(d);
-}
-
-/**
- * Claves ya consultadas en la base de datos (existan o no), para no repetir
- * una consulta por liga en cada arranque en frío.
- */
-const dbChecked = new Set<string>();
-
-/**
- * Trae en UNA sola consulta la caché guardada de muchas ligas a la vez.
- * Sin esto, un arranque en frío hacía ~230 consultas sueltas antes de poder
- * pintar nada, que es lo que hacía que los partidos tardaran en aparecer.
- */
+/** Hydrate many league snapshots in one query, including successful empty feeds. */
 async function warmCache(keys: string[]) {
-  const missing = keys.filter((k) => !cache.has(k) && !dbChecked.has(k));
+  const missing = keys.filter((key) => !cache.has(key));
   if (missing.length === 0) return;
-  for (const k of missing) dbChecked.add(k);
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     for (let i = 0; i < missing.length; i += 200) {
-      const chunk = missing.slice(i, i + 200);
-      const { data } = await supabaseAdmin
-        .from("feed_cache")
-        .select("key, payload, updated_at")
-        .in("key", chunk);
+      const { data } = await supabaseAdmin.from("feed_cache")
+        .select("key, payload, updated_at").in("key", missing.slice(i, i + 200));
       for (const row of data ?? []) {
         const value = (row.payload as { v: unknown } | null)?.v;
-        if (!hasData(value)) continue;
-        cache.set(row.key as string, {
-          at: new Date(row.updated_at as string).getTime(),
-          data: value,
-        });
+        if (value === undefined) continue;
+        cache.prime(row.key as string, { at: new Date(row.updated_at as string).getTime(), data: value });
       }
     }
-  } catch {
-    /* best effort: si falla, cada clave cae a su lectura individual */
-  }
+  } catch { /* individual reads remain available */ }
 }
 
-
-/** Peticiones en curso, para no disparar la misma llamada dos veces. */
-const inFlight = new Map<string, Promise<unknown>>();
-/** Máxima antigüedad aceptable al servir datos mientras se refrescan. */
-const MAX_STALE = 30 * 60_000;
-
-function refresh<T>(k: string, fn: () => Promise<T>): Promise<T> {
-  const running = inFlight.get(k) as Promise<T> | undefined;
-  if (running) return running;
-  const job = (async () => {
-    try {
-      const data = await fn();
-      if (hasData(data)) {
-        cache.set(k, { at: Date.now(), data });
-        void dbWrite(k, data);
-      }
-      return data;
-    } finally {
-      inFlight.delete(k);
-    }
-  })();
-  inFlight.set(k, job);
-  return job;
-}
-
-async function cached<T>(k: string, fn: () => Promise<T>, ttl = TTL): Promise<T> {
-  const hit = cache.get(k);
-  if (hit && Date.now() - hit.at < ttl) return hit.data as T;
-
-  let stale: { at: number; data: unknown } | null = hit ?? null;
-  if (!stale && !dbChecked.has(k)) {
-    dbChecked.add(k);
-    stale = await dbRead(k);
-    if (stale && hasData(stale.data)) {
-      cache.set(k, stale);
-      if (Date.now() - stale.at < ttl) return stale.data as T;
-    }
-  }
-
-  // Stale-while-revalidate: devolver de inmediato lo último conocido y
-  // refrescar en segundo plano, para que la portada nunca quede "cargando".
-  if (stale && hasData(stale.data) && Date.now() - stale.at < MAX_STALE) {
-    void refresh(k, fn).catch(() => undefined);
-    return stale.data as T;
-  }
-
-  const data = await refresh(k, fn);
-  if (hasData(data)) return data;
-  if (stale && hasData(stale.data)) return stale.data as T;
-  return data;
+async function cached<T>(key: string, load: () => Promise<T>, ttl = TTL, maxStale = 30 * 60_000): Promise<T> {
+  return cache.get(key, load, ttl, maxStale);
 }
 
 
@@ -825,6 +755,7 @@ async function getJson(url: string): Promise<Record<string, unknown> | null> {
     try {
       const res = await fetch(candidate, {
         headers: { accept: "application/json", "user-agent": "Mozilla/5.0" },
+        signal: AbortSignal.timeout(5000),
       });
       if (!res.ok) continue;
       const json = (await res.json()) as Record<string, unknown>;
@@ -846,7 +777,7 @@ async function leagueEvents(sport: string, league: string): Promise<ScoreEvent[]
       const json = await getJson(url);
       if (!json) {
         apiState = { ok: false, remaining: null, message: "No se pudo contactar al proveedor de datos." };
-        return [];
+        throw new Error("Sports provider unavailable");
       }
       apiState = { ok: true, remaining: null, message: "" };
       const leagueName =
@@ -867,7 +798,7 @@ async function leagueLive(sport: string, league: string): Promise<ScoreEvent[]> 
     `espnlivev2:${sport}:${league}`,
     async () => {
       const json = await getJson(`${BASE}/${sport}/${league}/scoreboard?dates=${ymd()}`);
-      if (!json) return [];
+      if (!json) throw new Error("Live provider unavailable");
       const leagueName =
         ((json["leagues"] as Array<{ name?: string }> | undefined)?.[0]?.name) ?? league;
       const events = (json["events"] as EspnEvent[] | undefined) ?? [];
@@ -885,7 +816,8 @@ async function pool<T>(items: string[], fn: (i: string) => Promise<T[]>, size = 
   let i = 0;
   const workers = Array.from({ length: Math.min(size, items.length) }, async () => {
     while (i < items.length) {
-      const item = items[i++]!;
+      const item = items[i++];
+      if (item === undefined) continue;
       try {
         out.push(...(await fn(item)));
       } catch {
@@ -898,7 +830,14 @@ async function pool<T>(items: string[], fn: (i: string) => Promise<T[]>, size = 
 }
 
 async function sportFixtures(sport: string, leagues?: string[]): Promise<ScoreEvent[]> {
-  const list = leagues ?? PROVIDER_LEAGUES[sport] ?? [];
+  const list = [...new Set(leagues ?? PROVIDER_LEAGUES[sport] ?? [])].sort();
+  // Shared, untruncated snapshot skips hundreds of league reads and market
+  // calculations on each visit; compact and full-list views reuse the same data.
+  return cached(`sport-snapshot-v1:${sport}:${ymd()}:${list.join(",")}`,
+    () => collectSportFixtures(sport, list), LIVE_TTL);
+}
+
+async function collectSportFixtures(sport: string, list: string[]): Promise<ScoreEvent[]> {
   // Una sola consulta trae la caché de todas las ligas de golpe.
   await warmCache(list.map((l) => `espnv2:${sport}:${l}:${ymd()}`));
   const base = await pool(list, (l) => leagueEvents(sport, l));
@@ -1009,7 +948,7 @@ export async function fetchScoresRaw(sportKey: string): Promise<ScoreEvent[]> {
  * Fetch specific events directly by id ("sport:league:id"). Works for games of
  * any date, so it is the source used to grade bets placed days ago.
  */
-export async function fetchEventResults(eventIds: string[], ttl = 30 * 60_000): Promise<ScoreEvent[]> {
+export async function fetchEventResults(eventIds: string[], ttl = 30 * 60_000, maxStale = 30 * 60_000): Promise<ScoreEvent[]> {
   const ids = [...new Set(eventIds.filter(Boolean))];
   const out: ScoreEvent[] = [];
   await pool(
@@ -1023,6 +962,7 @@ export async function fetchEventResults(eventIds: string[], ttl = 30 * 60_000): 
           // Summary is event-specific and includes period scores. The scoreboard
           // endpoint can ignore `event=` and return a different match.
           const json = await getJson(`${BASE}/${sport}/${league}/summary?event=${rawId}`);
+          if (!json) throw new Error("Event provider unavailable");
           const header = json?.["header"] as EspnEvent | undefined;
           const events = header ? [header] : [];
           const leagueName =
@@ -1031,6 +971,7 @@ export async function fetchEventResults(eventIds: string[], ttl = 30 * 60_000): 
           return match ? toEvent(match, sport, league, leagueName) : null;
         },
         ttl,
+        maxStale,
       );
       if (ev) out.push(ev);
       return [];
@@ -1139,7 +1080,7 @@ export type EventState = {
 export async function fetchEventStates(eventIds: string[]): Promise<EventState[]> {
   const ids = [...new Set(eventIds.filter(Boolean))];
   if (ids.length === 0) return [];
-  const events = await fetchEventResults(ids, 25_000);
+  const events = await fetchEventResults(ids, 25_000, 0);
   return events.map((e) => ({
     id: e.id,
     live: e.live,

@@ -19,3 +19,6 @@
 - [x] Add opt-in bonus betting and enforce no live-game bonus bets
 - [ ] Apply bonus betting SQL to the external Vercel database — awaiting user execution
 - [x] Correct match-list cache collisions and prioritize today's/live fixtures before result limits
+- [x] Reduce repeated odds fetching with persisted sport snapshots and reusable empty-feed caching
+- [x] Remove duplicate scheduled settlement work and verify cache savings (17 tests; fixtures visible on repeat visits)
+- [ ] Deploy compute reductions to Vercel — awaiting user deployment

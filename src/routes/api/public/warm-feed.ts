@@ -18,7 +18,7 @@ function authorized(request: Request) {
 
 /**
  * Pre-carga los partidos del día en la caché (memoria + base de datos) y
- * liquida boletos terminados. Ideal para un cron cada 30-60 min.
+ * La liquidación pertenece a live-pulse, no a este trabajo de precarga.
  */
 async function warm({ request }: { request: Request }) {
   if (!authorized(request)) return new Response("Unauthorized", { status: 401 });
@@ -35,9 +35,7 @@ async function warm({ request }: { request: Request }) {
       counts[s] = -1;
     }
   }
-  const { settleAllOpenBets } = await import("@/lib/settle.server");
-  const settlement = await settleAllOpenBets();
-  return Response.json({ ok: true, counts, settlement, at: new Date().toISOString() });
+  return Response.json({ ok: true, counts, at: new Date().toISOString() });
 }
 
 export const Route = createFileRoute("/api/public/warm-feed")({
