@@ -14,3 +14,5 @@
 - Use a shared balance breakdown with an own-user open-withdrawal query for header and wallet so frozen totals are not truncated by paginated transaction history.
 - Bonus betting is explicit and bonus-only; verify current provider event state in the authenticated server function and enforce funding choice and start-time restrictions atomically in place_bet.
 - Include the result limit in odds query keys and select live/earliest fixtures before truncation, so compact home lists cannot hide today's matches on full-list pages.
+- Reuse persisted, untruncated sport snapshots and cache successful empty feeds with awaited writes; this avoids repeated league processing across serverless instances while strict betting state checks bypass stale fallback.
+- Scheduled settlement belongs to live-pulse, not feed warming; avoid a duplicate event-state pass because settlement already loads those results.

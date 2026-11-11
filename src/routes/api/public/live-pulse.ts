@@ -25,33 +25,8 @@ function authorized(request: Request) {
 async function pulse({ request }: { request: Request }) {
   if (!authorized(request)) return new Response("Unauthorized", { status: 401 });
 
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { fetchEventStates } = await import("@/lib/odds.server");
-
-  const { data: rows } = await supabaseAdmin
-    .from("bet_selections")
-    .select("event_id, bets!inner(status)")
-    .eq("result", "abierta")
-    .eq("bets.status", "abierta")
-    .limit(500);
-
-  const ids = [
-    ...new Set(
-      ((rows ?? []) as Array<{ event_id: string | null }>)
-        .map((r) => r.event_id)
-        .filter((v): v is string => !!v),
-    ),
-  ];
-
-  let states = 0;
-  if (ids.length > 0) {
-    try {
-      states = (await fetchEventStates(ids)).length;
-    } catch {
-      states = -1;
-    }
-  }
-
+  // Settlement already fetches results for every open selection. Do not run a
+  // separate state pass first: it duplicates queries and event processing.
   const { settleAllOpenBets, backfillSettledVipBets } = await import("@/lib/settle.server");
   const settlement = await settleAllOpenBets();
   let backfill: unknown = null;
@@ -80,8 +55,6 @@ async function pulse({ request }: { request: Request }) {
   return Response.json({
     ok: true,
     accounts,
-    events: ids.length,
-    states,
     settlement,
     backfill,
     memberships,
