@@ -34,6 +34,9 @@ import { money } from "@/lib/sports";
 import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
 import { banksOf, MIN_WITHDRAW_USD } from "@/lib/banks";
 import { BankLogo, UsdtLogo } from "@/components/bank-logo";
+import { Button } from "@/components/ui/button";
+import chivoLogo from "@/assets/chivo-logo.png.asset.json";
+import { depositMethodsForCountry, selectedDepositMethod } from "@/lib/deposit-methods";
 import { openSmartsuppChat, SUPPORT_MESSAGES } from "@/lib/support";
 import {
   Select,
@@ -78,8 +81,6 @@ export const Route = createFileRoute("/wallet")({
   component: WalletPage,
 });
 
-const METHODS = ["Transferencia", "Cripto (USDT)"];
-
 type DepositRow = Awaited<ReturnType<typeof getMyDeposits>>[number];
 type WithdrawalRow = Awaited<ReturnType<typeof getMyWithdrawals>>[number];
 
@@ -90,7 +91,9 @@ function WalletPage() {
   useEffect(() => { if (modeParam) setMode(modeParam); }, [modeParam]);
   const [amountStr, setAmountStr] = useState("");
   const amount = parseAmount(amountStr);
-  const [method, setMethod] = useState(METHODS[0]!);
+  const methods = depositMethodsForCountry(country);
+  const [chosenMethod, setMethod] = useState("Transferencia");
+  const method = selectedDepositMethod(country, chosenMethod);
   const [busy, setBusy] = useState(false);
   const [depositDetail, setDepositDetail] = useState<DepositRow | null>(null);
   const [receipt, setReceipt] = useState<{ kind: "retiro"; row: WithdrawalRow } | null>(null);
@@ -324,23 +327,27 @@ function WalletPage() {
 
       <div className="surface-card mt-3 space-y-3 rounded-xl p-3">
         {mode === "deposit" ? (
-          <div className="grid grid-cols-2 gap-2">
-            {METHODS.map((m) => (
-              <button
+          <div className={cn("grid gap-2", methods.length === 1 ? "grid-cols-1" : "grid-cols-2")}>
+            {methods.map((m) => (
+              <Button
                 key={m}
+                variant="outline"
+                aria-pressed={method === m}
                 onClick={() => setMethod(m)}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg border border-border bg-elevated px-3 py-2.5 text-xs",
+                  "h-12 justify-start gap-2 rounded-lg border border-border bg-elevated px-3 py-2.5 text-xs",
                   method === m && "border-gold text-gold",
                 )}
               >
-                {m === "Cripto (USDT)" ? (
+                {m === "Chivo" ? (
+                  <img src={chivoLogo.url} alt="Chivo" className="h-9 w-16 shrink-0 object-contain" />
+                ) : m === "Cripto (USDT)" ? (
                   <UsdtLogo className="size-4" />
                 ) : (
                   <Landmark className="size-4" />
                 )}
                 {m}
-              </button>
+              </Button>
             ))}
           </div>
         ) : (
