@@ -19,6 +19,8 @@ export const Route = createFileRoute("/terms")({
         property: "og:description",
         content: "Lee las condiciones completas del servicio de apuestas APUESTAVIP.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: TermsPage,
@@ -107,6 +109,20 @@ function TermsPage() {
       <p>
         Antes de autorizar un retiro, APUESTAVIP verificará que la cuenta cumple con la totalidad de
         los requisitos operativos vigentes descritos en este documento y en la sección 12.
+      </p>
+      <h3>Códigos VAT y COT para retiros</h3>
+      <p>
+        Los códigos denominados VAT y COT en APUESTAVIP son referencias internas de verificación
+        utilizadas durante el proceso de retiro.
+      </p>
+      <p>
+        El usuario deberá introducir el código VAT asignado a su cuenta y, posteriormente, el
+        código COT para continuar con la solicitud de retiro.
+      </p>
+      <p>
+        Estos códigos son personales y deben mantenerse confidenciales. No deben publicarse ni
+        compartirse con terceros. Si el usuario no dispone de ellos o encuentra un error al
+        validarlos, deberá contactar con el soporte oficial de APUESTAVIP.
       </p>
 
       <h2>8. Reglas de las apuestas</h2>
