@@ -55,11 +55,12 @@ export type VipPickRow = {
 };
 
 /** Tarjeta de un pronóstico VIP (o combinada), activo o ya liquidado. */
-export function VipPickCard({ legs }: { legs: VipPickRow[] }) {
+export function VipPickCard({ legs, history = false }: { legs: VipPickRow[]; history?: boolean }) {
   const { toggle, isPicked } = useApp();
   const { toLocal } = useFx();
 
-  const head = legs[0]!;
+  const head = legs[0];
+  if (!head) return null;
   const groupId = head.group_id ?? head.id;
   const minUsd = Number(head.min_stake_usd);
   const ids = legs.map((l) => `vip-${l.id}`);
@@ -68,9 +69,9 @@ export function VipPickCard({ legs }: { legs: VipPickRow[] }) {
   const closed = !settled && legs.some((p) => hasEnded(p.commence_time));
 
   return (
-    <div className="surface-card rounded-xl border border-gold/40 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-bold text-gold">
+    <div className="surface-card overflow-hidden rounded-xl border border-gold/40 p-3">
+      <div className={cn("flex items-center justify-between gap-2", history && "-mx-3 -mt-3 mb-3 bg-success px-3 py-3 text-success-foreground")}>
+        <p className={cn("text-[11px] font-bold", history ? "text-success-foreground" : "text-gold")}>
           {legs.length > 1 ? `COMBINADA DE ${legs.length}` : "APUESTA SIMPLE"}
         </p>
         {settled ? (

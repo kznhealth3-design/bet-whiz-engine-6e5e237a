@@ -22,3 +22,4 @@
 - [x] Reduce repeated odds fetching with persisted sport snapshots and reusable empty-feed caching
 - [x] Remove duplicate scheduled settlement work and verify cache savings (17 tests; fixtures visible on repeat visits)
 - [ ] Deploy compute reductions to Vercel — awaiting user deployment
+- [x] Limit Club VIP history to 30 days and show green headers above historical tickets

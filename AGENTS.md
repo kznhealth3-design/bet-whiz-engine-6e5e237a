@@ -17,3 +17,4 @@
 - Reuse persisted, untruncated sport snapshots and cache successful empty feeds with awaited writes; this avoids repeated league processing across serverless instances while strict betting state checks bypass stale fallback.
 - Scheduled settlement belongs to live-pulse, not feed warming; avoid a duplicate event-state pass because settlement already loads those results.
 - Resolve deposit choices and the submitted selection through the shared country-specific deposit-method helper so a previously selected method cannot survive a country change.
+- Filter grouped Club VIP history through the shared date-window helper before rendering so full tickets stay together at the cutoff; history headers are opt-in to keep active picks unchanged.

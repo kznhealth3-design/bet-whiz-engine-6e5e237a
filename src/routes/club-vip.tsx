@@ -12,6 +12,7 @@ import { MembershipCard } from "@/components/vip/membership-card";
 import { InsufficientFundsDialog } from "@/components/vip/insufficient-funds-dialog";
 import { planPriceLocal } from "@/lib/vip";
 import { useFx } from "@/lib/fx";
+import { recentVipHistory } from "@/lib/vip-history";
 
 export const Route = createFileRoute("/club-vip")({
   ssr: false,
@@ -21,10 +22,12 @@ export const Route = createFileRoute("/club-vip")({
       {
         name: "description",
         content:
-          "Pronósticos VIP activos y el historial completo de resultados del Club VIP de APUESTAVIP.",
+          "Pronósticos VIP activos y resultados de los últimos 30 días del Club VIP de APUESTAVIP.",
       },
       { property: "og:title", content: "Club VIP | APUESTAVIP" },
       { property: "og:description", content: "Pronósticos VIP activos e historial de resultados." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ClubVipPage,
@@ -78,12 +81,12 @@ function ClubVipPage() {
   const activeGroups = groupPicks(
     (active as unknown as VipPickRow[]).filter((p) => p.result !== "ganada" && !p.settled_at),
   );
-  const historyGroups = groupPicks(history as unknown as VipPickRow[]);
+  const historyGroups = recentVipHistory(groupPicks(history as unknown as VipPickRow[]));
 
   // El historial se agrupa por día de publicación: todos los pronósticos
   // enviados el mismo día quedan bajo la misma fecha.
   const dayKey = (legs: VipPickRow[]) => {
-    const raw = legs[0]!.created_at ?? legs[0]!.commence_time ?? null;
+    const raw = legs[0]?.created_at ?? legs[0]?.commence_time ?? null;
     const d = raw ? new Date(raw) : null;
     return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : "sin-fecha";
   };
@@ -235,7 +238,7 @@ function ClubVipPage() {
             </p>
           ) : (
             activeGroups.map((legs) => (
-              <VipPickCard key={legs[0]!.group_id ?? legs[0]!.id} legs={legs} />
+              <VipPickCard key={legs[0]?.group_id ?? legs[0]?.id} legs={legs} />
             ))
           )}
         </div>
@@ -247,7 +250,7 @@ function ClubVipPage() {
           <h2 className="font-display text-sm font-bold">HISTORIAL VIP</h2>
         </div>
         <p className="px-3 pt-1 text-[11px] text-muted-foreground">
-          Todos los pronósticos liquidados, con resultado y cuota real.
+          Últimos 30 días, con resultado y cuota real.
         </p>
         <div className="mt-2 space-y-5 px-3">
           {historyDays.length === 0 ? (
@@ -264,8 +267,8 @@ function ClubVipPage() {
                   </span>
                   <span className="h-px flex-1 bg-border" />
                 </div>
-                {historyByDay[day]!.map((legs) => (
-                  <VipPickCard key={legs[0]!.group_id ?? legs[0]!.id} legs={legs} />
+                {historyByDay[day]?.map((legs) => (
+                  <VipPickCard key={legs[0]?.group_id ?? legs[0]?.id} legs={legs} history />
                 ))}
               </div>
             ))
