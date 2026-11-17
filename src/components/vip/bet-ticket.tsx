@@ -7,6 +7,7 @@ import { compactScore } from "@/lib/score";
 import { isVipMarket } from "@/lib/markets";
 import { useEventStates } from "@/lib/use-event-states";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 type Selection = {
   id: string;
@@ -130,23 +131,26 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <button
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={cn("flex w-full items-center justify-between px-4 py-3", st.bar)}
+        className={cn("flex h-8 w-full items-center justify-between rounded-none px-3 py-1.5 hover:opacity-90", st.bar)}
       >
-        <span className="flex items-center gap-2 font-display text-base font-bold">
+        <span className="flex items-center gap-1.5 font-display text-xs font-bold">
           {open ? <Minus className="size-4" /> : <Plus className="size-4" />}
           {isMulti ? "Múltiple" : "Simple"}
         </span>
         {anyLive && bet.status === "abierta" ? (
-          <span className="flex items-center gap-1.5 rounded-full bg-live px-2 py-0.5 text-xs font-bold tracking-wide text-white">
+          <span className="flex items-center gap-1 rounded-full bg-live px-1.5 py-0.5 text-[10px] font-bold text-white">
             <span className="live-dot size-1.5 rounded-full bg-white" />
             EN VIVO
           </span>
         ) : (
-          <span className="flex items-center gap-1.5 text-xs font-bold tracking-wide">{st.label}</span>
+          <span className="flex items-center gap-1 text-[10px] font-bold">{st.label}</span>
         )}
-      </button>
+      </Button>
 
       {open && (
         <div className="animate-fade-in">

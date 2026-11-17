@@ -70,7 +70,7 @@ export function VipPickCard({ legs, history = false }: { legs: VipPickRow[]; his
 
   return (
     <div className="surface-card overflow-hidden rounded-xl border border-gold/40 p-3">
-      <div className={cn("flex items-center justify-between gap-2", history && "-mx-3 -mt-3 mb-3 bg-success px-3 py-3 text-success-foreground")}>
+      <div className={cn("flex items-center justify-between gap-2", history && "-mx-3 -mt-3 mb-2 bg-success px-3 py-1.5 text-success-foreground")}>
         <p className={cn("text-[11px] font-bold", history ? "text-success-foreground" : "text-gold")}>
           {legs.length > 1 ? `COMBINADA DE ${legs.length}` : "APUESTA SIMPLE"}
         </p>
