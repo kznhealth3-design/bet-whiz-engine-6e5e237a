@@ -87,7 +87,7 @@ function TransactionDetail() {
       ) : (
         <>
           <div className={cn("mt-3 overflow-hidden rounded-xl border bg-card text-center", rejected ? "border-live" : pending ? "border-pending" : "border-success")}>
-            <div className={cn("flex items-center justify-center px-4 py-3", rejected ? "bg-live text-destructive-foreground" : pending ? "bg-pending text-background" : "bg-success text-success-foreground")}>
+            <div className={cn("flex items-center justify-center px-4 py-3", rejected ? "bg-live/15 text-live" : pending ? "bg-pending/15 text-pending" : "bg-success/15 text-success")}>
               <span className="font-display text-sm font-bold tracking-wide">
                 {rejected ? "RECHAZADO" : processing ? "PROCESANDO" : pending ? "PENDIENTE" : "COMPLETADO"}
               </span>

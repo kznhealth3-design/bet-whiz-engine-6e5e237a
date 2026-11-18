@@ -479,8 +479,8 @@ function WalletPage() {
                   <span
                     className={cn(
                       "rounded-full px-2 py-0.5 text-[10px] font-bold",
-                      status === "pendiente" && "bg-pending text-background",
-                      status === "aprobada" && "bg-success text-success-foreground",
+                      status === "pendiente" && "bg-pending/15 text-pending",
+                      status === "aprobada" && "bg-success/15 text-success",
                       status === "cancelada" && "bg-live/20 text-live",
                     )}
                   >
@@ -520,10 +520,10 @@ function WalletPage() {
                 <span
                   className={cn(
                     "rounded-full px-2 py-0.5 text-[10px] font-bold",
-                    (w.status === "pendiente" || w.status === "procesando") && "bg-pending text-background",
-                    w.status === "pagada" && "bg-success text-success-foreground",
+                    (w.status === "pendiente" || w.status === "procesando") && "bg-pending/15 text-pending",
+                    w.status === "pagada" && "bg-success/15 text-success",
                       (w.status === "cancelada" || w.status === "rechazada") &&
-                        "bg-live text-destructive-foreground",
+                        "bg-live/15 text-live",
                   )}
                 >
                     {w.status === "pagada"
@@ -619,7 +619,7 @@ function WalletPage() {
                     className={cn(
                       "mb-2 flex size-14 items-center justify-center rounded-full",
                       done
-                        ? "bg-success text-success-foreground"
+                        ? "bg-success/15 text-success"
                         : cancelled
                           ? "bg-live/20 text-live"
                           : "gold-gradient text-primary-foreground",
@@ -813,9 +813,9 @@ function WalletPage() {
             return (
               <div className={cn(
                 "flex items-center justify-center px-4 py-3 text-center",
-                completed && "bg-success text-success-foreground",
-                failed && "bg-live text-destructive-foreground",
-                !completed && !failed && "bg-pending text-background",
+                completed && "bg-success/15 text-success",
+                failed && "bg-live/15 text-live",
+                !completed && !failed && "bg-pending/15 text-pending",
               )}>
                 <span className="font-display text-sm font-bold tracking-wide">
                   {completed ? "COMPLETADO" : failed ? "RECHAZADO" : "PENDIENTE"}
@@ -865,13 +865,13 @@ function WalletPage() {
                   <span
                     className={cn(
                       "rounded-full px-2.5 py-1 text-[10px] font-bold",
-                      receipt.row.status === "pagada" && "bg-success text-success-foreground",
+                      receipt.row.status === "pagada" && "bg-success/15 text-success",
                       (receipt.row.status === "cancelada" || receipt.row.status === "rechazada") &&
-                        "bg-live text-destructive-foreground",
+                        "bg-live/15 text-live",
                       receipt.row.status !== "pagada" &&
                         receipt.row.status !== "cancelada" &&
                         receipt.row.status !== "rechazada" &&
-                        "bg-pending text-background",
+                        "bg-pending/15 text-pending",
                     )}
                   >
                     {receipt.row.status === "pagada"
