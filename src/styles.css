@@ -75,13 +75,13 @@
   --popover-foreground: oklch(0.2 0.01 80);
   --primary: oklch(0.72 0.15 80);
   --primary-foreground: oklch(0.16 0.02 80);
-  --gold: oklch(0.58 0.13 72);
+  --gold: oklch(0.52 0.12 70);
   --gold-deep: oklch(0.5 0.12 70);
   --telegram: #0088cc;
   --secondary: oklch(0.945 0.01 85);
   --secondary-foreground: oklch(0.2 0.01 80);
   --muted: oklch(0.945 0.01 85);
-  --muted-foreground: oklch(0.45 0.015 75);
+  --muted-foreground: oklch(0.38 0.015 75);
   --accent: oklch(0.94 0.04 85);
   --accent-foreground: oklch(0.42 0.1 75);
   --destructive: oklch(0.58 0.22 25);
@@ -291,4 +291,25 @@
     transform: scale(1.03);
     box-shadow: 0 0 0 10px rgba(0, 136, 204, 0);
   }
+}
+
+/* White theme: bolder icons for readability */
+html:not(.dark) svg.lucide {
+  stroke-width: 2.5;
+}
+
+/* Metallic VIP gold card — same in both themes */
+.vip-gold-card {
+  --foreground: oklch(0.2 0.03 70);
+  --muted-foreground: oklch(0.32 0.05 70);
+  --gold: oklch(0.3 0.07 65);
+  --border: oklch(0.45 0.09 70 / 0.45);
+  --elevated: oklch(1 0 0 / 0.25);
+  position: relative;
+  color: var(--foreground);
+  border-color: oklch(0.55 0.12 72) !important;
+  background-image:
+    linear-gradient(115deg, transparent 30%, oklch(1 0.02 90 / 0.45) 45%, transparent 60%),
+    linear-gradient(135deg, oklch(0.7 0.13 72) 0%, oklch(0.9 0.12 92) 28%, oklch(0.76 0.14 78) 52%, oklch(0.93 0.1 95) 74%, oklch(0.66 0.13 68) 100%);
+  box-shadow: 0 12px 30px -12px oklch(0.6 0.14 75 / 0.6), inset 0 1px 0 oklch(1 0 0 / 0.6);
 }

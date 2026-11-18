@@ -56,7 +56,7 @@ export function MembershipCard() {
   return (
     <div
       className={cn(
-        "mt-3 flex overflow-hidden rounded-xl border",
+        "vip-gold-card mt-3 flex overflow-hidden rounded-xl border",
         membershipExpired
           ? "border-destructive"
           : membershipActive
@@ -101,9 +101,9 @@ export function MembershipCard() {
           </div>
         )}
       </div>
-      <div className="gold-gradient flex w-[22%] shrink-0 flex-col items-center justify-center gap-0.5 text-primary-foreground">
+      <div className="dark flex w-[22%] shrink-0 flex-col items-center justify-center gap-0.5 bg-background text-gold">
         <Crown className="size-7" />
-        <span className="font-display text-base font-bold">VIP</span>
+        <span className="gold-text font-display text-base font-bold">VIP</span>
         <span className="text-[9px] font-semibold tracking-widest">{plan.label.toUpperCase()}</span>
       </div>
     </div>

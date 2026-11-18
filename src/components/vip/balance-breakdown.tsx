@@ -28,7 +28,7 @@ export function BalanceBreakdown() {
       ].map(({ label, value }) => (
         <div key={label} className="flex items-center justify-between gap-3 py-3">
           <dt className="text-muted-foreground">{label}</dt>
-          <dd className="shrink-0 font-bold tabular-nums text-gold">{value}</dd>
+          <dd className="shrink-0 font-bold tabular-nums text-foreground">{value}</dd>
         </div>
       ))}
     </dl>
