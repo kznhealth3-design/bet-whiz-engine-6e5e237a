@@ -35,7 +35,6 @@ import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
 import { banksOf, MIN_WITHDRAW_USD } from "@/lib/banks";
 import { BankLogo, UsdtLogo } from "@/components/bank-logo";
 import { Button } from "@/components/ui/button";
-import chivoLogo from "@/assets/chivo-logo.png.asset.json";
 import { depositMethodsForCountry, selectedDepositMethod } from "@/lib/deposit-methods";
 import { openSmartsuppChat, SUPPORT_MESSAGES } from "@/lib/support";
 import {
@@ -340,8 +339,8 @@ function WalletPage() {
                 )}
               >
                 {m === "Chivo" ? (
-                  <span className="flex h-8 w-14 shrink-0 items-center justify-center rounded-md px-1.5" style={{ backgroundColor: "#1a1a1a" }}>
-                    <img src={chivoLogo.url} alt="Chivo" className="h-full w-full object-contain" />
+                  <span className="flex h-8 w-14 shrink-0 items-center justify-center rounded-md px-1.5" style={{ backgroundColor: "#14206b" }}>
+                    <img src="/chivo-logo.png" alt="Chivo" className="h-full w-full object-contain" />
                   </span>
                 ) : m === "Cripto (USDT)" ? (
                   <UsdtLogo className="size-4" />
