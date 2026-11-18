@@ -125,19 +125,30 @@ function ClubVipPage() {
           <MembershipCard />
           {!membershipActive && <MembershipActivationBanner onActivate={() => void activate()} busy={activating} />}
           {vipMaintenance && (
-            <Link
-              to="/vip-maintenance"
-              className="mt-3 flex items-center gap-3 rounded-xl border border-live/60 bg-live/10 p-3"
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-live/20 text-live">
-                <AlertTriangle className="size-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-display text-xs font-bold text-live">VIP EN MANTENIMIENTO</p>
-                <p className="text-[11px] text-muted-foreground">Toca para ver el estado de tu acceso VIP.</p>
+            <div className="mt-3 w-full overflow-hidden rounded-xl border border-live/60 bg-live/10 shadow-lg shadow-live/10">
+              <div className="flex items-start gap-3 p-3">
+                <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-live/20">
+                  <AlertTriangle className="size-5 text-live" />
+                  <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-live ring-2 ring-background live-dot" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-display text-sm font-bold text-live">VIP EN MANTENIMIENTO</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                    Tu acceso VIP está en revisión. Toca para ver el estado de tu cuenta y los pasos a seguir.
+                  </p>
+                </div>
               </div>
-              <ChevronRight className="size-4 shrink-0 text-live" />
-            </Link>
+              <div className="flex items-center justify-between gap-3 border-t border-live/20 bg-live/5 px-3 py-2.5">
+                <p className="text-xs text-muted-foreground">Estado de tu acceso VIP</p>
+                <Link
+                  to="/vip-maintenance"
+                  className="gold-gradient inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 font-display text-xs font-bold tracking-wide text-primary-foreground"
+                >
+                  VER ESTADO
+                  <ChevronRight className="size-3.5" />
+                </Link>
+              </div>
+            </div>
           )}
         </div>
       )}
