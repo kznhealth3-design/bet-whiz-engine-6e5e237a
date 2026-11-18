@@ -622,7 +622,7 @@ function WalletPage() {
                         ? "bg-success/15 text-success"
                         : cancelled
                           ? "bg-live/20 text-live"
-                          : "gold-gradient text-primary-foreground",
+                          : "bg-pending/15 text-pending",
                     )}
                   >
                     {done ? <BadgeCheck className="size-7" /> : <Headphones className="size-7" />}

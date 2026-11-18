@@ -102,9 +102,9 @@ export function ProcessingFeeDialog({
 }) {
   return (
     <Dialog open={open && !!withdrawalId} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-h-[88vh] max-w-[92vw] overflow-y-auto rounded-2xl border-gold/60">
+      <DialogContent className="max-h-[88vh] max-w-[92vw] overflow-y-auto rounded-2xl border-pending/60">
         <DialogHeader className="items-center text-center">
-          <span className="gold-gradient mb-2 flex size-14 items-center justify-center rounded-full text-primary-foreground">
+          <span className="mb-2 flex size-14 items-center justify-center rounded-full bg-pending/15 text-pending">
             <Hourglass className="size-7" />
           </span>
           <DialogTitle className="font-display tracking-wide">
