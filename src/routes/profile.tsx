@@ -183,6 +183,7 @@ function ProfilePage() {
             <ShieldCheck className="size-4 text-gold" /> Panel de administración
           </button>
         )}
+        <ThemeToggleRow />
         <button
           onClick={() => setConfirmLogout(true)}
           className="flex w-full items-center gap-3 px-3 py-3 text-left text-sm text-live"
@@ -537,5 +538,25 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="text-[10px] text-muted-foreground">{label}</p>
       <p className="mt-1 truncate text-sm font-bold text-gold">{value}</p>
     </div>
+  );
+}
+
+function ThemeToggleRow() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+  }, []);
+  const toggle = (on: boolean) => {
+    setDark(on);
+    document.documentElement.classList.toggle("dark", on);
+    try {
+      localStorage.setItem("theme", on ? "dark" : "light");
+    } catch {}
+  };
+  return (
+    <label className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left text-sm">
+      <span>Tema oscuro</span>
+      <Switch checked={dark} onCheckedChange={toggle} aria-label="Tema oscuro" />
+    </label>
   );
 }

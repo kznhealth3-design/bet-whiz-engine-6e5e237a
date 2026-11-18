@@ -66,6 +66,58 @@
 
 :root {
   --radius: 0.75rem;
+  --background: oklch(0.985 0.003 90);
+  --foreground: oklch(0.2 0.01 80);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.01 80);
+  --elevated: oklch(0.96 0.005 90);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.01 80);
+  --primary: oklch(0.72 0.15 80);
+  --primary-foreground: oklch(0.16 0.02 80);
+  --gold: oklch(0.62 0.14 75);
+  --gold-deep: oklch(0.5 0.12 70);
+  --telegram: #0088cc;
+  --secondary: oklch(0.95 0.006 90);
+  --secondary-foreground: oklch(0.2 0.01 80);
+  --muted: oklch(0.95 0.006 90);
+  --muted-foreground: oklch(0.47 0.01 80);
+  --accent: oklch(0.94 0.04 85);
+  --accent-foreground: oklch(0.42 0.1 75);
+  --destructive: oklch(0.58 0.22 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --success: oklch(0.55 0.16 150);
+  --success-foreground: oklch(0.98 0 0);
+  --live: oklch(0.58 0.23 25);
+  --sky: oklch(0.6 0.12 230);
+  --sky-foreground: oklch(0.98 0.01 230);
+  --cashout: oklch(0.55 0.14 240);
+  --pending: oklch(0.62 0.14 70);
+  --border: oklch(0.9 0.006 90);
+  --input: oklch(0.9 0.006 90);
+  --ring: oklch(0.72 0.15 80);
+  --chart-1: oklch(0.72 0.15 80);
+  --chart-2: oklch(0.55 0.16 150);
+  --chart-3: oklch(0.58 0.23 25);
+  --chart-4: oklch(0.5 0.12 70);
+  --chart-5: oklch(0.6 0.008 90);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.2 0.01 80);
+  --sidebar-primary: oklch(0.72 0.15 80);
+  --sidebar-primary-foreground: oklch(0.16 0.02 80);
+  --sidebar-accent: oklch(0.95 0.006 90);
+  --sidebar-accent-foreground: oklch(0.2 0.01 80);
+  --sidebar-border: oklch(0.9 0.006 90);
+  --sidebar-ring: oklch(0.72 0.15 80);
+  --gradient-gold: linear-gradient(135deg, oklch(0.72 0.14 78) 0%, oklch(0.86 0.15 92) 45%, oklch(0.66 0.13 70) 100%);
+  --gradient-surface: linear-gradient(160deg, oklch(1 0 0) 0%, oklch(0.96 0.005 90) 100%);
+  --shadow-gold: 0 10px 30px -12px oklch(0.72 0.15 80 / 0.4);
+  --shadow-card: 0 8px 24px -14px oklch(0.3 0.02 80 / 0.25);
+}
+
+.dark {
+  color-scheme: dark;
+  --radius: 0.75rem;
   --background: oklch(0.215 0.006 90);
   --foreground: oklch(0.98 0.004 90);
   --card: oklch(0.265 0.008 90);
@@ -124,10 +176,8 @@
   --shadow-gold: 0 10px 30px -12px oklch(0.82 0.16 85 / 0.45);
   --shadow-card: 0 8px 24px -14px oklch(0 0 0 / 0.6);
 }
-
-.dark {
-  color-scheme: dark;
 }
+
 
 @layer base {
   * {
