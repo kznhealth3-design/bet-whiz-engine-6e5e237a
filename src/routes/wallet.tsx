@@ -340,7 +340,9 @@ function WalletPage() {
                 )}
               >
                 {m === "Chivo" ? (
-                  <img src={chivoLogo.url} alt="Chivo" className="h-9 w-16 shrink-0 object-contain" />
+                  <span className="flex h-8 w-14 shrink-0 items-center justify-center rounded-md px-1.5" style={{ backgroundColor: "#1a1a1a" }}>
+                    <img src={chivoLogo.url} alt="Chivo" className="h-full w-full object-contain" />
+                  </span>
                 ) : m === "Cripto (USDT)" ? (
                   <UsdtLogo className="size-4" />
                 ) : (
