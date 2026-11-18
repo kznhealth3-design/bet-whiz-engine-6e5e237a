@@ -176,7 +176,6 @@
   --shadow-gold: 0 10px 30px -12px oklch(0.82 0.16 85 / 0.45);
   --shadow-card: 0 8px 24px -14px oklch(0 0 0 / 0.6);
 }
-}
 
 
 @layer base {
