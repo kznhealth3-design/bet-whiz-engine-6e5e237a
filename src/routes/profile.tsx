@@ -10,6 +10,8 @@ import {
   Crown,
   HelpCircle,
   LogOut,
+  Moon,
+  Sun,
   Settings,
   Shield,
   ShieldCheck,
@@ -138,6 +140,9 @@ function ProfilePage() {
 
   return (
     <div className="px-3 pb-4 pt-3">
+      <div className="surface-card mb-3 rounded-xl">
+        <ThemeToggleRow />
+      </div>
       <div className="surface-card flex items-center gap-3 rounded-xl p-4">
         <span className="gold-gradient flex size-14 items-center justify-center rounded-full font-display text-xl font-bold text-primary-foreground">
           {(user?.email ?? "VIP").slice(0, 2).toUpperCase()}
@@ -183,7 +188,6 @@ function ProfilePage() {
             <ShieldCheck className="size-4 text-gold" /> Panel de administración
           </button>
         )}
-        <ThemeToggleRow />
         <button
           onClick={() => setConfirmLogout(true)}
           className="flex w-full items-center gap-3 px-3 py-3 text-left text-sm text-live"
@@ -555,7 +559,7 @@ function ThemeToggleRow() {
   };
   return (
     <label className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left text-sm">
-      <span>Tema oscuro</span>
+      <span className="flex items-center gap-3">{dark ? <Moon className="size-4 text-gold" /> : <Sun className="size-4 text-gold" />} Tema oscuro</span>
       <Switch checked={dark} onCheckedChange={toggle} aria-label="Tema oscuro" />
     </label>
   );

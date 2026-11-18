@@ -152,7 +152,7 @@ function ClubVipPage() {
             href={TELEGRAM_VIP_URL}
             target="_blank"
             rel="noreferrer"
-            className="relative flex items-center justify-between overflow-hidden rounded-xl border border-gold/50 bg-card px-5 py-5 transition-transform active:scale-95"
+            className="dark relative flex items-center justify-between overflow-hidden rounded-xl border border-gold/50 bg-card px-5 py-5 transition-transform active:scale-95"
           >
             {/* Shimmer beam */}
             <div className="absolute inset-0">
@@ -180,7 +180,7 @@ function ClubVipPage() {
                 <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold">
                   Acceso Exclusivo
                 </span>
-                <span className="font-display text-lg font-black uppercase leading-tight text-white">
+                <span className="font-display text-lg font-black uppercase leading-tight text-foreground">
                   Únete al VIP de{" "}
                   <span className="gold-text">Telegram</span>
                 </span>
