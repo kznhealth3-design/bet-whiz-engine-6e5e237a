@@ -19,3 +19,4 @@
 - Resolve deposit choices and the submitted selection through the shared country-specific deposit-method helper so a previously selected method cannot survive a country change.
 - Filter grouped Club VIP history through the shared date-window helper before rendering so full tickets stay together at the cutoff; history headers are opt-in to keep active picks unchanged.
 - Keep membership-card ornamentation as scoped CSS tokens and decorative vectors, with live member fields rendered separately, so artwork stays crisp without baking account details into an image.
+- Membership IDs are derived deterministically from the account UUID (src/lib/member-id.ts) so every member has a stable ID without a database migration on either backend.
