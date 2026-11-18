@@ -160,7 +160,7 @@ function PromoCarousel() {
   }, []);
   return (
     <div className="mx-3 mt-3">
-      <div className="surface-card relative overflow-hidden rounded-xl">
+      <div className="dark surface-card relative overflow-hidden rounded-xl text-foreground">
         <img
           key={`img-${promo.id}`}
           src={promo.image ?? heroImage}
