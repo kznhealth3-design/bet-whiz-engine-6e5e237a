@@ -13,6 +13,8 @@ export const Route = createFileRoute("/transaction/$id")({
   ssr: false,
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Detalle del movimiento | APUESTAVIP" },
       {
         name: "description",

@@ -6,6 +6,8 @@ import { PROMOS } from "@/lib/demo-data";
 export const Route = createFileRoute("/promotions")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Promociones y bonos | VIPBET" },
       {
         name: "description",

@@ -4,6 +4,8 @@ import { LegalPage } from "@/components/vip/legal";
 export const Route = createFileRoute("/responsible")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Juego responsable | APUESTAVIP" },
       {
         name: "description",

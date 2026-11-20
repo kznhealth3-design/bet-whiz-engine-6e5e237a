@@ -22,3 +22,6 @@
 - Membership IDs are derived deterministically from the account UUID (src/lib/member-id.ts) so every member has a stable ID without a database migration on either backend.
 - Share withdrawal action eligibility between admin UI and server validation; keep decisions in the authenticated, role-checking atomic database RPC and verify its returned status before follow-up writes, so processing or unchanged requests cannot be falsely marked decided.
 - Show open wallet requests in one date-ordered section before forms and history, using own-user untruncated reads so old pending requests cannot disappear behind recent completed records.
+- Enforce insurance funding in the atomic RPC and protect direct profile finance edits; only approved deposits may fund account credit, so client calls cannot fabricate an insurance payment.
+- Admin account tickets use role-scoped SELECT policies for bets and selections and surface query errors rather than presenting access failures as empty history.
+- Use development-only PGlite to test financial RPCs and RLS against actual migration SQL in isolated PostgreSQL fixtures, avoiding writes to hosted customer accounts.

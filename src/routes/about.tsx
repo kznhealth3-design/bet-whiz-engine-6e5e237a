@@ -4,6 +4,8 @@ import { LegalPage } from "@/components/vip/legal";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Sobre APUESTAVIP | Casa de apuestas para Latinoamérica y España" },
       {
         name: "description",

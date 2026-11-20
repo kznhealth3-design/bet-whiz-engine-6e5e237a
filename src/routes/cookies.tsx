@@ -4,6 +4,8 @@ import { LegalPage } from "@/components/vip/legal";
 export const Route = createFileRoute("/cookies")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Política de cookies | APUESTAVIP" },
       {
         name: "description",

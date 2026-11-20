@@ -17,6 +17,8 @@ export const Route = createFileRoute("/membership")({
   },
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Activa tu membresía VIP | APUESTAVIP" },
       {
         name: "description",

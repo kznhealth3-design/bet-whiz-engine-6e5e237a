@@ -945,10 +945,14 @@ function Picks() {
 
 function UserDialog({ userId, onClose }: { userId: string | null; onClose: () => void }) {
   const queryClient = useQueryClient();
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["admin-user", userId],
     enabled: !!userId,
-    queryFn: () => adminGetUser({ data: { userId: userId! } }),
+    queryFn: () => {
+      if (!userId) throw new Error("Selecciona un usuario");
+      return adminGetUser({ data: { userId } });
+    },
+    refetchInterval: 60_000,
   });
   const [busy, setBusy] = useState(false);
   const p = data?.profile;
@@ -1027,6 +1031,7 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
           <DialogTitle className="font-display tracking-wide">FICHA DEL USUARIO</DialogTitle>
         </DialogHeader>
         {isLoading && <Loader2 className="mx-auto size-5 animate-spin text-gold" />}
+        {error && <p role="alert" className="text-sm text-destructive">{error.message}</p>}
         {p && (
           <div className="space-y-3 text-left">
             <div className="grid grid-cols-2 gap-2">
@@ -1162,11 +1167,22 @@ function UserDialog({ userId, onClose }: { userId: string | null; onClose: () =>
                   </p>
                 )}
                 {data.bets.map((b) => (
-                  <div key={b.id} className="flex justify-between px-2 py-2 text-[11px]">
-                    <span>{b.code}</span>
-                    <span className="font-bold">
-                      {Number(b.stake).toFixed(2)} · {b.status}
-                    </span>
+                  <div key={b.id} className="space-y-2 px-2 py-3 text-[11px]">
+                    <div className="flex flex-wrap justify-between gap-2">
+                      <span className="font-bold">{b.code}</span>
+                      <span>{fmtDate(b.created_at)} · {b.status}</span>
+                    </div>
+                    {b.bet_selections.map((selection, index) => (
+                      <div key={`${b.id}-${index}`}>
+                        <p className="font-medium">{selection.match_name}</p>
+                        <p className="text-muted-foreground">{selection.market}: {selection.pick} · {Number(selection.odds).toFixed(2)} · {selection.result}</p>
+                      </div>
+                    ))}
+                    <div className="flex flex-wrap justify-between gap-2 font-bold">
+                      <span>Monto: {Number(b.stake).toFixed(2)} {p.currency}{Number(b.bonus_used) > 0 ? " · Bono" : ""}</span>
+                      <span>Cuota: {Number(b.total_odds).toFixed(2)}</span>
+                      <span>Pago: {Number(b.payout).toFixed(2)} {p.currency}</span>
+                    </div>
                   </div>
                 ))}
               </div>

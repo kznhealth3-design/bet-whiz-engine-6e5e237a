@@ -6,6 +6,8 @@ export const Route = createFileRoute("/vip-maintenance")({
   ssr: false,
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "VIP en mantenimiento | VIPBET" },
       {
         name: "description",

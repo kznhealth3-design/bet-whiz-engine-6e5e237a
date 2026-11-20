@@ -8,6 +8,8 @@ import { money } from "@/lib/sports";
 export const Route = createFileRoute("/help")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Centro de ayuda | APUESTAVIP" },
       {
         name: "description",

@@ -176,6 +176,13 @@
       "when": 1792583391549,
       "tag": "0024_vip_fixed_stake",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795205518959,
+      "tag": "0025_insurance_funding_and_admin_bet_reads",
+      "breakpoints": true
     }
   ]
 }

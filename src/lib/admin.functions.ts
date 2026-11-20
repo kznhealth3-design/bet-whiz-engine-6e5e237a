@@ -35,11 +35,12 @@ export const adminGetUser = createServerFn({ method: "GET" })
   .inputValidator((d: { userId: string }) => d)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { data: profile } = await context.supabase
+    const { data: profile, error: profileError } = await context.supabase
       .from("profiles")
       .select("*")
       .eq("id", data.userId)
       .maybeSingle();
+    if (profileError) throw new Error(profileError.message);
     let { data: deposits, error: depositsError } = await context.supabase
       .from("deposit_requests")
       .select("*")
@@ -58,12 +59,13 @@ export const adminGetUser = createServerFn({ method: "GET" })
       depositsError = legacy.error;
     }
     if (depositsError) throw new Error(depositsError.message);
-    const { data: bets } = await context.supabase
+    const { data: bets, error: betsError } = await context.supabase
       .from("bets")
-      .select("id, code, stake, status, payout, created_at")
+      .select("id, code, stake, status, payout, created_at, total_odds, potential, bonus_used, bet_selections(match_name, market, pick, odds, result)")
       .eq("user_id", data.userId)
       .order("created_at", { ascending: false })
       .limit(15);
+    if (betsError) throw new Error(betsError.message);
     return { profile, deposits: deposits ?? [], bets: bets ?? [] };
   });
 

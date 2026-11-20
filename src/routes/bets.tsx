@@ -10,6 +10,8 @@ export const Route = createFileRoute("/bets")({
   ssr: false,
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Mis Apuestas | VIPBET" },
       {
         name: "description",

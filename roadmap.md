@@ -29,3 +29,7 @@
 - [ ] Verify withdrawal actions on Vercel — external site is paused and its withdrawal statuses/database are not accessible
 - [x] Show all open deposits and withdrawals together before wallet forms and history; own-user untruncated query and seven tests verified
 - [ ] Enforce one open support conversation per account — awaiting secure Smartsupp API connection to check existing open conversations across browsers/devices; user is unsure where duplicate chats occurred
+- [ ] Apply insurance funding and admin bet policies to Vercel — external database inaccessible; SQL prepared, affected account not identified
+- [x] Require approved deposit and real funds for insurance in Lovable Cloud without changing existing records
+- [x] Restore secure admin user bet history; six isolated PostgreSQL checks cover insurance cash/deposit rules and admin/own-user ticket permissions
+- [ ] Verify admin ticket details in the signed-in preview and Vercel — no preview admin session available; Vercel database and affected account inaccessible
