@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "node:test";
+import { strict as assert } from "node:assert";
 import { gradeSelection } from "./settle.server";
 import type { ScoreEvent } from "./odds.server";
 
@@ -12,12 +13,12 @@ const sel = (market_key: string, pick: string) =>
 
 describe("live settlement", () => {
   it("settles VIP both-teams-score as soon as both teams score live", () => {
-    expect(gradeSelection(sel("vip-btts", "Yes"), ev(1, 1), "A", "B")).toBe("ganada");
+    assert.equal(gradeSelection(sel("vip-btts", "Yes"), ev(1, 1), "A", "B"), "ganada");
   });
   it("keeps VIP both-teams-score open while only one team has scored", () => {
-    expect(gradeSelection(sel("vip-btts", "Yes"), ev(2, 0), "A", "B")).toBe("abierta");
+    assert.equal(gradeSelection(sel("vip-btts", "Yes"), ev(2, 0), "A", "B"), "abierta");
   });
   it("keeps other live markets open until full time", () => {
-    expect(gradeSelection(sel("vip-h2h", "A"), ev(3, 0), "A", "B")).toBe("abierta");
+    assert.equal(gradeSelection(sel("vip-h2h", "A"), ev(3, 0), "A", "B"), "abierta");
   });
 });
