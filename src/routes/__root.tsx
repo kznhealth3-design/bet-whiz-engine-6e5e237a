@@ -96,7 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Apuestas deportivas en vivo con cuotas premium, cashout instantáneo y membresía VIP.",
       },
-      { name: "theme-color", content: "#ffffff" },
+      { name: "theme-color", content: "#0a0a0a" },
       { property: "og:title", content: "APUESTAVIP — Apuestas deportivas de élite" },
       {
         property: "og:description",
@@ -129,7 +129,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')!=='light')document.documentElement.classList.add('dark')}catch(e){}" }} />
         <HeadContent />
       </head>
       <body>
