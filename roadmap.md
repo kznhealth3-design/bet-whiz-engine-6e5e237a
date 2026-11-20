@@ -36,6 +36,9 @@
 - [x] End deposit bonus offers and bonus betting in app code; prepared Vercel retirement and review SQL, 21 isolated checks passed, public mobile pages verified
 - [x] User reported running both Vercel retirement and read-only review SQL scripts; external execution not independently verified
 - [ ] Deploy bonus retirement app changes to Vercel — awaiting confirmation of redeployment
-- [ ] Remove existing bonus-derived winnings and cancel insurance paid from them on Vercel — bet-only report shows bonus-funded payouts of 495.00, 731.88 and 511.50; still awaiting wallet, deposit and insurance evidence from the single-result review to preserve legitimate funds
+- [x] Reviewed full Vercel histories: Gerardo's 161.50 and 100 open stake plus insurance, and Nelson's 83371.01 and 150 open stake are fully bonus-derived; Nelson's insurance predates the bonus win
+- [ ] Review the admin's 495.00 bonus credit among mixed real funds and withdrawals — no unambiguous current-fund attribution; not included in the targeted cleanup
 - [x] Prepared and tested targeted insurance cancellation for the operator-confirmed 511.50 bonus win; matching account, source ticket and insurance debit required, balances unchanged
-- [ ] Execute targeted 511.50-funded insurance cancellation — user must run the supplied SQL in the external Vercel-connected database
+- [x] Insurance-only cancellation superseded by the comprehensive verified-proceeds cleanup
+- [x] Prepared and tested guarded cleanup of both fully reconciled balances and their descendant open bets; protected finance against recredits and preserved earlier paid insurance
+- [ ] Redeploy Vercel and run verified-proceeds cleanup SQL — requires user execution against the external database; customer accounts were not modified by tests

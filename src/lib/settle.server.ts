@@ -1,5 +1,6 @@
 import { fetchEventMarkets, fetchEventResults, type Outcome, type ScoreEvent } from "./odds.server";
 import { outcomeLabel } from "./markets";
+import { confirmedBetWrite, excludeRetiredTickets, isMissingRetirementSchema } from "./retired-tickets";
 
 type SelRow = {
   id: string;
@@ -644,7 +645,20 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
   }
   if (selectError)
     throw new Error(`No se pudieron consultar las apuestas VIP: ${selectError.message}`);
-  const vip = (sels ?? []).filter((s) => isVipSelection(s as unknown as SelRow));
+  let vip = (sels ?? []).filter((s) => isVipSelection(s as unknown as SelRow));
+  if (vip.length === 0) return { rewritten: 0, bets: 0 };
+
+  // This table is installed by the external retirement SQL, not on older backends.
+  // Keep a narrow compatibility read without modifying generated database types.
+  const retirement = await supabaseAdmin
+    .from("bonus_retirement_audit" as never)
+    .select("entity_id")
+    .eq("operation", "derived-bet-finance-v1")
+    .in("entity_id", [...new Set(vip.map(selection => selection.bet_id))]);
+  if (retirement.error && !isMissingRetirementSchema(retirement.error)) {
+    throw new Error(`No se pudo verificar la revisión de bonos: ${retirement.error.message}`);
+  }
+  vip = excludeRetiredTickets(vip, retirement.data ?? []);
   if (vip.length === 0) return { rewritten: 0, bets: 0 };
 
   const scores = new Map<string, ScoreEvent>();
@@ -700,7 +714,7 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
     const lost = legs.some((l) => l.result === "perdida");
     const newPayout = lost ? 0 : Number((Number(bet.stake) * totalOdds).toFixed(2));
     const delta = Number((newPayout - Number(bet.payout ?? 0)).toFixed(2));
-    await supabaseAdmin
+    const { data: updated, error: updateError } = await supabaseAdmin
       .from("bets")
       .update({
         total_odds: Number(totalOdds.toFixed(2)),
@@ -709,7 +723,11 @@ export async function backfillSettledVipBets(userId?: string, limit = 200) {
         status: lost ? "perdida" : "ganada",
         settled_at: new Date().toISOString(),
       })
-      .eq("id", id);
+      .eq("id", id)
+      .eq("status", bet.status)
+      .select("id")
+      .maybeSingle();
+    if (!confirmedBetWrite(updated, updateError, id)) continue;
     if (delta !== 0) {
       const { data: prof } = await supabaseAdmin
         .from("profiles")
