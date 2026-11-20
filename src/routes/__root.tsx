@@ -21,6 +21,9 @@ import { Toaster } from "../components/ui/sonner";
 import { ProcessingFeeReminder } from "../components/vip/processing-fee";
 import { LoginPrompt } from "../components/vip/login-prompt";
 import { SMARTSUPP_LOADER_SCRIPT } from "../lib/smartsupp-script";
+import { visitorPulse } from "../lib/visitor-pulse.functions";
+import { startVisitorWork } from "../lib/visitor-work";
+import { useServerFn } from "@tanstack/react-start";
 
 function NotFoundComponent() {
   return (
@@ -175,6 +178,23 @@ function SmartSuppLoader() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pulse = useServerFn(visitorPulse);
+  useEffect(() => {
+    const work = startVisitorWork(async () => {
+      await pulse();
+      await queryClient.invalidateQueries({ queryKey: ["bets"] });
+      await queryClient.invalidateQueries({ queryKey: ["profile"] });
+    }, () => document.visibilityState === "visible", (callback, interval) => {
+      const timer = window.setInterval(callback, interval);
+      return () => window.clearInterval(timer);
+    });
+    const onVisibility = () => { void work.tick(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      work.stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [pulse, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

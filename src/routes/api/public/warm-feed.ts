@@ -23,19 +23,8 @@ function authorized(request: Request) {
 async function warm({ request }: { request: Request }) {
   if (!authorized(request)) return new Response("Unauthorized", { status: 401 });
 
-  const { fetchScoresRaw } = await import("@/lib/odds.server");
-  const sports = ["soccer", "basketball", "football", "baseball", "hockey"];
-  const counts: Record<string, number> = {};
-  const hour = new Date().getUTCHours();
-  const selected = sports[hour % sports.length] ?? "soccer";
-  for (const s of [...new Set(["soccer", selected])]) {
-    try {
-      counts[s] = (await fetchScoresRaw(`${s}:`)).length;
-    } catch {
-      counts[s] = -1;
-    }
-  }
-  return Response.json({ ok: true, counts, at: new Date().toISOString() });
+  // Retired: stale external schedules must never refresh matches while idle.
+  return Response.json({ ok: true, skipped: "visitor-only" });
 }
 
 export const Route = createFileRoute("/api/public/warm-feed")({

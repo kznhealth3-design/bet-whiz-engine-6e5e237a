@@ -19,22 +19,10 @@ function authorized(request: Request) {
 }
 
 /**
- * Trabajo ligero: refresca el estado/marcador de los eventos con apuestas
- * abiertas y liquida las que ya terminaron. Acepta GET y POST (pg_cron usa POST).
+ * Account-only scheduled maintenance. Match processing is visitor-driven.
  */
 async function pulse({ request }: { request: Request }) {
   if (!authorized(request)) return new Response("Unauthorized", { status: 401 });
-
-  // Settlement already fetches results for every open selection. Do not run a
-  // separate state pass first: it duplicates queries and event processing.
-  const { settleAllOpenBets, backfillSettledVipBets } = await import("@/lib/settle.server");
-  const settlement = await settleAllOpenBets();
-  let backfill: unknown = null;
-  try {
-    backfill = await backfillSettledVipBets();
-  } catch (err) {
-    backfill = { error: err instanceof Error ? err.message : String(err) };
-  }
 
   let memberships: unknown = null;
   try {
@@ -55,8 +43,6 @@ async function pulse({ request }: { request: Request }) {
   return Response.json({
     ok: true,
     accounts,
-    settlement,
-    backfill,
     memberships,
     at: new Date().toISOString(),
   });

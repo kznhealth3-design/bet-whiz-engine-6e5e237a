@@ -15,7 +15,7 @@
 - Bonus betting is explicit and bonus-only; verify current provider event state in the authenticated server function and enforce funding choice and start-time restrictions atomically in place_bet.
 - Include the result limit in odds query keys and select live/earliest fixtures before truncation, so compact home lists cannot hide today's matches on full-list pages.
 - Reuse persisted, untruncated sport snapshots and cache successful empty feeds with awaited writes; this avoids repeated league processing across serverless instances while strict betting state checks bypass stale fallback.
-- Scheduled settlement belongs to live-pulse, not feed warming; avoid a duplicate event-state pass because settlement already loads those results.
+- Match feeds refresh only on visitor requests; visible-page pulses run globally cached settlement, while live-pulse handles account maintenance only and warm-feed is retired, preventing idle match processing.
 - Resolve deposit choices and the submitted selection through the shared country-specific deposit-method helper so a previously selected method cannot survive a country change.
 - Filter grouped Club VIP history through the shared date-window helper before rendering so full tickets stay together at the cutoff; history headers are opt-in to keep active picks unchanged.
 - Keep membership-card ornamentation as scoped CSS tokens and decorative vectors, with live member fields rendered separately, so artwork stays crisp without baking account details into an image.

@@ -49,7 +49,7 @@ function BetsPage() {
   useEffect(() => {
     if (!user) return;
     const run = async () => {
-      if (settling.current) return;
+      if (settling.current || document.visibilityState !== "visible") return;
       settling.current = true;
       try {
         const r = await settleMyBets();

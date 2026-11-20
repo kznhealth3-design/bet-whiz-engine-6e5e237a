@@ -23,3 +23,5 @@
 - [x] Remove duplicate scheduled settlement work and verify cache savings (17 tests; fixtures visible on repeat visits)
 - [ ] Deploy compute reductions to Vercel — awaiting user deployment
 - [x] Limit Club VIP history to 30 days and show green headers above historical tickets
+- [x] Move match refresh and settlement to visible site visits; preserve account reminders
+- [ ] Deploy visit-only processing to Vercel — awaiting user deployment
