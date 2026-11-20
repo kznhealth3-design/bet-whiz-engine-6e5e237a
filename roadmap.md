@@ -34,5 +34,6 @@
 - [x] Restore secure admin user bet history; six isolated PostgreSQL checks cover insurance cash/deposit rules and admin/own-user ticket permissions
 - [ ] Verify admin ticket details in the signed-in preview and Vercel — no preview admin session available; Vercel database and affected account inaccessible
 - [x] End deposit bonus offers and bonus betting in app code; prepared Vercel retirement and review SQL, 21 isolated checks passed, public mobile pages verified
-- [ ] Apply retirement SQL and deploy bonus retirement to Vercel — requires user execution in the external database and redeployment; no hosted account data changed here
-- [ ] Remove existing bonus-derived winnings and cancel insurance paid from them on Vercel — requires external transaction history and verified funding attribution to preserve legitimate funds
+- [x] User reported running both Vercel retirement and read-only review SQL scripts; external execution not independently verified
+- [ ] Deploy bonus retirement app changes to Vercel — awaiting confirmation of redeployment
+- [ ] Remove existing bonus-derived winnings and cancel insurance paid from them on Vercel — awaiting the review SQL results and verified funding attribution to preserve legitimate funds
