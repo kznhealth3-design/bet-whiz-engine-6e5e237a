@@ -182,7 +182,7 @@ function WalletPage() {
         await requestDeposit({ data: { amount, method } });
         await Promise.all([refetchDeposits(), refetchOpenRequests()]);
         void openSmartsuppChat(
-          SUPPORT_MESSAGES.deposit(money(amount), fullName, user?.email ?? ""),
+          SUPPORT_MESSAGES.deposit(money(amount), fullName, user?.email ?? "", method),
         );
         toast.success("Depósito registrado. Te atendemos en el chat de soporte.");
       } catch (e) {
@@ -509,6 +509,7 @@ function WalletPage() {
                             money(Number(d.amount)),
                             fullName,
                             user?.email ?? "",
+                            d.method === "admin" ? undefined : d.method,
                           ),
                         )
                       : setDepositDetail(d)
@@ -753,6 +754,7 @@ function WalletPage() {
                           money(Number(depositDetail?.amount ?? 0)),
                           fullName,
                           user?.email ?? "",
+                          depositDetail?.method === "admin" ? undefined : depositDetail?.method,
                         ),
                       )
                     }
