@@ -554,7 +554,7 @@ function ThemeToggleRow() {
     setDark(on);
     document.documentElement.classList.toggle("dark", on);
     try {
-      localStorage.setItem("theme", on ? "dark" : "light");
+      localStorage.setItem("theme-v2", on ? "dark" : "light");
     } catch {}
   };
   return (
