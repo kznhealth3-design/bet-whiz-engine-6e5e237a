@@ -25,3 +25,5 @@
 - [x] Limit Club VIP history to 30 days and show green headers above historical tickets
 - [x] Move match refresh and settlement to visible site visits; preserve account reminders
 - [ ] Deploy visit-only processing to Vercel — awaiting user deployment
+- [x] Restore admin withdrawal action visibility and validate decisions without database changes (10 tests; authenticated panel checked)
+- [ ] Verify withdrawal actions on Vercel — external site is paused and its withdrawal statuses/database are not accessible

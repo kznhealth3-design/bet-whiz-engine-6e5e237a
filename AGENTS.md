@@ -20,3 +20,4 @@
 - Filter grouped Club VIP history through the shared date-window helper before rendering so full tickets stay together at the cutoff; history headers are opt-in to keep active picks unchanged.
 - Keep membership-card ornamentation as scoped CSS tokens and decorative vectors, with live member fields rendered separately, so artwork stays crisp without baking account details into an image.
 - Membership IDs are derived deterministically from the account UUID (src/lib/member-id.ts) so every member has a stable ID without a database migration on either backend.
+- Share withdrawal action eligibility between admin UI and server validation; keep decisions in the authenticated, role-checking atomic database RPC and verify its returned status before follow-up writes, so processing or unchanged requests cannot be falsely marked decided.

@@ -49,6 +49,8 @@ import { useApp } from "@/lib/store";
 import { MEMBERSHIP_PLANS } from "@/lib/vip";
 import { cn } from "@/lib/utils";
 import { useIsAdmin } from "@/lib/use-is-admin";
+import { Button } from "@/components/ui/button";
+import { withdrawalActions } from "@/lib/withdrawal-actions";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -62,6 +64,8 @@ export const Route = createFileRoute("/admin")({
       },
       { property: "og:title", content: "Panel de administración | VIPBET" },
       { property: "og:description", content: "Gestión de usuarios y depósitos VIPBET." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AdminPage,
@@ -205,7 +209,7 @@ function Withdrawals() {
   if (error)
     return (
       <div className="surface-card mt-3 rounded-xl px-3 py-8 text-center">
-        <p className="text-sm font-semibold text-live">No se pudieron cargar los depósitos.</p>
+        <p className="text-sm font-semibold text-live">No se pudieron cargar los retiros.</p>
         <button
           type="button"
           onClick={() => void refetch()}
@@ -246,10 +250,10 @@ function Withdrawals() {
             <span
               className={cn(
                 "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold",
-                r.status === "pendiente" && "bg-pending text-background",
-                r.status === "pagada" && "bg-success text-success-foreground",
+                (r.status === "pendiente" || r.status === "procesando") && "bg-pending/15 text-pending",
+                r.status === "pagada" && "bg-success/15 text-success",
                 (r.status === "cancelada" || r.status === "rechazada") &&
-                  "bg-live text-destructive-foreground",
+                  "bg-live/15 text-live",
               )}
             >
               {r.status === "pagada"
@@ -258,7 +262,11 @@ function Withdrawals() {
                   ? "RECHAZADO"
                   : r.status === "cancelada"
                     ? "CANCELADO"
-                    : "PENDIENTE"}
+                    : r.status === "procesando"
+                      ? "PROCESANDO"
+                      : r.status === "pendiente"
+                        ? "PENDIENTE"
+                        : r.status.toUpperCase()}
             </span>
           </div>
           {r.status === "pendiente" && (
@@ -274,23 +282,29 @@ function Withdrawals() {
           {r.status !== "pendiente" && r.admin_note && (
             <p className="mt-2 text-[11px] text-muted-foreground">Nota: {r.admin_note}</p>
           )}
-          {r.status === "pendiente" && (
+          {withdrawalActions(r.status).visible && (
             <div className="mt-2 flex gap-2">
-              <button
-                disabled={busy === r.id}
+              <Button
+                size="sm"
+                disabled={busy !== null || !withdrawalActions(r.status).enabled}
                 onClick={() => decide(r.id, true)}
                 className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-success py-2 text-xs font-bold text-success-foreground disabled:opacity-60"
               >
-                <Check className="size-4" /> PAGADO
-              </button>
-              <button
-                disabled={busy === r.id}
+                {busy === r.id ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} APROBAR
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy !== null || !withdrawalActions(r.status).enabled}
                 onClick={() => decide(r.id, false)}
                 className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-live/60 py-2 text-xs font-bold text-live disabled:opacity-60"
               >
-                <X className="size-4" /> RECHAZAR
-              </button>
+                <X className="size-4" /> CANCELAR
+              </Button>
             </div>
+          )}
+          {withdrawalActions(r.status).processing && (
+            <p className="mt-2 text-xs text-pending">En procesamiento. Las acciones estarán disponibles cuando el retiro pase a pendiente de revisión.</p>
           )}
           <button
             disabled={busy === r.id}

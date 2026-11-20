@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin, expirePending, listAdminProfiles, withUserInfo } from "./admin.server";
 import { bankLogoUrl } from "./bank-logos";
+import { assertWithdrawalReviewable, assertWithdrawalDecisionApplied } from "./withdrawal-actions";
 
 /** Logo del banco como imagen embebida en el HTML del correo (URL absoluta). */
 function bankLogoImg(bank: string): string {
@@ -414,18 +415,28 @@ export const adminListWithdrawals = createServerFn({ method: "GET" })
 
 export const adminDecideWithdrawal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string; approve: boolean; note?: string }) => ({
-    id: d.id,
-    approve: d.approve,
-    note: (d.note ?? "").trim().slice(0, 500),
-  }))
+  .inputValidator((d: { id: string; approve: boolean; note?: string }) => {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(d.id) || typeof d.approve !== "boolean") {
+      throw new Error("Decisión de retiro inválida");
+    }
+    return { id: d.id, approve: d.approve, note: (d.note ?? "").trim().slice(0, 500) };
+  })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { error } = await context.supabase.rpc("admin_decide_withdrawal", {
+    const { data: current, error: readError } = await context.supabase
+      .from("withdrawal_requests")
+      .select("status")
+      .eq("id", data.id)
+      .single();
+    if (readError) throw new Error(readError.message);
+    if (!current) throw new Error("Solicitud no encontrada");
+    assertWithdrawalReviewable(current.status);
+    const { data: decision, error } = await context.supabase.rpc("admin_decide_withdrawal", {
       _id: data.id,
       _approve: data.approve,
     });
     if (error) throw new Error(error.message);
+    assertWithdrawalDecisionApplied(decision?.status, data.approve);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const decisionUpdate: { admin_note: string | null; status?: string } = {
       admin_note: data.note || null,
