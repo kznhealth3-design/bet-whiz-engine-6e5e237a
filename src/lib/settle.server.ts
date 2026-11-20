@@ -295,7 +295,8 @@ export async function revealVipPick(
   baseKey: string,
   actual: { pick: string; point: number | null },
 ) {
-  if (!ev.completed || ev.homeScore === null || ev.awayScore === null) return;
+  if (ev.homeScore === null || ev.awayScore === null) return;
+  if (!ev.completed && !isDecidedLive(baseKey, ev)) return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const label = vipOutcomeLabel(baseKey, actual, ev);
   let picks: Array<{ id: string; market_outcomes?: unknown }> | null = null;
@@ -335,8 +336,19 @@ export async function revealVipPick(
 
 }
 
+/**
+ * True when a live match has already decided the market and no later goal can
+ * change it (e.g. both teams have scored for "Ambos anotan").
+ */
+export function isDecidedLive(marketKey: string, ev: ScoreEvent): boolean {
+  if (ev.completed || !ev.live || ev.homeScore === null || ev.awayScore === null) return false;
+  const base = marketKey.replace(/^vip-/, "");
+  return base === "btts" && ev.homeScore > 0 && ev.awayScore > 0;
+}
+
 export function gradeSelection(sel: SelRow, ev: ScoreEvent, home: string, away: string): Grade {
-  if (!ev.completed || ev.homeScore === null || ev.awayScore === null) return "abierta";
+  if (ev.homeScore === null || ev.awayScore === null) return "abierta";
+  if (!ev.completed && !isDecidedLive(sel.market_key, ev)) return "abierta";
   const h = ev.homeScore;
   const a = ev.awayScore;
   const total = h + a;
@@ -495,7 +507,9 @@ async function settleBets(userId?: string) {
   if (!sels || sels.length === 0) return { graded: 0, settled: 0 };
 
   const scores = new Map<string, ScoreEvent>();
-  for (const ev of await fetchEventResults(sels.map((s) => s.event_id))) scores.set(ev.id, ev);
+  // Short cache so markets decided during a live match settle within minutes.
+  for (const ev of await fetchEventResults(sels.map((s) => s.event_id), 3 * 60_000, 10 * 60_000))
+    scores.set(ev.id, ev);
 
   let graded = 0;
   for (const s of sels) {
