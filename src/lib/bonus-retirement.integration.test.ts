@@ -5,6 +5,7 @@ import { PGlite } from '@electric-sql/pglite';
 
 const retirement = readFileSync(new URL('../../supabase/terminate-deposit-bonuses.sql', import.meta.url), 'utf8');
 const review = readFileSync(new URL('../../supabase/bonus-retirement-review.sql', import.meta.url), 'utf8');
+const combinedReview = readFileSync(new URL('../../supabase/bonus-retirement-review-single.sql', import.meta.url), 'utf8');
 const user = '00000000-0000-0000-0000-000000000001';
 const admin = '00000000-0000-0000-0000-000000000002';
 
@@ -137,5 +138,27 @@ test('ordinary accounts cannot approve deposits or read retirement snapshots', a
     await db.exec('SET ROLE authenticated;');
     assert.equal(Number(await value(db,'SELECT count(*) AS value FROM bonus_retirement_audit')),0);
     await db.exec('RESET ROLE;');
+  });
+});
+
+test('single-result review includes full funding and insurance evidence without changing funds', async () => {
+  await run(async db => {
+    const before = Number(await value(db,`SELECT balance AS value FROM profiles WHERE id='${user}'`));
+    const reports = await db.exec(combinedReview);
+    assert.equal(reports.length,1);
+    const first = reports[0];
+    assert.ok(first);
+    assert.equal(first.rows.length,1);
+    const row = first.rows[0];
+    assert.ok(row);
+    assert.equal(row['insurance_status'],'activa');
+    assert.equal(Number(row['balance']),311);
+    assert.equal((row['complete_wallet_history'] as unknown[]).length,2);
+    assert.equal((row['complete_deposit_history'] as unknown[]).length,1);
+    assert.equal((row['complete_bet_history'] as unknown[]).length,6);
+    assert.equal((row['complete_withdrawal_history'] as unknown[]).length,0);
+    assert.equal((row['retirement_adjustments'] as unknown[]).length,4);
+    assert.equal(Number(await value(db,`SELECT balance AS value FROM profiles WHERE id='${user}'`)),before);
+    assert.equal(await value(db,`SELECT insurance_status AS value FROM profiles WHERE id='${user}'`),'activa');
   });
 });
