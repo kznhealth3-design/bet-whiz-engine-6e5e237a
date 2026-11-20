@@ -5,7 +5,7 @@ import { frozenWithdrawalBalance } from "@/lib/frozen-balance";
 import { money } from "@/lib/sports";
 
 export function BalanceBreakdown() {
-  const { user, balance, bonus } = useApp();
+  const { user, balance } = useApp();
   const { data, isError } = useQuery({
     queryKey: ["frozen-withdrawals", user?.id],
     enabled: !!user,
@@ -23,7 +23,6 @@ export function BalanceBreakdown() {
     <dl className="divide-y divide-border text-sm">
       {[
         { label: "Saldo disponible", value: money(balance) },
-        { label: "Saldo de bono", value: money(bonus) },
         { label: "Saldo congelado", value: isError ? "No disponible" : data ? money(frozenWithdrawalBalance(data)) : "…" },
       ].map(({ label, value }) => (
         <div key={label} className="flex items-center justify-between gap-3 py-3">

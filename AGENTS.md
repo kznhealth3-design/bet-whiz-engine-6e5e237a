@@ -10,9 +10,9 @@
 <!-- LOVABLE:END -->
 
 - Keep membership identity, activation controls, maintenance, and full VIP history on Club VIP; the home page may show the activation reminder popup and current admin VIP bets.
-- Keep external production deposit approval SQL aligned with the atomic balance-and-bonus RPC; recovery must consume only documented locked entitlement to prevent duplicate promotional credits.
+- Keep external deposit approval cash-only and enforce bonus retirement with database triggers; signup and legacy deposit paths must not recreate promotional funds.
 - Use a shared balance breakdown with an own-user open-withdrawal query for header and wallet so frozen totals are not truncated by paginated transaction history.
-- Bonus betting is explicit and bonus-only; verify current provider event state in the authenticated server function and enforce funding choice and start-time restrictions atomically in place_bet.
+- Reject bonus funding in the authenticated betting function and the database; preserve historical bonus_used values for audited retirement reviews.
 - Include the result limit in odds query keys and select live/earliest fixtures before truncation, so compact home lists cannot hide today's matches on full-list pages.
 - Reuse persisted, untruncated sport snapshots and cache successful empty feeds with awaited writes; this avoids repeated league processing across serverless instances while strict betting state checks bypass stale fallback.
 - Match feeds refresh only on visitor requests; visible-page pulses run globally cached settlement, while live-pulse handles account maintenance only and warm-feed is retired, preventing idle match processing.
@@ -25,3 +25,5 @@
 - Enforce insurance funding in the atomic RPC and protect direct profile finance edits; only approved deposits may fund account credit, so client calls cannot fabricate an insurance payment.
 - Admin account tickets use role-scoped SELECT policies for bets and selections and surface query errors rather than presenting access failures as empty history.
 - Use development-only PGlite to test financial RPCs and RLS against actual migration SQL in isolated PostgreSQL fixtures, avoiding writes to hosted customer accounts.
+
+- Bonus retirement scripts retain before-images and void open bonus-funded tickets with only their cash stake refunded; never subtract historical winnings or cancel insurance without verified funding attribution.

@@ -100,7 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "APUESTAVIP — Apuestas deportivas de élite" },
       {
         property: "og:description",
-        content: "Cuotas premium en vivo, cashout instantáneo y bono de bienvenida.",
+        content: "Cuotas premium en vivo, cashout instantáneo y membresía VIP.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

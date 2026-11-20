@@ -1,0 +1,141 @@
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { PGlite } from '@electric-sql/pglite';
+
+const retirement = readFileSync(new URL('../../supabase/terminate-deposit-bonuses.sql', import.meta.url), 'utf8');
+const review = readFileSync(new URL('../../supabase/bonus-retirement-review.sql', import.meta.url), 'utf8');
+const user = '00000000-0000-0000-0000-000000000001';
+const admin = '00000000-0000-0000-0000-000000000002';
+
+async function fixture() {
+  const db = new PGlite();
+  await db.exec(`
+    CREATE ROLE authenticated; CREATE ROLE anon; CREATE ROLE service_role;
+    CREATE SCHEMA auth;
+    CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS 'SELECT nullif(current_setting(''request.jwt.claim.sub'',true),'''')::uuid';
+    GRANT USAGE ON SCHEMA auth TO authenticated,anon;
+    CREATE TYPE public.app_role AS ENUM ('admin','user');
+    CREATE TYPE public.bet_status AS ENUM ('abierta','ganada','perdida','anulada');
+    CREATE TABLE user_roles(user_id uuid,role app_role);
+    CREATE FUNCTION has_role(_user_id uuid,_role app_role) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=public AS 'SELECT EXISTS(SELECT 1 FROM user_roles WHERE user_id=_user_id AND role=_role)';
+    CREATE TABLE profiles(id uuid PRIMARY KEY,email text,balance numeric NOT NULL DEFAULT 0,bonus numeric DEFAULT 0,bonus_locked numeric DEFAULT 0,currency text DEFAULT 'USD',insurance_status text DEFAULT 'inactiva',insurance_activated_at timestamptz,insurance_expires_at timestamptz);
+    CREATE TABLE deposit_requests(id uuid PRIMARY KEY,user_id uuid,amount numeric,method text DEFAULT 'Transferencia',status text DEFAULT 'pendiente',decided_by uuid,decided_at timestamptz,created_at timestamptz DEFAULT now());
+    CREATE TABLE bets(id uuid PRIMARY KEY,user_id uuid,code text,stake numeric,bonus_used numeric DEFAULT 0,payout numeric DEFAULT 0,pending_payout numeric DEFAULT 0,status bet_status DEFAULT 'abierta',created_at timestamptz DEFAULT now(),settled_at timestamptz);
+    CREATE TABLE bet_selections(bet_id uuid,result bet_status DEFAULT 'abierta');
+    CREATE TABLE wallet_transactions(id uuid DEFAULT gen_random_uuid(),user_id uuid,label text,amount numeric,created_at timestamptz DEFAULT now());
+    CREATE TABLE withdrawal_requests(id uuid,user_id uuid,amount numeric,status text,created_at timestamptz,decided_at timestamptz);
+    CREATE FUNCTION usd_to_local(amount numeric,currency text) RETURNS numeric LANGUAGE sql AS 'SELECT amount';
+    INSERT INTO profiles(id,email,balance,bonus,bonus_locked,insurance_status) VALUES
+      ('${user}','user@example.test',251,200,300,'activa'),('${admin}','admin@example.test',1000,100,400,'inactiva');
+    INSERT INTO user_roles VALUES('${admin}','admin');
+    INSERT INTO deposit_requests(id,user_id,amount) VALUES('20000000-0000-0000-0000-000000000001','${user}',100);
+    INSERT INTO bets(id,user_id,code,stake,bonus_used,status,payout,pending_payout) VALUES
+      ('10000000-0000-0000-0000-000000000001','${user}','PURE',50,50,'abierta',0,0),
+      ('10000000-0000-0000-0000-000000000002','${user}','MIXED',100,40,'abierta',0,0),
+      ('10000000-0000-0000-0000-000000000003','${user}','CASH',80,0,'abierta',0,0),
+      ('10000000-0000-0000-0000-000000000004','${user}','BONUSWIN',50,50,'ganada',400,100),
+      ('10000000-0000-0000-0000-000000000005','${user}','CASHWIN',50,0,'ganada',400,100),
+      ('10000000-0000-0000-0000-000000000006','${user}','MIXEDWIN',100,40,'ganada',400,100);
+    INSERT INTO bet_selections SELECT id,'abierta' FROM bets WHERE status='abierta';
+    INSERT INTO wallet_transactions(user_id,label,amount) VALUES('${user}','Apuesta ganada',300);
+  `);
+  return db;
+}
+
+async function run(check: (db: PGlite) => Promise<void>) {
+  const db = await fixture();
+  try { await db.exec(retirement); await check(db); } finally { await db.close(); }
+}
+
+async function value(db: PGlite, sql: string) {
+  const result = await db.query<{ value: string | number }>(sql);
+  const row = result.rows[0];
+  assert.ok(row, 'Expected a concrete database result');
+  return row.value;
+}
+
+test('existing unused bonuses are zero for every account without taking cash', async () => {
+  await run(async db => {
+    assert.equal(Number(await value(db,'SELECT count(*) AS value FROM profiles WHERE bonus<>0 OR bonus_locked<>0')),0);
+    assert.equal(Number(await value(db,`SELECT balance AS value FROM profiles WHERE id='${admin}'`)),1000);
+    assert.equal(Number(await value(db,"SELECT count(*) AS value FROM bonus_retirement_audit WHERE operation='unused-bonus-v1'")),2);
+  });
+});
+
+test('signup and legacy profile credits cannot recreate either bonus bucket', async () => {
+  await run(async db => {
+    await db.exec(`INSERT INTO profiles(id,bonus,bonus_locked) VALUES('00000000-0000-0000-0000-000000000003',500,500); UPDATE profiles SET bonus=500,bonus_locked=500;`);
+    assert.equal(Number(await value(db,'SELECT count(*) AS value FROM profiles WHERE bonus<>0 OR bonus_locked<>0')),0);
+  });
+});
+
+test('approved deposits credit exactly cash once and never grant a bonus', async () => {
+  await run(async db => {
+    await db.exec(`SELECT set_config('request.jwt.claim.sub','${admin}',false); SELECT admin_decide_deposit('20000000-0000-0000-0000-000000000001',true); SELECT admin_decide_deposit('20000000-0000-0000-0000-000000000001',true);`);
+    assert.equal(Number(await value(db,`SELECT balance AS value FROM profiles WHERE id='${user}'`)),411);
+    assert.equal(Number(await value(db,"SELECT count(*) AS value FROM wallet_transactions WHERE label LIKE 'Depósito aprobado%'")),1);
+    assert.equal(Number(await value(db,'SELECT sum(bonus+bonus_locked) AS value FROM profiles')),0);
+  });
+});
+
+test('only open bonus-funded tickets are voided and only 60 real stake is refunded', async () => {
+  await run(async db => {
+    assert.equal(await value(db,"SELECT status::text AS value FROM bets WHERE code='CASH'"),'abierta');
+    assert.equal(Number(await value(db,"SELECT count(*) AS value FROM bets WHERE code IN ('PURE','MIXED') AND status='anulada'")),2);
+    assert.equal(Number(await value(db,`SELECT balance AS value FROM profiles WHERE id='${user}'`)),311);
+    assert.equal(Number(await value(db,"SELECT sum(cash_refunded) AS value FROM bonus_retirement_audit WHERE operation='open-bet-v1'")),60);
+    assert.equal(Number(await value(db,'SELECT count(*) AS value FROM bets')),6);
+    assert.equal(Number(await value(db,'SELECT count(*) AS value FROM bet_selections')),3);
+  });
+});
+
+test('rerunning retirement cannot refund the same ticket twice', async () => {
+  await run(async db => {
+    await db.exec(retirement);
+    assert.equal(Number(await value(db,`SELECT balance AS value FROM profiles WHERE id='${user}'`)),311);
+    assert.equal(Number(await value(db,"SELECT count(*) AS value FROM wallet_transactions WHERE label LIKE 'Anulación de apuesta%'")),1);
+  });
+});
+
+test('direct bonus ticket inserts fail without blocking cash tickets', async () => {
+  await run(async db => {
+    await assert.rejects(db.exec(`INSERT INTO bets(id,user_id,stake,bonus_used) VALUES('10000000-0000-0000-0000-000000000007','${user}',10,10);`),/desactivados/);
+    await db.exec(`INSERT INTO bets(id,user_id,code,stake,bonus_used) VALUES('10000000-0000-0000-0000-000000000008','${user}','NEWCASH',10,0);`);
+    assert.equal(Number(await value(db,"SELECT count(*) AS value FROM bets WHERE code='NEWCASH'")),1);
+  });
+});
+
+test('uncredited pure bonus payouts are removed but cash pending payouts still release', async () => {
+  await run(async db => {
+    assert.equal(Number(await value(db,"SELECT pending_payout AS value FROM bets WHERE code='BONUSWIN'")),0);
+    await db.exec(`SELECT release_pending_payouts('${user}');`);
+    assert.equal(Number(await value(db,"SELECT pending_payout AS value FROM bets WHERE code='CASHWIN'")),0);
+    assert.equal(Number(await value(db,"SELECT pending_payout AS value FROM bets WHERE code='MIXEDWIN'")),100);
+    assert.equal(Number(await value(db,`SELECT balance AS value FROM profiles WHERE id='${user}'`)),411);
+  });
+});
+
+test('unverified historic cash winnings and insurance are preserved for review', async () => {
+  await run(async db => {
+    assert.equal(await value(db,`SELECT insurance_status AS value FROM profiles WHERE id='${user}'`),'activa');
+    assert.equal(Number(await value(db,"SELECT payout AS value FROM bets WHERE code='BONUSWIN'")),400);
+    assert.equal(Number(await value(db,"SELECT count(*) AS value FROM wallet_transactions WHERE label='Apuesta ganada' AND amount=300")),1);
+    const reports = await db.exec(review);
+    const first = reports[0];
+    assert.ok(first);
+    const won = first.rows.find(row => row['code']==='BONUSWIN');
+    assert.ok(won);
+    assert.equal(Number(won['historical_cash_credit_before_retirement']),300);
+  });
+});
+
+test('ordinary accounts cannot approve deposits or read retirement snapshots', async () => {
+  await run(async db => {
+    await db.exec(`SELECT set_config('request.jwt.claim.sub','${user}',false);`);
+    await assert.rejects(db.exec("SELECT admin_decide_deposit('20000000-0000-0000-0000-000000000001',true);"),/No autorizado/);
+    await db.exec('SET ROLE authenticated;');
+    assert.equal(Number(await value(db,'SELECT count(*) AS value FROM bonus_retirement_audit')),0);
+    await db.exec('RESET ROLE;');
+  });
+});

@@ -159,9 +159,9 @@ function TermsPage() {
 
       <h2>11. Bonos y promociones</h2>
       <p>
-        Cada promoción se rige por sus condiciones particulares, que prevalecen sobre las generales.
-        Los bonos no son retirables hasta cumplir los requisitos de liberación indicados y pueden
-        ser retirados en caso de abuso.
+        Los bonos de depósito y de bienvenida han sido desactivados para todas las cuentas,
+        incluidas las existentes. No se conceden nuevos bonos ni se aceptan apuestas con saldo
+        promocional. Los registros históricos se conservan para la revisión de operaciones.
       </p>
 
       <h2>12. Condiciones operativas de la cuenta</h2>

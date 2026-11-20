@@ -87,7 +87,7 @@ type WithdrawalRow = Awaited<ReturnType<typeof getMyWithdrawals>>[number];
 
 function WalletPage() {
   const { mode: modeParam } = Route.useSearch();
-  const { balance, bonusLocked, user, country, fullName, refresh } = useApp();
+  const { balance, user, country, fullName, refresh } = useApp();
   const [mode, setMode] = useState<"deposit" | "withdraw">(modeParam ?? "deposit");
   useEffect(() => { if (modeParam) setMode(modeParam); }, [modeParam]);
   const [amountStr, setAmountStr] = useState("");
@@ -304,22 +304,6 @@ function WalletPage() {
     <div className="px-3 pb-4 pt-3">
       <div className="surface-card rounded-xl p-4">
         <BalanceBreakdown />
-        <Link
-          to="/bonus"
-          className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-gold/40 bg-elevated px-3 py-2"
-        >
-          <span className="min-w-0 text-xs text-muted-foreground">
-            Bono (no retirable)
-            {bonusLocked > 0 && (
-              <>
-                <br />
-                Por liberar con tus depósitos:{" "}
-                <b className="text-gold">{money(bonusLocked)}</b>
-              </>
-            )}
-          </span>
-          <span className="shrink-0 text-[10px] font-bold text-gold">VER BONO</span>
-        </Link>
       </div>
 
       {(pendingRequests.length > 0 || openRequestsError) && (

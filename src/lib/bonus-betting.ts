@@ -1,6 +1,10 @@
 export function canUseBonus(selections: readonly { commenceTime?: string | null; hidden?: boolean }[], now = Date.now()): boolean {
-  return selections.length > 0 && selections.every(s => {
-    const start = s.commenceTime ? Date.parse(s.commenceTime) : NaN;
-    return !s.hidden && Number.isFinite(start) && start > now;
-  });
+  // Keep the legacy signature for callers; the promotion is retired globally.
+  void selections;
+  void now;
+  return false;
+}
+
+export function assertCashFunding(useBonus: boolean): void {
+  if (useBonus) throw new Error("Los bonos de depósito han sido desactivados.");
 }

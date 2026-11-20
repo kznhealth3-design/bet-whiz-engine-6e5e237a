@@ -8,8 +8,6 @@ import { useFx } from "@/lib/fx";
 import { formatAmountInput, parseAmount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { Switch } from "@/components/ui/switch";
-import { canUseBonus } from "@/lib/bonus-betting";
 
 const QUICK = [50, 100, 250, 500];
 
@@ -35,7 +33,6 @@ export function BetSlip() {
     placeBet,
     placeSingles,
     balance,
-    bonus,
     user,
     authReady,
     membershipActive,
@@ -44,9 +41,6 @@ export function BetSlip() {
   const [singleStakes, setSingleStakes] = useState<Record<string, string>>({});
   const [mode, setMode] = useState<"multiple" | "simples">("multiple");
   const [busy, setBusy] = useState(false);
-  const [useBonus, setUseBonus] = useState(false);
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
   const navigate = useNavigate();
   const { toLocal } = useFx();
 
@@ -62,8 +56,6 @@ export function BetSlip() {
   const fixedStake = vipFixedUsd > 0 ? toLocal(vipFixedUsd) : 0;
   const stakeLocked = fixedStake > 0;
   const singlesTotal = slip.reduce((a, s) => a + parseAmount(singleStakes[s.id] ?? ""), 0);
-  const bonusAllowed = canUseBonus(slip, now);
-  useEffect(() => { if (!bonusAllowed || !slipOpen) setUseBonus(false); }, [bonusAllowed, slipOpen]);
   // Con un pronóstico VIP en el boleto el monto queda fijado automáticamente.
   useEffect(() => {
     if (!slipOpen) return;
@@ -100,13 +92,8 @@ export function BetSlip() {
       );
       return;
     }
-    if (useBonus && !canUseBonus(slip)) {
-      setUseBonus(false);
-      toast.error("El bono solo se puede usar en partidos que no han comenzado.");
-      return;
-    }
-    if ((asSingles ? singlesTotal : stake) > (useBonus ? bonus : balance)) {
-      toast.error(useBonus ? "Saldo de bono insuficiente" : "Saldo disponible insuficiente");
+    if ((asSingles ? singlesTotal : stake) > balance) {
+      toast.error("Saldo disponible insuficiente");
       return;
     }
     if (hasHidden && !membershipActive) {
@@ -133,7 +120,7 @@ export function BetSlip() {
         return;
       }
       setBusy(true);
-      const res = await placeSingles(stakes, useBonus);
+      const res = await placeSingles(stakes);
       setBusy(false);
       if (!res.ok) return void toast.error(res.message);
       setSingleStakes({});
@@ -146,7 +133,7 @@ export function BetSlip() {
       return;
     }
     setBusy(true);
-    const res = await placeBet(stake, useBonus);
+    const res = await placeBet(stake);
     setBusy(false);
     if (!res.ok) {
       toast.error(res.message);
@@ -322,18 +309,6 @@ export function BetSlip() {
                 )
               )}
 
-              {user && (
-                <div className="border-y border-border py-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <label htmlFor="bet-bonus" className="text-xs">
-                      Usar bono <b className="ml-2 text-gold">{money(bonus)}</b>
-                    </label>
-                    <Switch id="bet-bonus" checked={useBonus && bonusAllowed} onCheckedChange={setUseBonus} disabled={!bonusAllowed || bonus <= 0 || busy} aria-label="Usar bono" />
-                  </div>
-                  {!bonusAllowed && <p className="mt-2 text-[10px] text-muted-foreground">El bono no está disponible para partidos en vivo ni pronósticos VIP.</p>}
-                </div>
-              )}
-
               <div className="flex justify-between text-xs text-muted-foreground">
                 <span>Tipo</span>
                 <span className="font-bold text-foreground">
@@ -374,7 +349,7 @@ export function BetSlip() {
               )}
               <p className="text-[10px] text-muted-foreground">
                 {user
-                  ? `${useBonus ? "Saldo de bono" : "Saldo disponible"}: ${money(useBonus ? bonus : balance)}`
+                  ? `Saldo disponible: ${money(balance)}`
                   : "Inicia sesión para apostar"}
               </p>
               <button

@@ -12,10 +12,10 @@ export const Route = createFileRoute("/promotions")({
       {
         name: "description",
         content:
-          "Bono de bienvenida del 100%, combinadas potenciadas, cashout y recompensas VIP exclusivas.",
+          "Consulta las promociones disponibles, las apuestas deportivas y los servicios VIP de APUESTAVIP.",
       },
       { property: "og:title", content: "Promociones | VIPBET" },
-      { property: "og:description", content: "Bonos y recompensas exclusivas para apostadores." },
+      { property: "og:description", content: "Promociones y servicios VIP de APUESTAVIP." },
     ],
   }),
   component: PromotionsPage,

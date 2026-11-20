@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
+import { assertCashFunding } from "./bonus-betting";
 
 type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
@@ -44,34 +45,7 @@ export const getProfile = createServerFn({ method: "GET" })
     if (lastError) throw new Error(lastError);
     if (data && data["bonus_locked"] === undefined) data["bonus_locked"] = 0;
 
-    if (data) {
-      // Legacy repair: accounts created before the FX fix received the welcome
-      // bonus as a raw 500 in their local currency. Convert it once.
-      const row = data as Record<string, unknown>;
-      const currency = String(row["currency"] ?? "USD").toUpperCase();
-      const bonus = Number(row["bonus"] ?? 0);
-      const locked = Number(row["bonus_locked"] ?? 0);
-      if (currency !== "USD" && (bonus === 500 || locked === 500)) {
-        const { data: local } = await context.supabase.rpc("usd_to_local", {
-          _usd: 500,
-          _currency: currency,
-        });
-        const converted = Number(local ?? 0);
-        if (converted > 500) {
-          const patch: { bonus?: number; bonus_locked?: number } = {};
-          if (bonus === 500) patch.bonus = converted;
-          if (locked === 500) patch.bonus_locked = converted;
-          const { error: fixError } = await context.supabase
-            .from("profiles")
-            .update(patch)
-            .eq("id", context.userId);
-          if (!fixError) Object.assign(row, patch);
-        }
-      }
-      return data as unknown as ProfileRow;
-    }
-
-
+    if (data) return data as unknown as ProfileRow;
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const metadata = (context.claims?.user_metadata ?? {}) as Record<string, unknown>;
@@ -80,11 +54,6 @@ export const getProfile = createServerFn({ method: "GET" })
     const lastName = typeof metadata["last_name"] === "string" ? metadata["last_name"] : null;
     const currency =
       typeof metadata["currency"] === "string" ? metadata["currency"].toUpperCase() : "USD";
-    const { data: localizedWelcomeBonus, error: conversionError } = await context.supabase.rpc(
-      "usd_to_local",
-      { _usd: 500, _currency: currency },
-    );
-    if (conversionError) throw new Error(conversionError.message);
     const { data: created, error: createError } = await supabaseAdmin
       .from("profiles")
       .upsert({
@@ -104,7 +73,7 @@ export const getProfile = createServerFn({ method: "GET" })
         country: typeof metadata["country"] === "string" ? metadata["country"] : null,
         currency,
         bonus: 0,
-        bonus_locked: Number(localizedWelcomeBonus),
+        bonus_locked: 0,
         membership_plan:
           typeof metadata["membership_plan"] === "string"
             ? metadata["membership_plan"]
@@ -185,24 +154,8 @@ export const placeBet = createServerFn({ method: "POST" })
     return { ...d, useBonus: d.useBonus === true };
   })
   .handler(async ({ data, context }) => {
-    let selections = data.selections;
-    if (data.useBonus) {
-      const { fetchEventStates } = await import("./odds.server");
-      const states = await fetchEventStates(selections.map(s => s.eventId));
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      selections = selections.map(s => {
-        const state = states.find(event => event.id === s.eventId);
-        const start = state ? Date.parse(state.commenceTime) : NaN;
-        if (!state || state.live || state.completed || !Number.isFinite(start) || start <= Date.now()) {
-          throw new Error("El bono solo se puede usar en partidos próximos con horario confirmado.");
-        }
-        return { ...s, commenceTime: state.commenceTime };
-      });
-      const { error: verificationError } = await supabaseAdmin.from("bonus_event_states").upsert(
-        states.map(state => ({ event_id: state.id, commence_time: state.commenceTime, live: state.live, completed: state.completed, checked_at: new Date().toISOString() })),
-      );
-      if (verificationError) throw new Error("No se pudo verificar el partido. Inténtalo de nuevo.");
-    }
+    assertCashFunding(data.useBonus);
+    const selections = data.selections;
     const { data: betId, error } = await context.supabase.rpc("place_bet", {
       _stake: data.stake,
       _selections: selections.map(s => ({ ...s, useBonus: data.useBonus })) as unknown as never,

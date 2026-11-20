@@ -5,7 +5,6 @@ import {
   Check,
   ChevronRight,
   Crown,
-  Gift,
   Shield,
 } from "lucide-react";
 import heroImage from "@/assets/hero-sports.jpg";
@@ -44,7 +43,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "VIPBET — Apuestas de élite" },
       {
         property: "og:description",
-        content: "Cuotas premium en vivo, cashout instantáneo y bono de bienvenida del 100%.",
+        content: "Cuotas premium en vivo, cashout instantáneo y membresía VIP.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -317,24 +316,6 @@ function Index() {
         ))}
       </Section>
 
-      <Link
-        to="/bonus"
-        className="surface-card mx-3 mt-3 flex items-center gap-3 rounded-xl p-3"
-      >
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-elevated">
-          <Gift className="size-6 text-gold" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-sm font-bold">BONO DE BIENVENIDA</p>
-          <p className="text-xs text-muted-foreground">
-            Se libera <span className="font-bold text-gold">poco a poco</span> con cada{" "}
-            <span className="text-gold">depósito</span>
-          </p>
-        </div>
-        <span className="gold-gradient shrink-0 rounded-lg px-3 py-2.5 font-display text-[11px] font-bold text-primary-foreground">
-          RECLAMAR AHORA
-        </span>
-      </Link>
       <SiteFooter />
     </div>
   );
