@@ -35,3 +35,19 @@ export function UsdtLogo({ className = "size-4" }: { className?: string }) {
     </svg>
   );
 }
+
+/** Official Bitcoin (BTC) mark drawn inline so it never fails to load. */
+export function BtcLogo({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true">
+      <circle cx="12" cy="12" r="12" fill="#F7931A" />
+      <rect x="8.6" y="4" width="1.5" height="3.4" rx="0.3" fill="#fff" />
+      <rect x="11.9" y="4" width="1.5" height="3.4" rx="0.3" fill="#fff" />
+      <rect x="8.6" y="16.8" width="1.5" height="3.4" rx="0.3" fill="#fff" />
+      <rect x="11.9" y="16.8" width="1.5" height="3.4" rx="0.3" fill="#fff" />
+      <rect x="7" y="7" width="2.6" height="10.2" rx="0.3" fill="#fff" />
+      <path d="M9.6 7h3.4a2.55 2.55 0 0 1 0 5.1H9.6z" fill="#fff" />
+      <path d="M9.6 12.1h4a2.55 2.55 0 0 1 0 5.1h-4z" fill="#fff" />
+    </svg>
+  );
+}

@@ -33,7 +33,7 @@ import {
 import { money } from "@/lib/sports";
 import { MIN_DEPOSIT_USD, useFx } from "@/lib/fx";
 import { banksOf, MIN_WITHDRAW_USD } from "@/lib/banks";
-import { BankLogo, UsdtLogo } from "@/components/bank-logo";
+import { BankLogo, BtcLogo, UsdtLogo } from "@/components/bank-logo";
 import { Button } from "@/components/ui/button";
 import { depositMethodsForCountry, selectedDepositMethod } from "@/lib/deposit-methods";
 import { openSmartsuppChat, SUPPORT_MESSAGES } from "@/lib/support";
@@ -404,6 +404,8 @@ function WalletPage() {
                   </span>
                 ) : m === "Cripto (USDT)" ? (
                   <UsdtLogo className="size-4" />
+                ) : m === "Cripto (BTC)" ? (
+                  <BtcLogo className="size-4" />
                 ) : (
                   <Landmark className="size-4" />
                 )}

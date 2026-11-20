@@ -14,6 +14,11 @@ test("the deposit message names the bank transfer method", () => {
   assert.match(msg, /mediante Transferencia\./);
 });
 
+test("the deposit message names Bitcoin when BTC is picked", () => {
+  const msg = SUPPORT_MESSAGES.deposit("100 US$", "Sofia Ruiz", "sofia@mail.com", "Cripto (BTC)");
+  assert.match(msg, /mediante Cripto \(BTC\)/);
+});
+
 test("the deposit message still works with no method known", () => {
   const msg = SUPPORT_MESSAGES.deposit("50 US$");
   assert.match(msg, /mediante —/);

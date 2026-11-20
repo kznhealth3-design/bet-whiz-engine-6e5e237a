@@ -65,6 +65,7 @@ const EXACT: Record<string, string> = {
   "Banco del Tesoro": "bt.gob.ve", "Banplus": "banplus.com", "Bancamiga": "bancamiga.com",
   "Banque Heritage": "heritage.ch",
   "Cripto (USDT)": "tether.to",
+  "Cripto (BTC)": "bitcoin.org",
 };
 
 export function bankDomain(name: string): string | null {
