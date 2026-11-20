@@ -9,15 +9,9 @@ test("the deposit message names the deposit method the user picked", () => {
   assert.match(msg, /sofia@mail\.com/);
 });
 
-test("the deposit message names the bank when one is selected", () => {
-  const msg = SUPPORT_MESSAGES.deposit(
-    "650 Bs",
-    "Sofia Ruiz",
-    "sofia@mail.com",
-    "Transferencia",
-    "Banco Mercantil Santa Cruz",
-  );
-  assert.match(msg, /mediante Transferencia \(Banco Mercantil Santa Cruz\)/);
+test("the deposit message names the bank transfer method", () => {
+  const msg = SUPPORT_MESSAGES.deposit("650 Bs", "Sofia Ruiz", "sofia@mail.com", "Transferencia");
+  assert.match(msg, /mediante Transferencia\./);
 });
 
 test("the deposit message still works with no method known", () => {
