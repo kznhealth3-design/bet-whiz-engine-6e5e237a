@@ -37,3 +37,5 @@
 - [x] User reported running both Vercel retirement and read-only review SQL scripts; external execution not independently verified
 - [ ] Deploy bonus retirement app changes to Vercel — awaiting confirmation of redeployment
 - [ ] Remove existing bonus-derived winnings and cancel insurance paid from them on Vercel — bet-only report shows bonus-funded payouts of 495.00, 731.88 and 511.50; still awaiting wallet, deposit and insurance evidence from the single-result review to preserve legitimate funds
+- [x] Prepared and tested targeted insurance cancellation for the operator-confirmed 511.50 bonus win; matching account, source ticket and insurance debit required, balances unchanged
+- [ ] Execute targeted 511.50-funded insurance cancellation — user must run the supplied SQL in the external Vercel-connected database

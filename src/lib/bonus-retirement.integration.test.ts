@@ -6,6 +6,7 @@ import { PGlite } from '@electric-sql/pglite';
 const retirement = readFileSync(new URL('../../supabase/terminate-deposit-bonuses.sql', import.meta.url), 'utf8');
 const review = readFileSync(new URL('../../supabase/bonus-retirement-review.sql', import.meta.url), 'utf8');
 const combinedReview = readFileSync(new URL('../../supabase/bonus-retirement-review-single.sql', import.meta.url), 'utf8');
+const cancelInsurance = readFileSync(new URL('../../supabase/cancel-confirmed-bonus-insurance.sql', import.meta.url), 'utf8');
 const user = '00000000-0000-0000-0000-000000000001';
 const admin = '00000000-0000-0000-0000-000000000002';
 
@@ -161,4 +162,41 @@ test('single-result review includes full funding and insurance evidence without 
     assert.equal(Number(await value(db,`SELECT balance AS value FROM profiles WHERE id='${user}'`)),before);
     assert.equal(await value(db,`SELECT insurance_status AS value FROM profiles WHERE id='${user}'`),'activa');
   });
+});
+
+async function confirmedInsuranceFixture(db: PGlite, withPayment = true) {
+  await db.exec(`
+    INSERT INTO profiles(id,balance,insurance_status,insurance_activated_at,insurance_expires_at)
+    VALUES('a2b9d77f-aa5a-4a5f-af54-b2ea5fb3028a',161.50,'activa','2026-11-20T20:07:00Z','2027-11-20T20:07:00Z');
+    INSERT INTO bets(id,user_id,code,stake,bonus_used,status,payout,settled_at)
+    VALUES('d5b1df9d-4621-4cbf-ba56-dfdb5b82d801','a2b9d77f-aa5a-4a5f-af54-b2ea5fb3028a','AV-7F32055F',100,100,'ganada',511.50,'2026-11-20T20:06:44.967029Z');
+    ${withPayment ? "INSERT INTO wallet_transactions(user_id,label,amount,created_at) VALUES('a2b9d77f-aa5a-4a5f-af54-b2ea5fb3028a','Seguro de apuestas (1 año)',-250,'2026-11-20T20:07:00Z');" : ''}
+  `);
+}
+
+test('operator-confirmed 511.50-funded insurance becomes inactive without taking or refunding cash', async () => {
+  const db = await fixture();
+  try {
+    await confirmedInsuranceFixture(db);
+    await db.exec(retirement);
+    await db.exec(cancelInsurance);
+    assert.equal(await value(db,"SELECT insurance_status AS value FROM profiles WHERE id='a2b9d77f-aa5a-4a5f-af54-b2ea5fb3028a'"),'inactiva');
+    assert.equal(Number(await value(db,"SELECT balance AS value FROM profiles WHERE id='a2b9d77f-aa5a-4a5f-af54-b2ea5fb3028a'")),161.50);
+    assert.equal(await value(db,`SELECT insurance_status AS value FROM profiles WHERE id='${user}'`),'activa');
+    assert.equal(Number(await value(db,"SELECT count(*) AS value FROM wallet_transactions WHERE user_id='a2b9d77f-aa5a-4a5f-af54-b2ea5fb3028a'")),1);
+    await db.exec(cancelInsurance);
+    assert.equal(Number(await value(db,"SELECT count(*) AS value FROM bonus_retirement_audit WHERE operation='confirmed-insurance-51150-v1'")),1);
+  } finally { await db.close(); }
+});
+
+test('511.50 insurance cancellation stops without a matching recorded payment', async () => {
+  const db = await fixture();
+  try {
+    await confirmedInsuranceFixture(db,false);
+    await db.exec(retirement);
+    await assert.rejects(db.exec(cancelInsurance),/matching insurance payment was not found/);
+    await db.exec('ROLLBACK;');
+    assert.equal(await value(db,"SELECT insurance_status AS value FROM profiles WHERE id='a2b9d77f-aa5a-4a5f-af54-b2ea5fb3028a'"),'activa');
+    assert.equal(Number(await value(db,"SELECT balance AS value FROM profiles WHERE id='a2b9d77f-aa5a-4a5f-af54-b2ea5fb3028a'")),161.50);
+  } finally { await db.close(); }
 });
