@@ -14,6 +14,13 @@ type Movement = { label: string; amount: number | string; created_at: string };
 type Request = { status: string; amount: number | string; created_at: string };
 type Deposit = Request & { expires_at: string };
 
+export function openWalletRequests<D extends Deposit, W extends Request>(deposits: readonly D[], withdrawals: readonly W[]) {
+  return [
+    ...deposits.filter(isDepositOpen).map(row => ({ kind: "deposit" as const, row })),
+    ...withdrawals.filter(isWithdrawalOpen).map(row => ({ kind: "withdrawal" as const, row })),
+  ].sort((a, b) => new Date(b.row.created_at).getTime() - new Date(a.row.created_at).getTime());
+}
+
 /** Stable sort: open rows keep their relative order and lead the list. */
 export function openFirst<T>(rows: readonly T[], isOpen: (row: T) => boolean): T[] {
   return rows.slice().sort((a, b) => Number(isOpen(b)) - Number(isOpen(a)));
@@ -21,7 +28,8 @@ export function openFirst<T>(rows: readonly T[], isOpen: (row: T) => boolean): T
 
 export function isDepositOpen(deposit: Deposit): boolean {
   return (
-    deposit.status === "pendiente" && new Date(deposit.expires_at).getTime() > Date.now()
+    deposit.status === "procesando" ||
+    (deposit.status === "pendiente" && new Date(deposit.expires_at).getTime() > Date.now())
   );
 }
 

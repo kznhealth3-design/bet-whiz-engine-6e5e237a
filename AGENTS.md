@@ -21,3 +21,4 @@
 - Keep membership-card ornamentation as scoped CSS tokens and decorative vectors, with live member fields rendered separately, so artwork stays crisp without baking account details into an image.
 - Membership IDs are derived deterministically from the account UUID (src/lib/member-id.ts) so every member has a stable ID without a database migration on either backend.
 - Share withdrawal action eligibility between admin UI and server validation; keep decisions in the authenticated, role-checking atomic database RPC and verify its returned status before follow-up writes, so processing or unchanged requests cannot be falsely marked decided.
+- Show open wallet requests in one date-ordered section before forms and history, using own-user untruncated reads so old pending requests cannot disappear behind recent completed records.

@@ -27,3 +27,4 @@
 - [ ] Deploy visit-only processing to Vercel — awaiting user deployment
 - [x] Restore admin withdrawal action visibility and validate decisions without database changes (10 tests; authenticated panel checked)
 - [ ] Verify withdrawal actions on Vercel — external site is paused and its withdrawal statuses/database are not accessible
+- [x] Show all open deposits and withdrawals together before wallet forms and history; own-user untruncated query and seven tests verified

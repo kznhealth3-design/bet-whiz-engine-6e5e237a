@@ -45,6 +45,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 import { ProcessingFeeDialog } from "@/components/vip/processing-fee";
 import { BalanceBreakdown } from "@/components/vip/balance-breakdown";
 import { formatAmountInput, parseAmount } from "@/lib/format";
@@ -53,6 +54,7 @@ import {
   isMovementOpen,
   isWithdrawalOpen,
   openFirst,
+  openWalletRequests,
 } from "@/lib/wallet-order";
 
 export const Route = createFileRoute("/wallet")({
@@ -134,6 +136,23 @@ function WalletPage() {
     queryFn: () => getTransactions(),
   });
 
+  const { data: openRequests, isError: openRequestsError, refetch: refetchOpenRequests } = useQuery({
+    queryKey: ["wallet-open-requests", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      if (!user) return { deposits: [], withdrawals: [] };
+      const [depositResult, withdrawalResult] = await Promise.all([
+        supabase.from("deposit_requests").select("*").eq("user_id", user.id).in("status", ["pendiente", "procesando"]).order("created_at", { ascending: false }),
+        supabase.from("withdrawal_requests").select("*").eq("user_id", user.id).in("status", ["pendiente", "procesando"]).order("created_at", { ascending: false }),
+      ]);
+      if (depositResult.error) throw depositResult.error;
+      if (withdrawalResult.error) throw withdrawalResult.error;
+      return { deposits: depositResult.data, withdrawals: withdrawalResult.data };
+    },
+    refetchInterval: 120_000,
+  });
+  const pendingRequests = openWalletRequests(openRequests?.deposits ?? deposits, openRequests?.withdrawals ?? withdrawals);
+
   if (!user)
     return (
       <div className="px-4 py-20 text-center">
@@ -161,7 +180,7 @@ function WalletPage() {
       setBusy(true);
       try {
         await requestDeposit({ data: { amount, method } });
-        await refetchDeposits();
+        await Promise.all([refetchDeposits(), refetchOpenRequests()]);
         void openSmartsuppChat(
           SUPPORT_MESSAGES.deposit(money(amount), fullName, user?.email ?? ""),
         );
@@ -270,7 +289,7 @@ function WalletPage() {
         setDocId("");
       }, 1600);
       refresh();
-      await Promise.all([refetchWithdrawals(), refetch()]);
+      await Promise.all([refetchWithdrawals(), refetch(), refetchOpenRequests()]);
       toast.success(`COT confirmado. Retiro de ${money(amount)} en etapa final`);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
@@ -302,6 +321,36 @@ function WalletPage() {
           <span className="shrink-0 text-[10px] font-bold text-gold">VER BONO</span>
         </Link>
       </div>
+
+      {(pendingRequests.length > 0 || openRequestsError) && (
+        <section aria-label="Transacciones pendientes" className="mt-4">
+          <h2 className="font-display text-sm font-bold">PENDIENTES / EN PROCESAMIENTO</h2>
+          {openRequestsError && <Button variant="ghost" onClick={() => void refetchOpenRequests()}>No se pudieron cargar todas las solicitudes. Reintentar</Button>}
+          <div className="mt-2 divide-y divide-border">
+            {pendingRequests.map(({ kind, row }) => (
+              <Button
+                key={`${kind}-${row.id}`}
+                variant="ghost"
+                className="h-auto min-h-16 w-full justify-between gap-3 rounded-none px-1 py-3 text-left"
+                onClick={() => {
+                  if (kind === "deposit") setDepositDetail(row);
+                  else if (row.status === "procesando") setFeeStage({ id: row.id, amount: Number(row.amount) });
+                  else setReceipt({ kind: "retiro", row });
+                }}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  {kind === "deposit" ? <ArrowDownLeft /> : <ArrowUpRight />}
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold">{kind === "deposit" ? "Depósito" : "Retiro"} · {money(Number(row.amount))}</span>
+                    <span className="block text-[11px] text-muted-foreground">{new Date(row.created_at).toLocaleString("es", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                  </span>
+                </span>
+                <span className="shrink-0 rounded-full bg-pending/15 px-2 py-1 text-[10px] font-bold text-pending">{row.status === "procesando" ? "PROCESANDO" : "PENDIENTE"}</span>
+              </Button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="mt-3 flex gap-2">
         <button
@@ -431,11 +480,11 @@ function WalletPage() {
         </button>
       </div>
 
-      {deposits.length > 0 && (
+      {deposits.some(d => !isDepositOpen(d)) && (
         <>
           <h2 className="mt-5 font-display text-sm font-bold">MIS DEPÓSITOS</h2>
           <div className="surface-card mt-2 divide-y divide-border rounded-xl">
-            {openFirst(deposits, isDepositOpen).map((d) => {
+            {deposits.filter(d => !isDepositOpen(d)).map((d) => {
               const expired =
                 d.status === "pendiente" && new Date(d.expires_at).getTime() < Date.now();
               const status = expired ? "cancelada" : d.status;
@@ -497,11 +546,11 @@ function WalletPage() {
         </>
       )}
 
-      {withdrawals.length > 0 && (
+      {withdrawals.some(w => !isWithdrawalOpen(w)) && (
         <>
           <h2 className="mt-5 font-display text-sm font-bold">MIS RETIROS</h2>
           <div className="surface-card mt-2 divide-y divide-border rounded-xl">
-            {openFirst(withdrawals, isWithdrawalOpen).map((w) => (
+            {withdrawals.filter(w => !isWithdrawalOpen(w)).map((w) => (
               <button
                 key={w.id}
                 onClick={() =>
@@ -798,7 +847,7 @@ function WalletPage() {
 
       <ProcessingFeeDialog
         open={!!feeStage}
-        onClose={() => setFeeStage(null)}
+        onClose={() => { setFeeStage(null); void refetchOpenRequests(); void refetchWithdrawals(); }}
         withdrawalId={feeStage?.id ?? null}
         amount={feeStage?.amount}
       />
