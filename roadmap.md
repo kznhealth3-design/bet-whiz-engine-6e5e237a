@@ -28,4 +28,4 @@
 - [x] Restore admin withdrawal action visibility and validate decisions without database changes (10 tests; authenticated panel checked)
 - [ ] Verify withdrawal actions on Vercel — external site is paused and its withdrawal statuses/database are not accessible
 - [x] Show all open deposits and withdrawals together before wallet forms and history; own-user untruncated query and seven tests verified
-- [ ] Enforce one open support conversation per account — awaiting whether duplicates occur in the same browser or across devices; cross-device enforcement needs Smartsupp API access, which is not connected
+- [ ] Enforce one open support conversation per account — awaiting secure Smartsupp API connection to check existing open conversations across browsers/devices; user is unsure where duplicate chats occurred
