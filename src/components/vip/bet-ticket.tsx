@@ -156,7 +156,7 @@ export function BetTicket({ bet, defaultOpen = false }: { bet: TicketBet; defaul
         <div className="animate-fade-in">
           <div className="space-y-1.5 bg-card p-1.5">
             {bet.bet_selections.map((s) => {
-              const masked = isVipMarket(s.market) && s.result === "abierta";
+              const masked = isVipMarket(s.market) && (s.result === "abierta" || s.result === "anulada");
               const leg = STATUS_UI[s.result] ?? STATUS_UI['abierta']!;
               const live = s.event_id ? states.get(s.event_id) : undefined;
               const liveScore =

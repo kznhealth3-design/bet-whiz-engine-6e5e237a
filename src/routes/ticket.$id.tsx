@@ -141,7 +141,7 @@ function TicketPage() {
       </h2>
       <div className="surface-card mt-2 divide-y divide-border rounded-xl">
         {bet.bet_selections.map((s) => {
-          const masked = isVipMarket(s.market) && s.result === "abierta";
+          const masked = isVipMarket(s.market) && (s.result === "abierta" || s.result === "anulada");
           const live = s.event_id ? states.get(s.event_id) : undefined;
           const liveScore =
             live && (live.live || live.completed) && live.homeScore !== null
