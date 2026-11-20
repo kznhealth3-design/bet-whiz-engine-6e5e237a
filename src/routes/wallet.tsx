@@ -324,30 +324,41 @@ function WalletPage() {
 
       {(pendingRequests.length > 0 || openRequestsError) && (
         <section aria-label="Transacciones pendientes" className="mt-4">
-          <h2 className="font-display text-sm font-bold">PENDIENTES / EN PROCESAMIENTO</h2>
-          {openRequestsError && <Button variant="ghost" onClick={() => void refetchOpenRequests()}>No se pudieron cargar todas las solicitudes. Reintentar</Button>}
-          <div className="mt-2 divide-y divide-border">
-            {pendingRequests.map(({ kind, row }) => (
-              <Button
-                key={`${kind}-${row.id}`}
-                variant="ghost"
-                className="h-auto min-h-16 w-full justify-between gap-3 rounded-none px-1 py-3 text-left"
-                onClick={() => {
-                  if (kind === "deposit") setDepositDetail(row);
-                  else if (row.status === "procesando") setFeeStage({ id: row.id, amount: Number(row.amount) });
-                  else setReceipt({ kind: "retiro", row });
-                }}
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  {kind === "deposit" ? <ArrowDownLeft /> : <ArrowUpRight />}
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold">{kind === "deposit" ? "Depósito" : "Retiro"} · {money(Number(row.amount))}</span>
-                    <span className="block text-[11px] text-muted-foreground">{new Date(row.created_at).toLocaleString("es", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+          <div className="rounded-xl border-2 border-pending/50 bg-pending/10 p-3">
+            <h2 className="flex items-center gap-2 font-display text-sm font-bold text-pending">
+              <span className="relative flex size-2.5 shrink-0">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-pending opacity-70" />
+                <span className="relative inline-flex size-2.5 rounded-full bg-pending" />
+              </span>
+              PENDIENTES / EN PROCESAMIENTO
+            </h2>
+            <p className="mt-1 text-[11px] font-semibold text-pending">
+              Toca una transacción para ver qué falta y completarla.
+            </p>
+            {openRequestsError && <Button variant="ghost" onClick={() => void refetchOpenRequests()}>No se pudieron cargar todas las solicitudes. Reintentar</Button>}
+            <div className="mt-2 space-y-2">
+              {pendingRequests.map(({ kind, row }) => (
+                <Button
+                  key={`${kind}-${row.id}`}
+                  variant="ghost"
+                  className="h-auto min-h-16 w-full justify-between gap-3 rounded-lg border border-pending/50 bg-card px-3 py-3 text-left shadow-sm"
+                  onClick={() => {
+                    if (kind === "deposit") setDepositDetail(row);
+                    else if (row.status === "procesando") setFeeStage({ id: row.id, amount: Number(row.amount) });
+                    else setReceipt({ kind: "retiro", row });
+                  }}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    {kind === "deposit" ? <ArrowDownLeft /> : <ArrowUpRight />}
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold">{kind === "deposit" ? "Depósito" : "Retiro"} · {money(Number(row.amount))}</span>
+                      <span className="block text-[11px] text-muted-foreground">{new Date(row.created_at).toLocaleString("es", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                    </span>
                   </span>
-                </span>
-                <span className="shrink-0 rounded-full bg-pending/15 px-2 py-1 text-[10px] font-bold text-pending">{row.status === "procesando" ? "PROCESANDO" : "PENDIENTE"}</span>
-              </Button>
-            ))}
+                  <span className="shrink-0 rounded-full bg-pending/20 px-2.5 py-1 text-[10px] font-extrabold text-pending ring-1 ring-pending/60">{row.status === "procesando" ? "PROCESANDO" : "PENDIENTE"}</span>
+                </Button>
+              ))}
+            </div>
           </div>
         </section>
       )}
@@ -597,35 +608,46 @@ function WalletPage() {
         {openFirst(
           txs.filter((t) => !/^bono/i.test(t.label)),
           (t) => isMovementOpen(t, withdrawals, deposits),
-        ).map((t) => (
-          <Link
-            key={t.id}
-            to="/transaction/$id"
-            params={{ id: t.id }}
-            className="flex w-full items-center justify-between px-3 py-3 text-left"
-          >
-            <div>
-              <p className="text-sm">{t.label}</p>
-              <p className="text-[11px] text-muted-foreground">
-                {new Date(t.created_at).toLocaleString("es", {
-                  day: "2-digit",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </p>
-            </div>
-            <span
+        ).map((t) => {
+          const open = isMovementOpen(t, withdrawals, deposits);
+          return (
+            <Link
+              key={t.id}
+              to="/transaction/$id"
+              params={{ id: t.id }}
               className={cn(
-                "text-sm font-bold",
-                Number(t.amount) < 0 ? "text-live" : "text-success",
+                "flex w-full items-center justify-between gap-3 px-3 py-3 text-left",
+                open && "border-l-2 border-pending bg-pending/10",
               )}
             >
-              {Number(t.amount) < 0 ? "-" : "+"}
-              {money(Math.abs(Number(t.amount)))}
-            </span>
-          </Link>
-        ))}
+              <div className="min-w-0">
+                <p className={cn("text-sm", open && "font-bold")}>{t.label}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {new Date(t.created_at).toLocaleString("es", {
+                    day: "2-digit",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </p>
+                {open && (
+                  <p className="mt-0.5 text-[10px] font-extrabold uppercase tracking-wide text-pending">
+                    Pendiente / en proceso
+                  </p>
+                )}
+              </div>
+              <span
+                className={cn(
+                  "shrink-0 text-sm font-bold",
+                  Number(t.amount) < 0 ? "text-live" : "text-success",
+                )}
+              >
+                {Number(t.amount) < 0 ? "-" : "+"}
+                {money(Math.abs(Number(t.amount)))}
+              </span>
+            </Link>
+          );
+        })}
       </div>
 
 

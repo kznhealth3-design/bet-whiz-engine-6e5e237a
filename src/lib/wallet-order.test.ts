@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { openWalletRequests, isDepositOpen } from "./wallet-order";
+import { openWalletRequests, isDepositOpen, isMovementOpen } from "./wallet-order";
 
 const future = "2099-01-01T00:00:00Z";
 test("pending and processing deposits and withdrawals appear together newest first", () => {
@@ -23,4 +23,21 @@ test("expired pending deposits are excluded but processing deposits remain open"
 test("open request list is not limited to the latest twenty history entries", () => {
   const withdrawals = Array.from({ length: 25 }, (_, id) => ({ id, status: "procesando", amount: 10, created_at: "2026-11-20T10:00:00Z" }));
   assert.equal(openWalletRequests([], withdrawals).length, 25);
+});
+
+const at = (iso: string) => iso;
+test("a movement tied to an open withdrawal is highlighted as open", () => {
+  const withdrawals = [{ status: "pendiente", amount: 100, created_at: at("2026-11-20T10:00:00Z") }];
+  const movement = { label: "Retiro solicitado", amount: -100, created_at: at("2026-11-20T10:00:05Z") };
+  assert.equal(isMovementOpen(movement, withdrawals, []), true);
+});
+test("a movement tied to a finished withdrawal is not highlighted", () => {
+  const withdrawals = [{ status: "pagada", amount: 100, created_at: at("2026-11-20T10:00:00Z") }];
+  const movement = { label: "Retiro solicitado", amount: -100, created_at: at("2026-11-20T10:00:05Z") };
+  assert.equal(isMovementOpen(movement, withdrawals, []), false);
+});
+test("a refund is never highlighted as open", () => {
+  const withdrawals = [{ status: "pendiente", amount: 100, created_at: at("2026-11-20T10:00:00Z") }];
+  const movement = { label: "Retiro rechazado - reembolso", amount: 100, created_at: at("2026-11-20T10:00:05Z") };
+  assert.equal(isMovementOpen(movement, withdrawals, []), false);
 });
