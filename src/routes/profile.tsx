@@ -482,7 +482,7 @@ function SettingsPanel() {
 
   const rows: { key: "push" | "promos" | "sounds"; label: string }[] = [
     { key: "push", label: "Alertas de resultados" },
-    { key: "promos", label: "Promociones y bonos" },
+    { key: "promos", label: "Promociones" },
     { key: "sounds", label: "Sonidos en la app" },
   ];
   return (

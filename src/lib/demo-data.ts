@@ -1,6 +1,5 @@
 import promoInsurance from "@/assets/promo-insurance.jpg";
 import promoConfidence from "@/assets/promo-confidence.jpg";
-import promoParlay from "@/assets/promo-parlay.jpg";
 import promoCashout from "@/assets/promo-cashout.jpg";
 import promoLive from "@/assets/promo-live.jpg";
 import promoVip from "@/assets/promo-vip.jpg";
@@ -23,15 +22,6 @@ export const PROMOS = [
     subtitle: "LOS MEJORES EVENTOS,\nLAS MEJORES CUOTAS",
     cta: "APUESTA AHORA",
     to: "/sports" as const,
-  },
-  {
-    image: promoParlay,
-    id: "p2",
-    title: "COMBINADA",
-    highlight: "+50% EXTRA",
-    subtitle: "EN TUS COMBINADAS DE\n5 O MÁS SELECCIONES",
-    cta: "VER PROMOCIÓN",
-    to: "/promotions" as const,
   },
   {
     image: promoCashout,

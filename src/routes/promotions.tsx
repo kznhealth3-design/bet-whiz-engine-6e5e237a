@@ -1,6 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Gift } from "lucide-react";
-import { toast } from "sonner";
 import { PROMOS } from "@/lib/demo-data";
 
 export const Route = createFileRoute("/promotions")({
@@ -8,13 +7,13 @@ export const Route = createFileRoute("/promotions")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { title: "Promociones y bonos | VIPBET" },
+      { title: "Promociones | APUESTAVIP" },
       {
         name: "description",
         content:
           "Consulta las promociones disponibles, las apuestas deportivas y los servicios VIP de APUESTAVIP.",
       },
-      { property: "og:title", content: "Promociones | VIPBET" },
+      { property: "og:title", content: "Promociones | APUESTAVIP" },
       { property: "og:description", content: "Promociones y servicios VIP de APUESTAVIP." },
     ],
   }),
@@ -35,12 +34,12 @@ function PromotionsPage() {
               {p.title} <span className="text-gold">{p.highlight}</span>
             </h2>
             <p className="mt-1 whitespace-pre-line text-xs text-muted-foreground">{p.subtitle}</p>
-            <button
-              onClick={() => toast.success("Promoción activada en tu cuenta")}
-              className="gold-gradient mt-3 rounded-lg px-4 py-2 font-display text-xs font-bold text-primary-foreground"
+            <Link
+              to={p.to}
+              className="gold-gradient mt-3 inline-block rounded-lg px-4 py-2 font-display text-xs font-bold text-primary-foreground"
             >
               {p.cta}
-            </button>
+            </Link>
           </div>
         ))}
       </div>
