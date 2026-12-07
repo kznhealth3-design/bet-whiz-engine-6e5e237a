@@ -13,6 +13,7 @@ import { InsufficientFundsDialog } from "@/components/vip/insufficient-funds-dia
 import { planPriceLocal } from "@/lib/vip";
 import { useFx } from "@/lib/fx";
 import { recentVipHistory } from "@/lib/vip-history";
+import { DailyVipPreview } from "@/components/vip/daily-vip-preview";
 
 export const Route = createFileRoute("/club-vip")({
   ssr: false,
@@ -236,6 +237,8 @@ function ClubVipPage() {
         </div>
         )}
       </div>
+
+      <DailyVipPreview onActivateMembership={() => void activate()} activating={activating} />
 
       <section className="mt-4">
         <h2 className="px-3 font-display text-sm font-bold">PRONÓSTICOS VIP ACTIVOS</h2>

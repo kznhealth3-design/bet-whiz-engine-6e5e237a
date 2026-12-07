@@ -124,6 +124,14 @@ function MembershipDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
             Sin activarla no recibirás los pronósticos VIP ni entrarás al grupo privado de Telegram.
           </DialogDescription>
         </DialogHeader>
+        <div className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-left">
+          <p className="text-xs font-bold text-gold">LA APUESTA VIP DE HOY ESTÁ LISTA</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+            Ve a <b className="text-foreground">Club VIP</b> para ver la combinada de tres partidos
+            con cuota total mínima de <b className="text-gold">75.00</b>. Allí también encontrarás
+            el enlace para unirte a Telegram VIP, donde está disponible la misma apuesta de hoy.
+          </p>
+        </div>
         <p className="font-display text-3xl font-bold text-gold">
           {price}{" "}
           <span className="font-sans text-xs font-normal text-muted-foreground">
