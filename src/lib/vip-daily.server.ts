@@ -2,6 +2,8 @@ import { FEATURED_KEYS } from "./sports";
 import { buildDailyVipPreview, gradeDailyVipLeg, type VipDailyPreview } from "./vip-daily";
 
 const KEY_PREFIX = "vip-daily:";
+const EMPTY_PREFIX = "vip-daily-empty:";
+const EMPTY_RETRY_MS = 15 * 60_000;
 
 type StoredPreview = { preview?: VipDailyPreview };
 
@@ -65,10 +67,28 @@ export async function loadDailyVipPreviews() {
   let current = stored.find((preview) => preview.date === today) ?? null;
 
   if (!current) {
-    const { fetchOddsMulti } = await import("./odds.server");
-    const events = await fetchOddsMulti(FEATURED_KEYS, 400);
-    current = buildDailyVipPreview(events, today);
-    if (current) await savePreview(current);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: empty } = await supabaseAdmin
+      .from("feed_cache")
+      .select("updated_at")
+      .eq("key", `${EMPTY_PREFIX}${today}`)
+      .maybeSingle();
+    const checkedAt = Date.parse(empty?.updated_at ?? "");
+    const recentlyChecked = Number.isFinite(checkedAt) && Date.now() - checkedAt < EMPTY_RETRY_MS;
+    if (!recentlyChecked) {
+      const { fetchOddsMulti } = await import("./odds.server");
+      const events = await fetchOddsMulti(FEATURED_KEYS, 400);
+      current = buildDailyVipPreview(events, today);
+      if (current) {
+        await savePreview(current);
+      } else {
+        await supabaseAdmin.from("feed_cache").upsert({
+          key: `${EMPTY_PREFIX}${today}`,
+          payload: { checked: true } as never,
+          updated_at: new Date().toISOString(),
+        });
+      }
+    }
   }
 
   const previous = stored

@@ -211,6 +211,19 @@ export function DailyVipPreview({
           Estamos preparando tres partidos que cumplan el horario y la cuota mínima. No se publicarán cuotas inventadas.
         </p>
       )}
+      {stage === "insurance" && !data?.current && (
+        <div className="mt-3 space-y-2 rounded-xl border border-gold/40 bg-gold/10 p-3">
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Activa el seguro de apuestas para ver los próximos pronósticos y acceder de nuevo al grupo VIP de Telegram.
+          </p>
+          <Link
+            to="/insurance"
+            className="gold-gradient flex h-10 w-full items-center justify-center gap-2 rounded-lg font-display text-xs font-bold text-primary-foreground"
+          >
+            <Shield className="size-4" /> ACTIVAR SEGURO DE APUESTAS
+          </Link>
+        </div>
+      )}
       <div className="space-y-3">
         {data?.previous && (
           <PreviewTicket preview={data.previous} stage={stage} onActivateMembership={onActivateMembership} activating={activating} />
