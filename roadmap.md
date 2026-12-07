@@ -1,44 +1,7 @@
-- [x] Add two-step VAT/COT withdrawal verification flow
-- [x] Restore the original VAT dialog, visible withdrawal loading, admin deposits, and COT generation
-- [x] Simplify VAT confirmation, standardize receipt status colors, and restore Smartsupp prefill
-- [x] Add COT validation loading and green confirmation state
-- [x] Group Club VIP history by publication date
-- [x] Restore Smartsupp composer prefill with clipboard backup
-- [x] Centralize VIP membership, maintenance, activation, and results in Club VIP
-- [x] Restore the membership activation popup on home and expand the betting insurance summary
-- [x] Restore current admin VIP bets on the home page
-- [x] Prevent activation popup flashes for active members and hide completed VIP games from home
-- [x] Keep newly submitted withdrawals pending in transaction details until admin review
+# Current tasks
 
-
-- [x] Withdrawal processing-fee final stage and inactive-account deactivation
-- [x] Correct Vercel deposit bonus approval and prepare tested guarded recovery SQL
-- [x] Apply bonus correction to the external Vercel database (user reported execution)
-- [x] Display credited bonus movements separately in the wallet
-- [x] Add top balance dropdown and visible wallet bonus/frozen balances
-- [x] Add opt-in bonus betting and enforce no live-game bonus bets
-- [x] Previous bonus-betting rollout superseded by the user's global bonus-retirement request
-- [x] Correct match-list cache collisions and prioritize today's/live fixtures before result limits
-- [x] Reduce repeated odds fetching with persisted sport snapshots and reusable empty-feed caching
-- [x] Remove duplicate scheduled settlement work and verify cache savings (17 tests; fixtures visible on repeat visits)
-- [ ] Deploy compute reductions to Vercel — awaiting user deployment
-- [x] Limit Club VIP history to 30 days and show green headers above historical tickets
-- [x] Move match refresh and settlement to visible site visits; preserve account reminders
-- [ ] Deploy visit-only processing to Vercel — awaiting user deployment
-- [x] Restore admin withdrawal action visibility and validate decisions without database changes (10 tests; authenticated panel checked)
-- [ ] Verify withdrawal actions on Vercel — external site is paused and its withdrawal statuses/database are not accessible
-- [x] Show all open deposits and withdrawals together before wallet forms and history; own-user untruncated query and seven tests verified
-- [ ] Enforce one open support conversation per account — awaiting secure Smartsupp API connection to check existing open conversations across browsers/devices; user is unsure where duplicate chats occurred
-- [ ] Apply insurance funding and admin bet policies to Vercel — external database inaccessible; SQL prepared, affected account not identified
-- [x] Require approved deposit and real funds for insurance in Lovable Cloud without changing existing records
-- [x] Restore secure admin user bet history; six isolated PostgreSQL checks cover insurance cash/deposit rules and admin/own-user ticket permissions
-- [ ] Verify admin ticket details in the signed-in preview and Vercel — no preview admin session available; Vercel database and affected account inaccessible
-- [x] End deposit bonus offers and bonus betting in app code; prepared Vercel retirement and review SQL, 21 isolated checks passed, public mobile pages verified
-- [x] User reported running both Vercel retirement and read-only review SQL scripts; external execution not independently verified
-- [ ] Deploy bonus retirement app changes to Vercel — awaiting confirmation of redeployment
-- [x] Reviewed full Vercel histories: Gerardo's 161.50 and 100 open stake plus insurance, and Nelson's 83371.01 and 150 open stake are fully bonus-derived; Nelson's insurance predates the bonus win
-- [ ] Review the admin's 495.00 bonus credit among mixed real funds and withdrawals — no unambiguous current-fund attribution; not included in the targeted cleanup
-- [x] Prepared and tested targeted insurance cancellation for the operator-confirmed 511.50 bonus win; matching account, source ticket and insurance debit required, balances unchanged
-- [x] Insurance-only cancellation superseded by the comprehensive verified-proceeds cleanup
-- [x] Prepared and tested guarded cleanup of both fully reconciled balances and their descendant open bets; protected finance against recredits and preserved earlier paid insurance
-- [ ] Redeploy Vercel and run verified-proceeds cleanup SQL — requires user execution against the external database; customer accounts were not modified by tests
+- [ ] Add Club VIP and Telegram details to the registration activation popup.
+- [ ] Build a persisted daily three-match VIP preview using real app fixtures at 22:00 UTC or later and combined odds of at least 75.00 when available.
+- [ ] Keep hidden predictions and published odds unchanged when the finished preview reveals real results.
+- [ ] Add membership/insurance activation messages and 12-hour confirmation stages without changing existing VIP access until the user clarifies that rule.
+- [ ] Add focused rule tests and verify the Club VIP flow in the browser.
