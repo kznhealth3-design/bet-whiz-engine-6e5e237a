@@ -7,6 +7,7 @@ import { useApp } from "@/lib/store";
 import {
   confirmationRemaining,
   vipPreviewStage,
+  visibleDailyVipPreview,
   type VipDailyPreview,
   type VipPreviewStage,
 } from "@/lib/vip-daily";
@@ -178,6 +179,7 @@ export function DailyVipPreview({
   });
 
   if (!user) return null;
+  const current = visibleDailyVipPreview(data?.current, new Date().toISOString().slice(0, 10));
   const stage = vipPreviewStage({
     membershipActive,
     membershipActivatedAt,
@@ -196,6 +198,9 @@ export function DailyVipPreview({
       <p className="mb-2 text-[11px] text-muted-foreground">
         Inicio desde las 20:00 UTC · Cuota combinada mínima de 75.00.
       </p>
+      <p className="mb-2 text-[11px] text-muted-foreground">
+        Vista previa del día · Sin historial de resultados.
+      </p>
 
       {stage === "membership-confirming" && (
         <ConfirmationCard stage={stage} activatedAt={membershipActivatedAt} />
@@ -206,12 +211,12 @@ export function DailyVipPreview({
 
       {isLoading && <p className="rounded-xl border border-border bg-card p-4 text-center text-xs text-muted-foreground">Preparando la combinada de hoy…</p>}
       {isError && <p className="rounded-xl border border-border bg-card p-4 text-center text-xs text-muted-foreground">No pudimos cargar la combinada diaria. Inténtalo de nuevo en unos minutos.</p>}
-      {!isLoading && !data?.current && !data?.previous && (
+      {!isLoading && !current && (
         <p className="rounded-xl border border-border bg-card p-4 text-center text-xs text-muted-foreground">
           Estamos preparando la combinada de hoy.
         </p>
       )}
-      {stage === "insurance" && !data?.current && (
+      {stage === "insurance" && !current && (
         <div className="mt-3 space-y-2 rounded-xl border border-gold/40 bg-gold/10 p-3">
           <p className="text-[11px] leading-relaxed text-muted-foreground">
             Activa el seguro de apuestas para ver los próximos pronósticos y acceder de nuevo al grupo VIP de Telegram.
@@ -225,11 +230,8 @@ export function DailyVipPreview({
         </div>
       )}
       <div className="space-y-3">
-        {data?.previous && (
-          <PreviewTicket preview={data.previous} stage={stage} onActivateMembership={onActivateMembership} activating={activating} />
-        )}
-        {!confirming && data?.current && (
-          <PreviewTicket preview={data.current} stage={stage} onActivateMembership={onActivateMembership} activating={activating} />
+        {!confirming && current && (
+          <PreviewTicket preview={current} stage={stage} onActivateMembership={onActivateMembership} activating={activating} />
         )}
       </div>
     </section>

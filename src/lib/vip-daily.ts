@@ -37,6 +37,14 @@ export type VipDailyPreview = {
   legs: VipDailyLeg[];
 };
 
+/** Daily previews are a current-day display, never a public results history. */
+export function visibleDailyVipPreview(
+  preview: VipDailyPreview | null | undefined,
+  today: string,
+): VipDailyPreview | null {
+  return preview?.date === today && preview.status === "open" ? preview : null;
+}
+
 type Alternative = {
   market: string;
   marketKey: "h2h" | "correct_score";

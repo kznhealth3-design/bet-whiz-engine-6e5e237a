@@ -7,6 +7,7 @@ import {
   gradeDailyVipLeg,
   VIP_CONFIRMATION_MS,
   vipPreviewStage,
+  visibleDailyVipPreview,
   type VipDailyEvent,
 } from "./vip-daily";
 
@@ -59,6 +60,29 @@ test("daily preview also accepts 9pm, 10pm and 11pm kickoffs", () => {
   );
   assert.ok(preview);
   assert.deepEqual(preview.legs.map((leg) => leg.eventId), ["nine", "ten", "eleven"]);
+});
+
+test("daily display hides all settled previews regardless of outcome and excludes older days", () => {
+  const preview = buildDailyVipPreview(
+    [
+      event("one", `${DATE}T20:00:00.000Z`),
+      event("two", `${DATE}T20:30:00.000Z`),
+      event("three", `${DATE}T21:00:00.000Z`),
+    ],
+    DATE,
+    NOW,
+  );
+  assert.ok(preview);
+  assert.equal(visibleDailyVipPreview(preview, DATE), preview);
+  assert.equal(visibleDailyVipPreview(preview, "2026-12-08"), null);
+  for (const result of ["ganada", "perdida"] as const) {
+    assert.equal(visibleDailyVipPreview({
+      ...preview,
+      status: "settled",
+      legs: preview.legs.map((leg) => ({ ...leg, result })),
+    }, DATE), null);
+  }
+  assert.equal(visibleDailyVipPreview(null, DATE), null);
 });
 
 test("daily preview shows real combined odds of at least 75.00", () => {
