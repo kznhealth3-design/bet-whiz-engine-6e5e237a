@@ -131,6 +131,11 @@ function MembershipDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
             con cuota total mínima de <b className="text-gold">75.00</b>. Allí también encontrarás
             el enlace para unirte a Telegram VIP, donde está disponible la misma apuesta de hoy.
           </p>
+          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+            <b className="text-gold">NOTA:</b> Activa tu membresía VIP para recibir los pronósticos
+            y acceder a estos beneficios. El acceso al grupo VIP de Telegram y a las apuestas VIP
+            también requiere el seguro de apuestas activo.
+          </p>
         </div>
         <p className="font-display text-3xl font-bold text-gold">
           {price}{" "}

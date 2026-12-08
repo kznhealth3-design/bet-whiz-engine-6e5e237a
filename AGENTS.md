@@ -29,3 +29,4 @@
 - Bonus retirement scripts retain before-images and void open bonus-funded tickets with only their cash stake refunded; never subtract historical winnings or cancel insurance without verified funding attribution.
 - External funding reviews return a single result table with complete histories, so SQL editors do not hide earlier evidence; targeted insurance reversals require operator-confirmed funding plus matching source ticket and payment, with no automatic cash refund.
 - Financially retired tickets are excluded from VIP correction and locked against financial rewrites; check successful bet writes before any related credit so reversals cannot be silently repaid.
+- Keep daily VIP preview selection and grading in the shared pure helper, persist published picks/odds in feed_cache, and refresh only through signed-in Club VIP requests; this preserves published prices and avoids idle Vercel work.

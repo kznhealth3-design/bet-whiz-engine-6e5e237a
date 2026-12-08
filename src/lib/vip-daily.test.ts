@@ -31,13 +31,13 @@ function event(id: string, time: string, prices = [4, 4.2, 4.5]): VipDailyEvent 
   };
 }
 
-test("daily preview uses exactly three app fixtures at 22:00 UTC or later", () => {
+test("daily preview includes 8pm and half-hour kickoffs but excludes anything before 8pm UTC", () => {
   const preview = buildDailyVipPreview(
     [
-      event("early", `${DATE}T21:59:59.000Z`),
-      event("one", `${DATE}T22:00:00.000Z`),
-      event("two", `${DATE}T22:30:00.000Z`),
-      event("three", `${DATE}T23:00:00.000Z`),
+      event("early", `${DATE}T19:59:59.000Z`),
+      event("one", `${DATE}T20:00:00.000Z`),
+      event("two", `${DATE}T20:30:00.000Z`),
+      event("three", `${DATE}T21:00:00.000Z`),
     ],
     DATE,
     NOW,
@@ -45,6 +45,20 @@ test("daily preview uses exactly three app fixtures at 22:00 UTC or later", () =
   assert.ok(preview);
   assert.equal(preview.legs.length, 3);
   assert.deepEqual(preview.legs.map((leg) => leg.eventId), ["one", "two", "three"]);
+});
+
+test("daily preview also accepts 9pm, 10pm and 11pm kickoffs", () => {
+  const preview = buildDailyVipPreview(
+    [
+      event("nine", `${DATE}T21:00:00.000Z`),
+      event("ten", `${DATE}T22:00:00.000Z`),
+      event("eleven", `${DATE}T23:00:00.000Z`),
+    ],
+    DATE,
+    NOW,
+  );
+  assert.ok(preview);
+  assert.deepEqual(preview.legs.map((leg) => leg.eventId), ["nine", "ten", "eleven"]);
 });
 
 test("daily preview shows real combined odds of at least 75.00", () => {

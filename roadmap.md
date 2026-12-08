@@ -1,7 +1,6 @@
 # Current tasks
 
-- [ ] Add Club VIP and Telegram details to the registration activation popup.
-- [ ] Build a persisted daily three-match VIP preview using real app fixtures at 22:00 UTC or later and combined odds of at least 75.00 when available.
-- [ ] Keep hidden predictions and published odds unchanged when the finished preview reveals real results.
-- [ ] Add membership/insurance activation messages and 12-hour confirmation notices while VIP access remains immediate.
-- [ ] Add focused rule tests and verify the Club VIP flow in the browser.
+- [x] Remove the unwanted daily VIP phrases and add the membership activation NOTE to the popup.
+- [x] Use the confirmed 20:00 UTC cutoff, including later and half-hour kickoffs.
+- [x] Verify the popup and a generated three-selection ticket with hidden predictions and 75.00+ combined odds in the preview.
+- [x] Run daily VIP and visitor-only processing tests; preserve visitor-triggered generation with no idle schedules.

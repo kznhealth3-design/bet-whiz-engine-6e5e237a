@@ -1,6 +1,6 @@
 export const DAILY_VIP_MIN_ODDS = 75;
 export const DAILY_VIP_LEG_COUNT = 3;
-export const DAILY_VIP_CUTOFF_HOUR_UTC = 22;
+export const DAILY_VIP_CUTOFF_HOUR_UTC = 20;
 export const VIP_CONFIRMATION_MS = 12 * 60 * 60 * 1000;
 
 export type VipDailyEvent = {

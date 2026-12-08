@@ -194,7 +194,7 @@ export function DailyVipPreview({
         <h2 className="font-display text-sm font-bold">APUESTA VIP DIARIA</h2>
       </div>
       <p className="mb-2 text-[11px] text-muted-foreground">
-        Tres partidos reales con inicio desde las 22:00 UTC y cuota combinada mínima de 75.00.
+        Inicio desde las 20:00 UTC · Cuota combinada mínima de 75.00.
       </p>
 
       {stage === "membership-confirming" && (
@@ -208,7 +208,7 @@ export function DailyVipPreview({
       {isError && <p className="rounded-xl border border-border bg-card p-4 text-center text-xs text-muted-foreground">No pudimos cargar la combinada diaria. Inténtalo de nuevo en unos minutos.</p>}
       {!isLoading && !data?.current && !data?.previous && (
         <p className="rounded-xl border border-border bg-card p-4 text-center text-xs text-muted-foreground">
-          Estamos preparando tres partidos que cumplan el horario y la cuota mínima. No se publicarán cuotas inventadas.
+          Estamos preparando la combinada de hoy.
         </p>
       )}
       {stage === "insurance" && !data?.current && (
