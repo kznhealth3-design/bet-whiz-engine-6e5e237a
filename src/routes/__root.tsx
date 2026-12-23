@@ -179,8 +179,7 @@ function SmartSuppLoader() {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pulse = useServerFn(visitorPulse);
-
- 
+  
   useEffect(() => {
     if (typeof window !== 'undefined' && !localStorage.getItem('reset_v3')) {
       localStorage.clear();
