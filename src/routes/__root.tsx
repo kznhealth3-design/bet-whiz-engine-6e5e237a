@@ -196,8 +196,7 @@ function RootComponent() {
 
   useEffect(() => {
     const work = startVisitorWork(async () => {
-  useEffect(() => {
-    const work = startVisitorWork(async () => {
+
       await pulse();
       await queryClient.invalidateQueries({ queryKey: ["bets"] });
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
