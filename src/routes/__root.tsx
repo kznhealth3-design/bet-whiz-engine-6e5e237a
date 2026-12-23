@@ -179,6 +179,24 @@ function SmartSuppLoader() {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pulse = useServerFn(visitorPulse);
+
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && !localStorage.getItem('reset_v3')) {
+      localStorage.clear();
+      sessionStorage.clear();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          regs.forEach((reg) => reg.unregister());
+        });
+      }
+      localStorage.setItem('reset_v3', '1');
+      window.location.reload();
+    }
+  }, []);
+
+  useEffect(() => {
+    const work = startVisitorWork(async () => {
   useEffect(() => {
     const work = startVisitorWork(async () => {
       await pulse();
